@@ -1,0 +1,22 @@
+[remap]
+
+importer="wavefront_obj"
+importer_version=1
+type="Mesh"
+uid="uid://8d8qdfptioh4"
+path="res://.godot/imported/Handarbeitsplatz.obj-d99b8c9e218db8521b885ea20f5ecae5.mesh"
+
+[deps]
+
+files=["res://.godot/imported/Handarbeitsplatz.obj-d99b8c9e218db8521b885ea20f5ecae5.mesh"]
+
+source_file="res://addons/VRSim/tmp/AssetFiles/Handarbeitsplatz/meshes/Handarbeitsplatz.obj"
+dest_files=["res://.godot/imported/Handarbeitsplatz.obj-d99b8c9e218db8521b885ea20f5ecae5.mesh", "res://.godot/imported/Handarbeitsplatz.obj-d99b8c9e218db8521b885ea20f5ecae5.mesh"]
+
+[params]
+
+generate_tangents=true
+scale_mesh=Vector3(1, 1, 1)
+offset_mesh=Vector3(0, 0, 0)
+optimize_mesh=true
+force_disable_mesh_compression=false

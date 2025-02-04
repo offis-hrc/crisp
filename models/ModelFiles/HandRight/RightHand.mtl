@@ -1,0 +1,13 @@
+# Blender 3.5.0 MTL File: 'right_hand.blend'
+# www.blender.org
+
+newmtl blinn1
+Ns 63.117920
+Ka 0.500000 0.500000 0.500000
+Ks 1.000000 1.000000 1.000000
+Ke 0.000000 0.000000 0.000000
+Ni 1.450000
+d 1.000000
+illum 3
+map_Kd textures/vr_glove_color_red.jpg
+map_Bump -bm 1.000000 textures/vr_glove_normal.png

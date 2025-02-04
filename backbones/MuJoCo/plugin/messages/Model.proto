@@ -1,0 +1,100 @@
+syntax = "proto3";
+
+package vrsim.msgs;
+
+option go_package = "google.golang.org/protobuf/types/known/anypb";
+option java_package = "com.google.protobuf";
+option java_outer_classname = "AnyProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GPB";
+option csharp_namespace = "Google.Protobuf.WellKnownTypes";
+
+import "Vector.proto";
+import "Quaternion.proto";
+
+message Model {
+
+  string name = 1;
+
+  
+  vector3 scale= 2;
+  vector3 position = 3;
+  quaternion orientation = 4;
+
+  oneof geometry {
+      BoxGeometry box = 5;
+      CylinderGeometry cylinder = 6;
+      CapsuleGeometry capsule = 15;
+      SphereGeometry sphere = 7;
+      PlaneGeometry plane = 8;
+      MeshGeometry mesh = 9;
+  }
+  bool empty = 10;
+	repeated Model models = 11;    
+  bool is_static = 12;
+  bool is_collision = 13;
+  Material material = 14;
+}
+
+message Color {
+  float r = 2;
+  float g = 3;
+  float b = 4;
+  float a = 5;
+}
+
+message Material {
+  Color ambient  = 1;
+  Color diffuse  = 2;
+  Color specular = 3;
+  Color emissive = 4;
+  bool lighting  = 5;  
+}
+
+message Light {
+  string name = 1;
+  enum LightType
+  {
+    POINT       = 0;
+    SPOT        = 1;
+    DIRECTIONAL = 2;
+  }
+  LightType type = 2;
+
+  vector3 position = 3;
+  quaternion orientation = 4;
+  Color diffuse  = 5;
+  Color specular  = 6;
+  vector3 direction  = 7;
+  float range    = 8;
+  bool cast_shadows   = 9;
+}
+
+message BoxGeometry {
+    vector3 size = 1;
+}
+
+message CylinderGeometry {
+  double radius  = 1;
+  double length  = 2;
+}
+
+message CapsuleGeometry {
+  double radius  = 1;
+  double length  = 2;
+}
+
+message SphereGeometry {
+  double radius  = 1;
+}
+
+message PlaneGeometry {
+  vector3 normal  = 1;
+  vector2 size    = 2;
+  float d         = 3;
+}
+
+message MeshGeometry {
+  string filename = 1;
+  vector3 scale  = 2;
+}

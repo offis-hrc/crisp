@@ -1,0 +1,25 @@
+syntax = "proto3";
+
+package vrsim.msgs;
+
+option go_package = "google.golang.org/protobuf/types/known/anypb";
+option java_package = "com.google.protobuf";
+option java_outer_classname = "AnyProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GPB";
+option csharp_namespace = "Google.Protobuf.WellKnownTypes";
+
+import "Vector.proto";
+import "Quaternion.proto";
+
+message BonePose {
+    string bone = 1;
+	vector3 position = 2;
+    quaternion orientation = 3;    
+    bool global = 4;
+}
+
+message SkeletonPose {
+    string model = 1;
+    repeated BonePose bones = 2; 
+}

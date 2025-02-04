@@ -1,0 +1,159 @@
+<?xml version='1.0'?>
+<sdf version ='1.7'>
+  <world name="default">
+
+    <plugin
+      filename="gz-sim-physics-system"
+      name="gz::sim::systems::Physics">
+    </plugin>
+    <plugin
+      filename="gz-sim-contact-system"
+      name="gz::sim::systems::Contact">
+    </plugin>
+    <plugin
+      filename="gz-sim-scene-broadcaster-system"
+      name="gz::sim::systems::SceneBroadcaster">
+    </plugin>
+
+    <plugin
+      filename="ignition-gazebo-forcetorque-system"
+      name="ignition::gazebo::systems::ForceTorque">
+    </plugin>
+
+    <plugin
+      filename="gz-sim-user-commands-system"
+      name="gz::sim::systems::UserCommands">
+    </plugin>
+
+    <model name="ground_plane">
+        <static>true</static>
+        <link name="link">
+            <collision name="collision">
+            <geometry>
+                <plane>
+                <normal>0 0 1</normal>
+                </plane>
+            </geometry>
+            </collision>
+            <visual name="visual">
+            <geometry>
+                <plane>
+                <normal>0 0 1</normal>
+                <size>100 100</size>
+                </plane>
+            </geometry>
+            <material>
+                <ambient>0.8 0.8 0.8 1</ambient>
+                <diffuse>0.8 0.8 0.8 1</diffuse>
+                <specular>0.8 0.8 0.8 1</specular>
+            </material>
+            </visual>
+        </link>
+    </model>
+
+    <model name = "wall">
+      <!-- <static>true</static> -->
+      <pose> 3 0 0.1 0 0 0</pose>
+      <link name = 'canonical'>
+        <visual name='visual'> 
+            <geometry> 
+                <box> 
+                    <size>1 4 4</size> 
+                </box> 
+            </geometry> 
+            <material>
+              <diffuse>1 1 0 1</diffuse>
+            </material>
+        </visual>
+        <collision name='collision'> 
+          <geometry> 
+              <box> 
+                  <size>1 4 4</size> 
+              </box> 
+          </geometry> 
+        </collision>
+
+        <sensor name="wall_sensor" type="contact">
+          <contact>
+            <collision>collision</collision>
+          </contact>
+        </sensor>
+
+      </link> 
+
+      <plugin filename="gz-sim-touchplugin-system"
+            name="gz::sim::systems::TouchPlugin">
+        <target>vrsim_controller_collision_0</target>
+        <namespace>wall</namespace>
+        <time>0.001</time>
+        <enabled>true</enabled>
+      </plugin>
+
+    </model>
+
+    <model name='vrsim_controller_left_0'>
+      <gravity>false</gravity>
+      <!-- <static>true</static> -->
+      <pose>0 0 1 0 0 0</pose>
+      <plugin name='VRSimPlugin::ControllerPlugin' filename='libGZSimControllerPlugin'>
+        <ID>0</ID>
+        <Hand>left</Hand>
+      </plugin>
+
+      <link name = 'mocap'>
+        <inertia>
+          <mass>0.001</mass>
+        </inertia>
+        <visual name='visual'> 
+            <geometry> 
+                <box> 
+                    <size>1 1 1</size> 
+                </box>
+            </geometry>
+            <material>
+              <diffuse>0 0 1 0.8</diffuse>
+            </material> 
+        </visual>
+        <collision name='collision'> 
+          <geometry> 
+              <box> 
+                  <size>1 1 1</size> 
+              </box> 
+          </geometry> 
+        </collision> 
+      </link>
+
+      <link name = 'collision'>
+        <inertia>
+          <mass>0.001</mass>
+        </inertia>
+        <visual name='visual'> 
+            <geometry> 
+                <box> 
+                    <size>1 1 1</size> 
+                </box>
+            </geometry>
+            <material>
+              <diffuse>0 0 1 0.8</diffuse>
+            </material> 
+        </visual>
+        <collision name='collision'> 
+          <geometry> 
+              <box> 
+                  <size>1 1 1</size> 
+              </box> 
+          </geometry> 
+        </collision> 
+      </link> 
+
+      <joint name="vrsim_joint_0" type="fixed">
+        <parent>mocap</parent>
+        <child>collision</child>
+        <sensor name="force_torque" type="force_torque">
+          <update_rate>10</update_rate>
+        </sensor>
+      </joint>
+    </model>
+
+  </world>
+</sdf>

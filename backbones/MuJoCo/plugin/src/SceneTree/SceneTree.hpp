@@ -1,0 +1,704 @@
+#pragma once
+
+// ===========================================
+//      The Scene Tree
+// ===========================================
+// The scene tree is responsible for keeping track of the present
+// models geometry and pose. It is takes care of sending the Scene Message
+// every N seconds and when noticing a change in an objects Pose, it creates
+// a PoseArray message
+// Endpoints serviced:
+// - Scene/Get
+// - PoseArray/Get
+// Endpoints receiving
+// - Pose/Set
+// - PoseArray/Set
+// - (internal) Factory/Create
+// - (internal) Factory/Destroy
+
+#include <mujoco/mjdata.h>
+#include <mujoco/mjmodel.h>
+#include <mujoco/mjplugin.h>
+#include <mujoco/mjtnum.h>
+#include <mujoco/mjvisualize.h>
+#include <mujoco/mujoco.h>
+
+#include <vector>
+#include <map>
+#include <memory>
+#include <algorithm>
+#include <iterator>
+#include <chrono>
+#include <iostream>
+#include <sstream>
+#include <optional>
+		
+#include "../Socket/Socket.hpp"
+
+#include "ConversionUtils.hpp"
+#include "Node.hpp"
+
+#include "../Interactables/Controller.hpp"
+
+#include "HandState.pb.h"
+
+class SceneTree {
+public:
+    SceneTree(const mjModel* m, mjData* d, std::shared_ptr<websockets::Websocket> socket) : m(m), d(d), socket(socket){
+        this->createTree();
+        this->update();
+
+        // std::string s = this->sceneMsg().DebugString();
+        // std::cout << s << std::endl; 
+        // socket->log(s);
+
+        this->socket->endpointEvents["Hand/Set"].connect<&SceneTree::onHandMsg>(this);
+    }
+
+    int counter = 0;
+    bool get_once = true;
+
+    // Geometry is Fixed for a mjModel only when it is recompiled, does it
+    // get changed, so this only needs to be done once
+    void update(){
+        
+        auto now = std::chrono::high_resolution_clock::now();
+        auto t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendFullPose);
+        // every 0.5 seconds send all poses regardless of if they have changed.
+        // Prevents discrepancies between MuJoCo and VR
+        
+        bool full = false;
+        if (t >= periodFullPose){
+            lastSendFullPose = now;
+            full = true;
+        }
+
+        updatePoses(true);
+        for (auto c : controller){
+            // std::cout << "C update" << std::endl;
+            c->update();
+
+        }
+
+        // if (counter >= 80 && get_once){
+        //     get_once = false;
+        //     std::cout << "-------------------" << std::endl;
+
+        //     std::string s = this->sceneMsg().DebugString();
+        //     std::cout << s << std::endl; 
+
+        //     for (auto child : find(0)->children){
+        //         for (auto geom : child->geoms) {
+        //             if (geom.type == GeomType::MESH){
+        //                 std::cout << geom.name << ":" << std::endl;
+
+        //                 int mesh_id = m->geom_dataid[geom.geomid];
+        //                 int m3 = mesh_id * 3;
+        //                 int m4 = mesh_id * 4;
+        //                 std::cout << "\t" << m->mesh_pos[m3] << "|" << m->mesh_pos[m3+1]<< "|" << m->mesh_pos[m3+2] <<std::endl;
+        //                 std::cout << "\t" << m->mesh_pos[m4+1] << "|" << m->mesh_pos[m4+2]<< "|" << m->mesh_pos[m4+3] << "|" << m->mesh_pos[(geom.geomid*4)+0] <<std::endl;
+        //             }
+        //         }
+        //         for (auto child2 : child->children){
+        //             for (auto geom : child2->geoms) {
+        //                 if (geom.type == GeomType::MESH){
+        //                     std::cout << geom.name << ":" << std::endl;
+
+        //                     int mesh_id = m->geom_dataid[geom.geomid];
+        //                     int m3 = mesh_id * 3;
+        //                     int m4 = mesh_id * 4;
+        //                     mjtNum q[4];
+        //                     mju_copy4(q,m->mesh_quat + mesh_id * 4);
+        //                     mju_normalize4(q);
+        //                     std::cout << "\t" << m->mesh_pos[m3] << "|" << m->mesh_pos[m3+1]<< "|" << m->mesh_pos[m3+2] <<std::endl;
+        //                     std::cout << "\t" << m->mesh_pos[m4+1] << "|" << m->mesh_pos[m4+2]<< "|" << m->mesh_pos[m4+3] << "|" << m->mesh_pos[(geom.geomid*4)+0] <<std::endl;
+        //                     std::cout << "\t" << q[1] << "|" << q[2]<< "|" << q[3] << "|" << q[0] <<std::endl;
+        //                 }
+        //             }
+        //         }
+        //     }
+
+        // }
+        // else {
+        //     counter++;
+        // }
+
+    }
+
+    void createTree() {
+        std::vector<isControllerInfo> controllerInfos;
+        for (int bodyid=0; bodyid < m->nbody; ++bodyid){
+            
+            NodePtr ptr = find(bodyid);
+            if (!ptr) {
+                ptr = add(bodyid, mjOBJ_BODY);
+            }
+
+            isControllerInfo info = Controller::isController(ptr->name);
+            if (info.isController){
+                ptr->mocapController = true;
+                info.controllerNode = ptr;
+                controllerInfos.push_back(info);
+                // std::cout << "Found controller " << ptr->name << std::endl;
+            }
+            const int geomnum = m->body_geomnum[bodyid]; 
+            if (geomnum >= 1) {
+                const int startaddr = m->body_geomadr[bodyid];
+                for (int geomid = startaddr; geomid < startaddr+geomnum; ++geomid){
+                    this->handleGeom(geomid);
+                }
+            }
+            std::cout << "Body: " << ptr->full_name << std::endl;
+        }
+
+        for (auto ptr : find(0)->children){
+            ptr->is_static = checkStatic(ptr);
+            // propagate the static flag up the body chain
+            recursiveSetStatic(ptr,ptr->is_static);
+        
+
+        
+        }
+
+        for (auto info : controllerInfos){
+            NodePtr root = info.controllerNode;
+            
+            NodePtr collision = find(info.secondaryBody);
+            if (!collision) {std::cerr << "No collision model ["<<info.secondaryBody<<"] for " << root->name << " controller" << std::endl; continue;}
+
+            std::string side = (info.right) ? "right" : "left";
+
+            NodePtr dummy = find("vrsim_dummygrab_" + side + "_" + std::to_string(info.clientid));
+            NodePtr grab = find("vrsim_grabpoint_" + side + "_" + std::to_string(info.clientid));
+            // NodePtr ref = find("vrsim_position_reference_" + side + "_" + std::to_string(info.clientid));
+
+
+            if(!dummy || !grab) {std::cerr << "No dummy or grab bodies for " << root->name << " controller" << std::endl; continue;}
+
+
+
+            std::string equality_name = "vrsim_grab_" + side + "_" + std::to_string(info.clientid);
+            int eqID = -1;
+            for (int id = 0;id< m->neq;id++){
+                const std::string c_eq= mj_id2name(m, mjOBJ_EQUALITY, id);
+                if (c_eq == equality_name){
+                    eqID = id;
+                    break;
+                }
+            }
+            // if(eqID < 0) {std::cerr << "No grab Equality constraint for " << root->name << " controller" << std::endl; continue;}
+
+            root->controller.clientID = info.clientid;
+            root->controller.collisionBody = collision;
+            root->controller.dummyGrabBody = dummy;
+            root->controller.grabRefBody = grab;
+            // root->controller.poseBody = ref;
+            root->controller.right = info.right;
+            root->controller.equalityID = eqID;
+
+            controller.push_back(std::make_shared<Controller>(m,d,root,socket));
+        }
+    }
+
+    void updatePoses(bool full = false) {
+
+        std::map<int,NodePtr>::iterator it;
+        for (it = nodes.begin(); it != nodes.end(); it++){
+
+            
+            const int id = it->second->bodyid;
+
+            // it->second->pos[0] = static_cast<float>(d->xpos[id*3]);
+            // it->second->pos[1] = static_cast<float>(d->xpos[id*3 +1]);
+            // it->second->pos[2] = static_cast<float>(d->xpos[id*3 +2]);
+            // it->second->quat[0] = static_cast<float>(d->xquat[id*3]);
+            // it->second->quat[1] = static_cast<float>(d->xquat[id*3 +1]);
+            // it->second->quat[2] = static_cast<float>(d->xquat[id*3 +2]);
+            // it->second->quat[3] = static_cast<float>(d->xquat[id*3 +3]);
+
+            // std::cout << it->second->name << " : "  << comp(it->second->pos,d->xpos + (id*3),3) << "|" << comp(it->second->quat,d->xquat + (id*4),4) << std::endl;
+            if (full || (!(comp(it->second->pos,d->xpos + (id*3),3) && comp(it->second->quat,d->xquat + (id*4),4)))){
+                mju_copy3(it->second->pos, d->xpos + (id*3));
+                mju_copy4(it->second->quat, d->xquat + (id*4));
+                
+                it->second->dirty = true;
+            }
+
+
+            for (auto &geom : it->second->geoms){
+
+                mjtNum temp_q[4];
+                mjtNum temp_m[9];
+                std::copy(
+                    d->geom_xmat + (geom.geomid*9),
+                    d->geom_xmat + (geom.geomid*9+8), 
+                    temp_m
+                );
+
+                mju_mat2Quat(temp_q,temp_m);
+                
+                mjtNum pos[3];
+                mjtNum quat[4];
+                mju_copy3(pos, d->geom_xpos + (geom.geomid * 3));
+                mju_copy4(quat, temp_q);
+
+                // Meshes are offset and centerd in mujoco, this needs to be
+                // reversed here
+                if (geom.type == GeomType::MESH){
+                    int dataid = m->geom_dataid[geom.geomid];
+                    mjtNum rel_pos[3],temp_pos[3],rel_quat[4],rel_inv[4];
+                    mju_copy3(rel_pos,m->mesh_pos + dataid * 3);
+                    mju_copy4(rel_quat,m->mesh_quat + dataid * 4);
+                    // mju_normalize4(rel_quat);
+                    
+                    mjtNum sum = rel_quat[0] + rel_quat[1] + rel_quat[2] +rel_quat[3];
+                    if (sum < 0.001){
+                        mju_sub3(pos, (d->geom_xpos + (geom.geomid * 3)), rel_pos);
+                    }
+                    else {
+                        mju_negQuat(rel_inv,rel_quat);
+                        mju_mulQuat(quat,rel_inv,temp_q);
+                        mju_sub3(temp_pos, (d->geom_xpos + (geom.geomid * 3)), rel_pos);
+                        mju_rotVecQuat(pos, temp_pos,rel_inv);
+                    }
+                }
+
+                if (!(comp(geom.pos,pos,3) && comp(geom.quat,quat,4))){
+                    mju_copy3(geom.pos , pos);
+                    mju_copy4(geom.quat, quat);
+                    geom.dirty = true;
+                }
+            }
+
+            // for (auto &geom : it->second->geoms){
+
+            //     mjtNum p_rel[3],p_rel_2_node[3],p_geom[3];
+            //     mjtNum q_rel[4],q_node_neg[4],q_geom[4];
+
+            //     mju_copy3(p_rel,m->geom_pos+geom.geomid);
+            //     mju_copy3(q_rel,m->geom_pos+geom.geomid);
+
+            //     mju_sub3(p_rel_2_node,p_rel,it->second->pos);
+            //     mju_negQuat(q_node_neg, it->second->quat);
+
+            //     mju_rotVecQuat(p_geom, p_rel_2_node, q_node_neg);
+
+            //     mju_mulQuat(q_geom,q_node_neg,q_rel);
+
+            //     mju_normalize4(q_geom);
+
+            //     // geom.pos = node.quat^-1 * (rel_pos - node.pos)
+
+            //     // mju_mat2Quat(temp_q,temp_m);
+                
+            //     if (full || (!(comp(geom.pos,p_geom,3) && comp(geom.quat,q_geom,4)))){
+            //         mju_copy3(geom.pos , p_geom);
+            //         mju_copy4(geom.quat, q_geom);
+            //         // std::cout << geom.name << " " << geom.pos[0] << "|"<< geom.pos[1] << "|"<< geom.pos[2] << std::endl;
+            //         geom.dirty = true;
+            //     }
+            // }
+        }
+    }
+
+    bool has(const int id){
+        auto it = nodes.find(id);
+        return it != nodes.end();
+    }
+
+    NodePtr find(const std::string name){
+        std::map<int,NodePtr>::iterator it; 
+        for (it = nodes.begin(); it != nodes.end(); it++){
+            if (it->second->name == name || it->second->full_name == name){
+                return it->second;
+                break;
+            }
+        }
+        return nullptr;  
+    }
+
+    std::pair<NodePtr,Geom*> findAny(const std::string name) {
+        std::map<int,NodePtr>::iterator it; 
+        for (it = nodes.begin(); it != nodes.end(); it++){
+            if (it->second->name == name || it->second->full_name == name){
+                return std::make_pair(it->second,nullptr);
+                break;
+            }
+            for (size_t i = 0; i < it->second->geoms.size(); ++i) {
+                Geom* geom = &it->second->geoms[i];
+                if (geom->name == name || geom->full_name == name){
+                    return std::make_pair(nullptr,geom);
+                    break;
+                }
+
+            }
+        }
+        return std::make_pair(nullptr,nullptr);     
+    }
+
+    NodePtr find(const int id){
+        auto it = nodes.find(id);
+        
+        // Check if the key exists
+        if (it != nodes.end()) {
+            // Create and return a shared pointer to the map's value
+            return it->second;
+        } else {
+            // If the key doesn't exist, return an empty shared pointer (nullptr)
+            return nullptr;
+        }
+    }
+
+    NodePtr add(const int id, mjtObj type){
+        NodePtr node = std::make_shared<Node>();
+        node->bodyid = id;
+        node->type = type;
+        node->name = getName(node);
+        if (type == mjOBJ_BODY) {
+            const int parentid = m->body_parentid[id];
+
+            NodePtr parent = find(parentid);
+            if (parent){
+                node->parent = parent;
+                parent->children.push_back(node);
+            }
+            else {
+                node->root = true;
+            }
+            // else {std::cout << "cant find parent of id " << id <<std::endl;}
+        }
+        mju_copy3(node->pos, d->xpos + (id*3));
+        mju_copy4(node->quat, d->xquat + (id*4));
+        node->full_name =  getScopedName(node);
+        nodes.emplace(id,node);
+        return find(id);
+    }
+
+    vrsim::msgs::Scene sceneMsg() {
+        // TODO make to pointers
+        vrsim::msgs::Scene scene;
+        NodePtr node = find(0);
+
+        for (auto child : node->children){
+            // socket->log("Working on child");
+            // auto msg = body2model(child);
+            // std::cout << "Woring on base model \n" << msg.DebugString();
+            if (node->mocapController){continue;} 
+            scene.add_models()->CopyFrom(body2model(child));
+            // std::cout << "====================" << std::endl;
+        }
+        return scene;
+    } 
+
+    vrsim::msgs::PoseArray poseMsg() {
+        vrsim::msgs::PoseArray poseArray;
+        
+        std::map<int,NodePtr>::iterator it;
+        for (it = nodes.begin(); it != nodes.end(); it++){
+            // TODO if dirty
+            // if (it->second->name == "object_3"){
+            //     std::cout <<"-------------\n"<<it->second->full_name << "\n" << 
+            //         "x:" << it->second->local_pos[0] << "\n" <<
+            //         "y:" << it->second->local_pos[0] << "\n" <<
+            //         "z:" << it->second->local_pos[0] <<                  
+            //         std::endl;                
+            // }
+            if (it->second->dirty){
+                node2pose(poseArray.add_poses(),it->second);
+                it->second->dirty = false;
+            }
+            for (auto &geom : it->second->geoms){
+                if (geom.dirty){
+                    geom2pose(poseArray.add_poses(), geom);
+                    geom.dirty = false;
+                }
+            }
+        }
+        return poseArray;
+    }
+
+private:
+
+    std::string objTypeString(mjtObj type){
+        switch (type)
+        {
+        case mjOBJ_BODY:
+            return "body";
+        case mjOBJ_GEOM:
+            return "geom";
+        case mjOBJ_LIGHT:
+            return "light";
+        default:
+            return "body";
+        }
+    }
+
+    std::string getName(const int id, mjtObj type){
+        const char* c_body= mj_id2name(m, type, id);
+        std::string body_name = objTypeString(type) + "_" + std::to_string(id);
+        if (c_body) {
+            body_name = std::string(c_body);
+        }
+        return body_name;
+    }
+
+    std::string getScopedName(const NodePtr node) {
+        std::vector<std::string> names;
+        NodePtr current = node;
+        // std::cout << "getting full name for " << node->name << std::endl;;
+        // if (current->parent && current->parent->name == "world") {
+        //     return current->name;
+        // }
+        while (current != nullptr) {
+            if (current->name == "world"){break;}
+            // std::cout << "-" << current->name ;
+            names.push_back(current->name);
+            current = current->parent;
+        }
+        // std::cout << std::endl;
+        std::ostringstream oss;
+        for (auto it = names.rbegin(); it != names.rend(); ++it) {
+            if (it != names.rbegin()) {
+                oss << "::";
+            }
+            // std::cout << *it << "::" << std::endl;
+            oss << *it;
+        }
+        // std::cout << oss.str() << std::endl;
+        // std::cout << std::endl << std::endl;
+
+        return oss.str();
+    }
+
+    std::string getName(NodePtr node){
+        return getName(node->bodyid, node->type);
+    }
+
+    void handleGeom(const int id){
+        int bodyid = m->geom_bodyid[id];
+        NodePtr node = find(bodyid);
+        
+        Geom geom;
+        
+        std::string name = node->name + "_geom_" + std::to_string(node->geoms.size());
+        geom.name = name;//getName(id, mjOBJ_GEOM);
+
+
+        geom.full_name = getScopedName(node) + "::"+ geom.name;
+        geom.bodyid = bodyid;
+        geom.geomid = id;
+
+        if (m->geom_matid[geom.geomid] == -1){
+            geom.has_rgba = true;
+            geom.rgba[0] =  m->geom_rgba[geom.geomid*4 + 0];
+            geom.rgba[1] =  m->geom_rgba[geom.geomid*4 + 1];
+            geom.rgba[2] =  m->geom_rgba[geom.geomid*4 + 2];
+            geom.rgba[3] =  m->geom_rgba[geom.geomid*4 + 3];
+            std::cout << "RGBA: " << std::to_string(geom.rgba[0]) << "|" << std::to_string(geom.rgba[1]) << "|" << std::to_string(geom.rgba[2]) << "|" << std::to_string(geom.rgba[3]) << std::endl;
+        }
+
+        geom.size[0] = static_cast<float>(m->geom_size[id*3]);
+        geom.size[1] = static_cast<float>(m->geom_size[id*3 +1]);
+        geom.size[2] = static_cast<float>(m->geom_size[id*3 +2]);
+
+
+        mjtNum temp_q[4];
+        mjtNum temp_m[9];
+        std::copy(
+            d->geom_xmat + (geom.geomid*9),
+            d->geom_xmat + (geom.geomid*9+8), 
+            temp_m
+        );
+
+        mju_mat2Quat(temp_q,temp_m);
+        
+        mju_copy3(geom.pos , d->geom_xpos + (geom.geomid * 3));
+        mju_copy4(geom.quat, temp_q);
+
+        // TODO get contype and conaffinity if they are both 0 it is a visual only model
+        // if they are not, than the geom needs to be created two times, 
+        // ones for collision and ones for visual
+
+        //  [size_x,size_y,size_z];
+        switch (m->geom_type[id])
+        {
+        case mjGEOM_PLANE:
+            geom.type = PLANE;
+            break;
+        case mjGEOM_SPHERE:
+            geom.type = SPHERE;
+            break;   
+        case mjGEOM_CAPSULE:
+            geom.type = CAPSULE;
+            break;
+        case mjGEOM_ELLIPSOID:
+            geom.type = ELLIPSOID;
+            break;
+        case mjGEOM_CYLINDER:
+            geom.type = CYLINDER;
+            break;
+        case mjGEOM_BOX:
+            geom.type = BOX;
+            break;
+        case mjGEOM_MESH: {
+            geom.type = MESH;
+            int meshid = m->geom_dataid[id];
+            int pathaddr = m->mesh_pathadr[meshid];
+            // TODO get path length and retieve full mesh path
+            int i = 0;
+            std::string path = "";
+            while (true){
+                char c = m->paths[pathaddr+i];
+                if (!c || c == '\0'){break;}
+                path += c;
+                i++;
+            }
+            geom.mesh = path;
+            break;
+            }
+        case mjGEOM_SDF: {
+            geom.type = SDF;
+            int meshid = m->geom_dataid[id];
+            int pathaddr = m->mesh_pathadr[meshid];
+            // TODO get path length and retieve full mesh path
+            int i = 0;
+            std::string path = "";
+            while (true){
+                char c = m->paths[pathaddr+i];
+                if (!c || c == '\0'){break;}
+                path += c;
+                i++;
+            }
+            geom.mesh = path;
+            break;
+            }
+        default:
+            std::cout << "unhandled mesh type" << std::endl;
+            return;
+        }
+
+        // TODO define invisible collision group in world file
+        if ((m->geom_contype[id] == 0 && m->geom_conaffinity[id] == 0)){
+            // socket->log("Visual only model");
+            geom.isVisualOnly = true;
+        }
+        else if (m->geom_group[id] != 0){
+            // socket->log("Collision only model");
+            geom.isCollisionOnly = true;
+        }
+        else {
+            // socket->log("Both ");
+            geom.double_geom = true;
+            Geom mirror_geom = geom;
+            geom.full_name += "_visusal";
+            geom.isVisualOnly = true;
+            mirror_geom.full_name += "_collision";
+            mirror_geom.isCollisionOnly = true;
+            node->geoms.push_back(mirror_geom);
+        }
+        node->geoms.push_back(geom);
+
+        // =====================================================
+        // // Debug Printing
+        if (false){
+            std::string t;
+            switch (geom.type) {
+                case PLANE: 
+                    t= "PLANE";
+                    break;
+                case SPHERE:
+                    t= "SPHERE";
+                    break;
+                case CAPSULE:
+                    t= "CAPSULE";
+                    break;
+                case ELLIPSOID:
+                    t= "ELLIPSOID";
+                    break;
+                case CYLINDER:
+                    t= "CYLINDER";
+                    break;
+                case BOX: 
+                    t= "BOX";
+                    break;
+                case MESH:
+                    t= "MESH [" + geom.mesh + "]";
+                    break;
+                default: return;
+            } 
+            std::ostringstream oss;
+            oss << "Geometry Information:" << std::endl;
+            oss << "----------------------" << std::endl;
+            oss << "Name:       " << geom.full_name << std::endl;
+            oss << "Type:       " << t << std::endl;
+            oss << "Size:       [" << geom.size[0] << ", " << geom.size[1] << ", " << geom.size[2] << "]" << std::endl;
+            oss << "Material:   " << geom.material << std::endl;
+            oss << "----------------------" << std::endl;
+            std::cout << oss.str() << std::endl;
+            // socket->log(oss.str());
+            
+        }
+        // =====================================================
+    }
+
+    bool checkStatic(NodePtr root){
+        // Condition for a static object, is that all bodies in the chain
+        // have no joints. If even one has a joint it is not fully static and needs
+        // to generate collisions shapes on the VR side
+        int numjoints = m->body_jntnum[root->bodyid];
+        bool is_static = numjoints == 0;
+        for (auto child : root->children){
+            is_static = is_static && checkStatic(child);
+        }
+        return is_static;
+    }
+
+    void recursiveSetStatic(NodePtr node, bool is_static){
+        node->is_static = is_static;
+        // if (is_static)
+        //     std::cout << "Setting " << node->name << " static"<<std::endl;
+        
+        for(auto child : node->children){
+            recursiveSetStatic(child,is_static);
+        }
+    }
+
+    void onHandMsg(RouterMessagePtr msg){
+        std::shared_ptr<HandState> data = std::make_shared<HandState>();
+        if (data->ParseFromString(msg->data())) {
+            for (auto c : controller){
+                // TODO make filter when hand spawning is implemented
+                if (c->clientid == data->userid()){
+                }
+
+                NodePtr target = nullptr;
+                if (data->grabbing()){
+                    // std::cout << "Grab: " << data->grabedobject() << std::endl;
+                    std::pair<NodePtr,Geom*> obj = findAny(data->grabedobject());
+                    if (obj.first != nullptr){
+                        target = obj.first;
+                    }
+                    else if (obj.second != nullptr){
+                        target = find(obj.second->bodyid);
+                    }
+                    // std::cout << "Target: " << target->full_name << std::endl;
+                }
+                // std::cout << "Grab Target: " << target << std::endl;
+                c->onMsg(data, target);
+            }
+        }
+    }
+
+    std::chrono::time_point<std::chrono::system_clock> lastSendFullPose = std::chrono::high_resolution_clock::now();
+    std::chrono::microseconds periodFullPose = std::chrono::microseconds(500000);
+
+    bool initilized = false;
+
+    std::shared_ptr<websockets::Websocket> socket;
+    const mjModel* m; 
+    mjData* d;
+
+    std::map<int,std::shared_ptr<Node>> nodes;
+    std::vector<std::shared_ptr<Controller>> controller;
+
+};

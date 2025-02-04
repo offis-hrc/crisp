@@ -1,0 +1,26 @@
+syntax = "proto3";
+
+package vrsim.msgs;
+
+option go_package = "google.golang.org/protobuf/types/known/anypb";
+option java_package = "com.google.protobuf";
+option java_outer_classname = "AnyProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GPB";
+option csharp_namespace = "Google.Protobuf.WellKnownTypes";
+
+import "Pose.proto";
+import "Skeleton.proto";
+
+message HandState {
+    int32 userID = 1;
+    bool right = 2;
+    Pose pose = 3;
+    bool grabbing = 4;
+    string grabedObject = 5;
+    Pose anchor = 6;
+    oneof skeleton {
+        bool skeleton_null = 7;
+        SkeletonPose skeleton_value = 8;
+    }
+}

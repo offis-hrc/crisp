@@ -1,0 +1,111 @@
+<mujoco model="demo_world">
+  <compiler angle="degree" coordinate="local"/>
+
+  <default>
+    <geom rgba=".8 .6 .4 1"/>
+  </default>
+
+  <!-- Assets -->
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2=".6 .8 1" width="256" height="256"/>
+
+    <model name="Handarbeitsplatz" file="models/Handarbeitsplatz/Handarbeitsplatz/Handarbeitsplatz.xml"/>
+
+  </asset>
+
+  <extension>
+    <plugin plugin="mujoco.vrsim.websocket">
+      <instance name="websocket">
+        <config key="url" value="vr2gazebo"/>
+        <config key="port" value="11532"/>
+      </instance>
+    </plugin>
+  </extension>
+
+  <!-- Worldbody -->
+  <worldbody>
+
+    <body pos="0 0 0" name="ground_plane">
+      <geom type="plane" size="2 2 2" rgba=".7 .7 .7 1"/>
+    </body>
+
+    <light pos="0 1 1" dir="0 -1 -1" diffuse="1 1 1"/>
+
+
+    <!-- ====================== -->
+    <!-- Left Hand -->
+    <body name="vrsim_controller_left_mocap_0" mocap="true">
+        <geom type="box" size="0.03 0.03 0.03" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name = "vrsim_controller_left_collision_0">
+      <freejoint/>
+      <geom type="box" size="0.04 0.04 0.04" rgba="0 1 0 0.75"/>
+
+      <body name="vrsim_grabpoint_left_0" pos="0 0 0">
+        <geom type="sphere" size="0.1"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+
+      <body name="vrsim_dummygrab_left_0" pos="0 0 0">
+        <geom type="sphere" size="0.15"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    <!-- ====================== -->
+
+    <!-- ====================== -->
+    <!-- Right Hand -->
+    <body name="vrsim_controller_right_mocap_0" mocap="true">
+        <geom type="box" size="0.03 0.03 0.03" rgba="1 0 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name = "vrsim_controller_right_collision_0">
+      <freejoint/>
+      <geom type="box" size="0.04 0.04 0.04" rgba="1 0 0 0.75"/>
+      
+      <body name="vrsim_grabpoint_right_0" pos="0 0 0">
+        <geom type="box" size="0.045 0.045 0.045" mass= "0.001" rgba="0 0 0 0.5" contype="0" conaffinity="0"/>
+      </body>
+
+      <body name="vrsim_dummygrab_right_0" pos="0 0 0">
+        <geom type="box" size="0.045 0.045 0.045" mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    <!-- ====================== -->
+
+    <!-- Table -->
+    <body name="table" pos="0 0.2 0">
+      <attach model="Handarbeitsplatz" body="Handarbeitsplatz" prefix="Table_"/>
+      <!-- <geom name="table_geom" type="box" size=".7 .3 .3" rgba=".8 .6 .4 1"/> -->
+      <!-- <geom name="table_geom" type="mesh" mesh="table_mesh" contype="0" conaffinity="0" rgba="0.8 0.6 0.4 1"/> -->
+    </body>
+
+    <!-- Cube -->
+    <body name="cube" pos="0.1 0.1 0.6">
+      <freejoint/>
+      <geom name="cube_geom" type="box" size="0.025 0.025 0.025" rgba="1 0 0 1"/>
+    </body>
+
+    <!-- Cylinder -->
+    <body name="cylinder" pos="-0.1 0.1 0.6">
+      <freejoint/>
+      <geom name="cylinder_geom" type="cylinder" size="0.025 0.05" rgba="0 1 0 1"/>
+    </body>
+
+    <!-- Sphere -->
+    <body name="sphere" pos="0 0.2 0.6">
+      <freejoint/>
+      <geom name="sphere_geom" type="sphere" size="0.03" rgba="0 0 1 1"/>
+    </body>
+  </worldbody>
+
+  <equality>
+      <weld name="vrsim_mocap_left_0"   body1="vrsim_controller_left_mocap_0" body2= "vrsim_controller_left_collision_0" torquescale="500"/>
+      <weld name="vrsim_grab_left_0"    body1="vrsim_grabpoint_left_0" body2= "vrsim_dummygrab_left_0" torquescale="1"/>
+
+      <weld name="vrsim_mocap_right_0"   body1="vrsim_controller_right_mocap_0" body2= "vrsim_controller_right_collision_0" torquescale="500"/>
+      <weld name="vrsim_grab_right_0"   body1="vrsim_grabpoint_right_0" body2= "vrsim_dummygrab_right_0" torquescale="1"/>
+  </equality>
+
+
+
+</mujoco>

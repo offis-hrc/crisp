@@ -1,0 +1,49 @@
+<mujoco model="Bowl">
+
+  <option sdf_iterations="5" sdf_initpoints="20"/>
+
+  <default>
+    <geom solref="0.01 1" solimp=".95 .99 .0001" condim="1"/>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+    </default>
+    <default class="collision">
+      <geom group="3" type="mesh"/>
+    </default>
+  </default>
+
+
+  <extension>
+    <plugin plugin="mujoco.sdf.sdflib">
+      <instance name="sdf">
+        <config key="aabb" value="0"/>
+      </instance>
+    </plugin>
+  </extension>
+
+
+  <asset>
+    <mesh name="bowl_repr" file="Bowl.obj">
+      <plugin instance="sdf"/>
+    </mesh>
+    <material name="White_Gloss" specular="0.5" shininess="0.36" rgba="0.800000 0.800000 0.800000 1.00000"/>
+    <mesh file="Bowl.obj"/>
+  </asset>
+
+  <worldbody>
+
+    <!-- <body pos="0 0 0.105">
+    </body> -->
+
+    <body name="Bowl" euler="90 0 0">
+      <geom type="sdf" material="White_Gloss" mesh="Bowl">
+        <plugin instance="sdf"/>
+      </geom>
+      <!-- <geom type="sdf" name="bowl_coll" mesh="bowl_repr" material="White_Gloss">
+        <plugin instance="sdf"/>
+      </geom> -->
+    </body>
+
+  </worldbody>
+
+</mujoco>

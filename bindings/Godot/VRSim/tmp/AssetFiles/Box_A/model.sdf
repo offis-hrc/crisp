@@ -1,0 +1,24 @@
+<?xml version="1.0" ?>
+<sdf version="1.5">
+  <model name="Box_A">
+    <static>false</static>
+    <gravity>true</gravity>
+    <link name="link">
+      <collision name="collision">
+       <geometry>
+          <mesh>
+            <uri>model://Box_A/meshes/Box_A.obj</uri>
+          </mesh>
+        </geometry>
+      </collision>
+
+      <visual name="visual">
+        <geometry>
+          <mesh>
+            <uri>model://Box_A/meshes/Box_A.obj</uri>
+          </mesh>
+        </geometry>
+      </visual>
+    </link>
+  </model>
+</sdf>

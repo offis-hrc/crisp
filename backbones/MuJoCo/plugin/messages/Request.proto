@@ -1,0 +1,22 @@
+syntax = "proto3";
+
+package vrsim.msgs;
+
+option go_package = "google.golang.org/protobuf/types/known/anypb";
+option java_package = "com.google.protobuf";
+option java_outer_classname = "AnyProto";
+option java_multiple_files = true;
+option objc_class_prefix = "GPB";
+option csharp_namespace = "Google.Protobuf.WellKnownTypes";
+
+message Request {
+    int32 id = 1;
+    string type = 2;
+    string ask = 3;
+}
+
+message Response {
+    int32 id = 1;
+    string type = 2;
+    string answer = 3;    
+}

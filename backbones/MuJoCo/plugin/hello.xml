@@ -1,0 +1,127 @@
+<mujoco model="example">
+  <default>
+    <geom rgba=".8 .6 .4 1"/>
+  </default>
+
+  <extension>
+    <plugin plugin="mujoco.vrsim.websocket">
+      <instance name="websocket">
+        <config key="url" value="0.0.0.0"/>
+        <config key="port" value="3003"/>
+      </instance>
+    </plugin>
+  </extension>
+
+  <!-- <option jacobian="sparse" iterations="70">
+  </option> -->
+
+  <asset>
+    <texture type="skybox" builtin="gradient" rgb1="1 1 1" rgb2=".6 .8 1" width="256" height="256"/>
+  </asset>
+
+  <worldbody>
+    <light pos="0 1 1" dir="0 -1 -1" diffuse="1 1 1"/>
+
+    <!-- ====================== -->
+    <!-- Left Hand -->
+    <body name="vrsim_controller_left_mocap_0" mocap="true">
+      <geom type="box" size="0.03 0.03 0.03" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+
+
+    <body name = "vrsim_test_body">
+      <freejoint/>
+      <body name = "vrsim_controller_left_collision_0">
+        <geom type="box" size="0.04 0.04 0.04" rgba="0 1 0 0.75"/>
+
+        <body name="vrsim_grabpoint_left_0" pos="0 0 0">
+          <geom type="sphere" size="0.1"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+        </body>
+
+        <body name="vrsim_dummygrab_left_0" pos="0 0 0">
+          <geom type="sphere" size="0.15"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+        </body>
+      </body>
+    </body>
+
+    <!-- ====================== -->
+
+    <!-- ====================== -->
+    <!-- Right Hand -->
+    <body name="vrsim_controller_right_mocap_0" mocap="true">
+        <geom type="box" size="0.03 0.03 0.03" rgba="1 0 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name = "vrsim_controller_right_collision_0">
+      <freejoint/>
+      <geom type="box" size="0.04 0.04 0.04" rgba="1 0 0 0.75"/>
+      
+      <body name="vrsim_grabpoint_right_0" pos="0 0 0">
+        <geom type="box" size="0.045 0.045 0.045" mass= "0.001" rgba="0 0 0 0.5" contype="0" conaffinity="0"/>
+      </body>
+
+      <body name="vrsim_dummygrab_right_0" pos="0 0 0">
+        <geom type="box" size="0.045 0.045 0.045" mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    
+    <!-- ====================== -->
+
+
+    <body pos="0 0 -0.5" name="object_1">
+      <geom type="plane" size="1 1 1"/>
+    </body>
+
+    <body pos="1 0 0" name = "static_obj">
+      <geom type = "box" size = "0.1 0.1 0.1" rgba = "1 0 0 1"/>
+      <body pos = "0 0.5 0" name = "child_static">
+        <geom type="sphere" size="0.1" rgba = "0 1 0 1"/>
+      </body>
+    </body>
+
+    <!-- <body pos="10 0 0" name="ambulance">
+      <geom name ="visual" type="mesh" mesh="ambulance_mesh" rgba="1 1 1 1" contype="0" conaffinity="0" />
+    </body> -->
+
+    <body pos="0 0 1.5" name="object_2">
+      <joint type="ball"/>
+      <geom type="capsule" size="0.06" fromto="0 0 0  0 0 -.4"/>
+      <body pos="0 0 -0.4">
+        <joint axis="0 1 0"/>
+        <joint axis="1 0 0"/>
+        <geom type="capsule" size="0.04" fromto="0 0 0  .3 0 0"/>
+        <body pos=".3 0 0" name="BigBone">
+          <joint axis="0 1 0"/>
+          <joint axis="0 0 1"/>
+          <body pos=".1 0 0" name="NamedGeom">
+            <geom  size="0.1" type="sphere" />
+          </body>
+          <site name="end1" pos="0.2 0 0" size="0.01"/>
+        </body>
+      </body>
+    </body>
+
+    <body pos="0.3 0 0.1" name="object_3">
+      <joint type="free"/>
+      <geom size="0.07 0.1" type="cylinder"/>
+      <site name="end2" pos="0 0 0.1" size="0.01"/>
+    </body>
+  </worldbody>
+
+  <tendon>
+    <spatial limited="true" range="0 0.6" width="0.005">
+      <site site="end1"/>
+      <site site="end2"/>
+    </spatial>
+  </tendon>
+
+  <equality>
+      <weld name="vrsim_mocap_left_0"   body1="vrsim_controller_left_mocap_0" body2= "vrsim_controller_left_collision_0" torquescale="500"/>
+      <weld name="vrsim_grab_left_0"    body1="vrsim_grabpoint_left_0" body2= "vrsim_dummygrab_left_0" torquescale="1"/>
+
+      <weld name="vrsim_mocap_right_0"   body1="vrsim_controller_right_mocap_0" body2= "vrsim_controller_right_collision_0" torquescale="500"/>
+      <weld name="vrsim_grab_right_0"   body1="vrsim_grabpoint_right_0" body2= "vrsim_dummygrab_right_0" torquescale="1"/>
+  </equality>
+
+
+</mujoco>

@@ -1,0 +1,183 @@
+[gd_scene load_steps=17 format=3 uid="uid://r4qa3aspedg2"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/World/VRSimOrigin.gd" id="1_6qg4m"]
+[ext_resource type="Script" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="2_kcoht"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6oreo"]
+albedo_color = Color(0.402371, 0.501627, 0.5319, 1)
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_et3a4"]
+material = SubResource("StandardMaterial3D_6oreo")
+size = Vector2(100, 100)
+orientation = 2
+
+[sub_resource type="Shader" id="Shader_ss7je"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture;
+uniform vec4 outline_color : source_color;
+uniform float outline_width = 2.0;
+uniform bool constant_width = true;
+uniform bool outline_active = true;
+
+void fragment() {
+	vec4 pixelatedtext = texture(SCREEN_TEXTURE, SCREEN_UV);
+	vec2 pixel_size = 1.0 / VIEWPORT_SIZE;
+	ALBEDO = pixelatedtext.rgb;
+	if (outline_active) {
+		for(int y = -1*int(outline_width); y <= 1*int(outline_width); y++)
+		for(int x = -1*int(outline_width); x <= 1*int(outline_width); x++)
+		{
+			vec4 tex = texture(SCREEN_TEXTURE, SCREEN_UV + vec2(float(x),float(y)) * pixel_size );
+			if(tex.a == 0.0 && SCREEN_UV.x + float(x) * pixel_size.x < 1.0 && SCREEN_UV.x + float(x) * pixel_size.x > 0.0 && SCREEN_UV.y + float(y) * pixel_size.y < 1.0 && SCREEN_UV.y + float(y) * pixel_size.y > 0.0)
+			{
+				ALBEDO = outline_color.rgb;
+				ALPHA = 1.0;
+			}
+		}
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wt1qr"]
+render_priority = 0
+shader = SubResource("Shader_ss7je")
+shader_parameter/outline_color = Color(0, 0, 0.501961, 1)
+shader_parameter/outline_width = 2.0
+shader_parameter/constant_width = true
+shader_parameter/outline_active = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cfbij"]
+next_pass = SubResource("ShaderMaterial_wt1qr")
+albedo_color = Color(0.1, 0.1, 0.1, 1)
+emission_enabled = true
+
+[sub_resource type="BoxMesh" id="BoxMesh_tv4st"]
+material = SubResource("StandardMaterial3D_cfbij")
+size = Vector3(0.2, 0.199999, 0.200001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_ht3lp"]
+size = Vector3(0.2, 0.199999, 0.200001)
+
+[sub_resource type="Shader" id="Shader_el6d6"]
+code = "shader_type spatial;
+render_mode unshaded;
+
+uniform sampler2D SCREEN_TEXTURE : hint_screen_texture;
+uniform vec4 outline_color : source_color;
+uniform float outline_width = 2.0;
+uniform bool constant_width = true;
+uniform bool outline_active = true;
+
+void fragment() {
+	vec4 pixelatedtext = texture(SCREEN_TEXTURE, SCREEN_UV);
+	vec2 pixel_size = 1.0 / VIEWPORT_SIZE;
+	ALBEDO = pixelatedtext.rgb;
+	if (outline_active) {
+		for(int y = -1*int(outline_width); y <= 1*int(outline_width); y++)
+		for(int x = -1*int(outline_width); x <= 1*int(outline_width); x++)
+		{
+			vec4 tex = texture(SCREEN_TEXTURE, SCREEN_UV + vec2(float(x),float(y)) * pixel_size );
+			if(tex.a == 0.0 && SCREEN_UV.x + float(x) * pixel_size.x < 1.0 && SCREEN_UV.x + float(x) * pixel_size.x > 0.0 && SCREEN_UV.y + float(y) * pixel_size.y < 1.0 && SCREEN_UV.y + float(y) * pixel_size.y > 0.0)
+			{
+				ALBEDO = outline_color.rgb;
+				ALPHA = 1.0;
+			}
+		}
+	}
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_008hj"]
+render_priority = 0
+shader = SubResource("Shader_el6d6")
+shader_parameter/outline_color = Color(0, 0, 0.501961, 1)
+shader_parameter/outline_width = 20.0
+shader_parameter/constant_width = true
+shader_parameter/outline_active = true
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jw6ux"]
+next_pass = SubResource("ShaderMaterial_008hj")
+albedo_color = Color(0, 0, 0, 1)
+emission_enabled = true
+emission = Color(0, 1, 0, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_15171"]
+material = SubResource("StandardMaterial3D_jw6ux")
+size = Vector3(0.3, 0.299999, 0.300001)
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_0mwo5"]
+size = Vector3(0.3, 0.299999, 0.300001)
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ag22x"]
+albedo_color = Color(0.402371, 0.501627, 0.5319, 1)
+
+[sub_resource type="BoxMesh" id="BoxMesh_88s1r"]
+material = SubResource("StandardMaterial3D_ag22x")
+size = Vector3(1, 0.499996, 1)
+
+[node name="VRSimOrigin" type="Node3D"]
+script = ExtResource("1_6qg4m")
+
+[node name="ground_plane" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, 0, 0)
+
+[node name="link" type="Node3D" parent="ground_plane"]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, 0, 0)
+
+[node name="visual" type="MeshInstance3D" parent="ground_plane/link"]
+transform = Transform3D(1, 0, 0, 0, 6.15517e-06, -1, 0, 1, 6.15517e-06, 0, 0, 0)
+mesh = SubResource("PlaneMesh_et3a4")
+
+[node name="unit_cube1" type="CharacterBody3D" parent="."]
+transform = Transform3D(0.99999, 2.0131e-05, -0.00458192, 0.00458187, 0.00183958, 0.999988, 2.85597e-05, -0.999998, 0.00183946, 0.299557, 0.598542, -0.39982)
+script = ExtResource("2_kcoht")
+hover_color = Color(0, 0, 0.501961, 1)
+hover_thickness = 20.0
+grab_color = Color(0, 0, 0, 1)
+
+[node name="box_link" type="Node3D" parent="unit_cube1"]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, 0, 0)
+
+[node name="visual" type="MeshInstance3D" parent="unit_cube1/box_link"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+mesh = SubResource("BoxMesh_tv4st")
+
+[node name="collision" type="RemoteTransform3D" parent="unit_cube1/box_link"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../collision_shape")
+
+[node name="collision_shape" type="CollisionShape3D" parent="unit_cube1"]
+transform = Transform3D(1, 0, 2.94527e-10, -1.81899e-12, -1, -7.31542e-06, -8.50946e-11, 7.31554e-06, -1, 0, 0, 0)
+shape = SubResource("BoxShape3D_ht3lp")
+
+[node name="unit_cube2" type="CharacterBody3D" parent="."]
+transform = Transform3D(0.99995, 0.000303044, -0.0099874, 0.0099874, 9.65595e-06, 0.99995, 0.000303125, -1, 6.61612e-06, -0.201757, 0.648491, -0.500016)
+script = ExtResource("2_kcoht")
+hover_color = Color(0, 0, 0.501961, 1)
+hover_thickness = 20.0
+grab_color = Color(0, 0, 0, 1)
+
+[node name="box_link" type="Node3D" parent="unit_cube2"]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, 0, 0)
+
+[node name="visual" type="MeshInstance3D" parent="unit_cube2/box_link"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+mesh = SubResource("BoxMesh_15171")
+
+[node name="collision" type="RemoteTransform3D" parent="unit_cube2/box_link"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../collision_shape")
+
+[node name="collision_shape" type="CollisionShape3D" parent="unit_cube2"]
+transform = Transform3D(1, 2.91038e-11, -7.19328e-10, 2.91038e-11, -1, -7.31548e-06, 1.46728e-10, 7.31548e-06, -1, 0, 0, 0)
+shape = SubResource("BoxShape3D_0mwo5")
+
+[node name="table" type="StaticBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, -1.81e-06, -0.5)
+
+[node name="box_link" type="Node3D" parent="table"]
+transform = Transform3D(1, 0, 0, 0, -3.69549e-06, 1, 0, -1, -3.69549e-06, 0, 0, 0)
+
+[node name="visual" type="MeshInstance3D" parent="table/box_link"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+mesh = SubResource("BoxMesh_88s1r")

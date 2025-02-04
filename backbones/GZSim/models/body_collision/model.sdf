@@ -1,0 +1,170 @@
+<?xml version='1.0'?>
+<sdf version ='1.7'> 
+    <model name='body_0'> 
+        <!-- <plugin name='ControllerPlugin' filename='pluginPath'>
+            <ID>0</ID>
+        </plugin> -->
+        <link name = 'body' >  
+            <pose>0 -0.5 .4 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                    <surface>  
+                        <collide_without_contact>true</collide_without_contact>  
+                    </surface>  
+                <geometry>  
+                <box>  
+                    <size>.4 .8 .2</size>  
+                </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                <box>  
+                    <size>.4 .8 .2</size>  
+                </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='body_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+        <link name = 'head' >  
+            <pose>0 -0.5 .91 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                    <surface>  
+                        <collide_without_contact>true</collide_without_contact>  
+                    </surface>  
+                <geometry>  
+                    <box>  
+                        <size>.2 .2 .2</size>  
+                    </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                    <box>  
+                        <size>.2 .2 .2</size>  
+                    </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='head_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_ 0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+        <link name = 'upperarm_l' >  
+            <pose>-0.35 -0.5 .7 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                    <surface>  
+                        <collide_without_contact>true</collide_without_contact>  
+                    </surface>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='upperarm_l_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_ 0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+        <link name = 'lowerarm_l' >  
+            <pose>-0.6 -0.5 .7 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                    <surface>  
+                        <collide_without_contact>true</collide_without_contact>  
+                    </surface>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='lowerarm_l_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_ 0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+        <link name = 'upperarm_r' >  
+            <pose>0.35 -0.5 .7 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                <surface>  
+                    <collide_without_contact>true</collide_without_contact>  
+                </surface>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='upperarm_r_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_ 0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+        <link name = 'lowerarm_r' >  
+            <pose>0.6 -0.5 .7 0 0 0</pose>  
+            <gravity>false</gravity>  
+            <collision name='collision'>  
+                    <surface>  
+                        <collide_without_contact>true</collide_without_contact>  
+                    </surface>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </collision>  
+            <visual name='visual'>  
+                <geometry>  
+                    <box>  
+                        <size>.1 .2 .1</size>  
+                    </box>  
+                </geometry>  
+            </visual>  
+            <sensor name='lowerarm_r_contact' type='contact'>  
+            <contact>  
+                <topic>~/body_ 0/contact</topic>  
+                <collision>collision</collision>  
+            </contact>  
+            </sensor>  
+        </link>  
+    </model>  
+</sdf>

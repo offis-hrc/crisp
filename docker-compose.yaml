@@ -1,0 +1,104 @@
+version: '3.8'
+services:
+  vr2gazebo:
+    build: .
+    container_name: vr2gazebo
+    stdin_open: true # docker run -i
+    tty: true # docker run -t 
+    privileged: true
+
+    ports:
+      - "8000:8000"
+      # - "11532:11532"
+  
+    environment:
+      - 'DISPLAY=:0'
+      - 'QT_X11_NO_MITSHM=1'
+      - 'IGN_PARTITION=relay'
+
+    volumes: 
+      - './.:/root/workdir'
+
+    devices: 
+      - /dev:/dev
+      
+  nginx:
+    image: nginx:latest
+    container_name: nginx
+    ports:
+      - "8080:8080"  # Expose Nginx on port 8080
+
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf  # Mount the custom Nginx config
+    depends_on:
+      - vr2gazebo
+
+
+  # gazebo-container:
+  #   build:
+  #     dockerfile: demos/gz-sim/Dockerfile
+  #     context: ./
+  #   container_name: gzsim
+  #   stdin_open: true # docker run -i
+  #   tty: true # docker run -t 
+  #   privileged: true
+  #   # network_mode: 'host' # network
+
+  #   environment:
+  #     - 'DISPLAY=:0'
+  #     - 'QT_X11_NO_MITSHM=1'
+  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+  #     - 'WAYLAND_DISPLAY=wayland-0'
+
+  #     - 'IGN_PARTITION=relay'
+  #     - 'GZ_SIM_SYSTEM_PLUGIN_PATH=/root/workdir/ControllerPlugin/build:/root/workdir/CollisionSceneBroadcaster/build'
+    
+  #   volumes:
+  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
+
+  #     - './interfaces/GZSim/plugins/.:/root/workdir/plugins/.'
+
+
+  #   # This is 
+  #   ports:
+  #     - "11345:11345"
+  #     - "10317:10317"
+  #     - "10318:10318"
+  #     - "42641:42641"
+  #     - "46545:46545"
+  #     # - "11345:11345"
+
+  mujoco-container:
+    build:
+      dockerfile: demos/mujoco/Dockerfile
+      context: ./
+    container_name: mujoco
+    stdin_open: true # docker run -i
+    tty: true # docker run -t 
+    privileged: true
+    # network_mode: 'host' # network
+
+    environment:
+      - 'DISPLAY=:0'
+      - 'QT_X11_NO_MITSHM=1'
+      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+      - 'WAYLAND_DISPLAY=wayland-0'
+
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
+
+      - './backbones/MuJoCo/plugin/.:/root/plugin'
+      - './demos/mujoco/.:/root/workdir/.'
+
+    # ports:
+    #   - "11532:11532"
+
+networks:
+  default:
+    # Specify driver options
+    attachable: true
+    driver: bridge

@@ -1,0 +1,41 @@
+<mujoco model="Pot">
+
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+    </default>
+    <default class="collision">
+      <geom group="3"/>
+    </default>
+  </default>
+
+  <extension>
+    <plugin plugin="mujoco.sdf.sdflib">
+      <instance name="sdf">
+        <config key="aabb" value="0"/>
+      </instance>
+    </plugin>
+  </extension>
+
+  <asset>
+    <texture type="2d" name="texture" file="texture.png"/>
+    <material name="Material.002" texture="texture" specular="0.5" shininess="0.25"/>
+    <mesh file="Pot.obj"/>
+    <mesh name="PotColl" file ="PotCollision.obj">
+      <plugin instance="sdf"/>
+    </mesh>
+
+  </asset>
+
+  <worldbody>
+    <body name="Pot">
+      <geom material="Material.002" mesh="Pot" class="visual"/>
+      <!-- <geom mesh="Pot" class="collision"/> -->
+
+      <geom type="sdf" name="Pot_collision" mesh="PotColl" material="Material.002" class="collision">
+        <plugin instance="sdf"/>
+      </geom>
+
+    </body>
+  </worldbody>
+</mujoco>

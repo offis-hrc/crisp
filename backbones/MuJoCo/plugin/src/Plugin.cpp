@@ -1,0 +1,160 @@
+#include "Plugin.hpp"
+
+
+#include <mujoco/mjdata.h>
+#include <mujoco/mjmodel.h>
+#include <mujoco/mjplugin.h>
+#include <mujoco/mjtnum.h>
+#include <mujoco/mjvisualize.h>
+#include <mujoco/mujoco.h>
+
+
+#include  <iostream>
+#include <fstream>
+#include <csignal>
+#include <cstdlib>
+
+namespace mujoco::plugin::sensor {
+
+std::unique_ptr<WebsocketPlugin> WebsocketPlugin::Create(const mjModel* m, mjData* d, int instance){
+    return std::make_unique<WebsocketPlugin>(m, d, instance);
+}
+
+void WebsocketPlugin::RegisterPlugin() {
+    mjpPlugin plugin;
+    mjp_defaultPlugin(&plugin);
+    plugin.name = "mujoco.vrsim.websocket";
+    plugin.capabilityflags |= mjPLUGIN_SENSOR;
+
+    std::vector<const char*> attributes = {"url","port"};
+    plugin.nattribute = attributes.size();
+    plugin.attributes = attributes.data();
+    plugin.nstate = +[](const mjModel* m, int instance) { return 0; };
+    plugin.nsensordata = +[](const mjModel* m, int instance, int sensor_id) { return 1; };
+
+    // Initialization callback.
+    plugin.init = +[](const mjModel* m, mjData* d, int instance) {
+        
+        std::unique_ptr<WebsocketPlugin> ws = WebsocketPlugin::Create(m,d, instance);
+    
+        if (ws == nullptr) {
+            return -1;
+        }
+
+        d->plugin_data[instance] = reinterpret_cast<uintptr_t>(ws.release());
+
+        return 0;
+    };
+
+    // Destruction callback.
+    plugin.destroy = +[](mjData* d, int instance) {
+        delete reinterpret_cast<WebsocketPlugin*>(d->plugin_data[instance]);
+        d->plugin_data[instance] = 0;
+    };
+    // Reset callback.
+    plugin.reset = +[](const mjModel* m, mjtNum* plugin_state, void* plugin_data,
+                        int instance) {
+        auto* ws = reinterpret_cast<WebsocketPlugin*>(plugin_data);
+        ws->Reset(m, instance);
+    };
+
+    // Compute callback.
+    plugin.compute = +[](const mjModel* m, mjData* d, int instance, int capability_bit) {
+            auto* ws =
+                reinterpret_cast<WebsocketPlugin*>(d->plugin_data[instance]);
+            ws->Compute(m, d, instance);
+        };
+
+    plugin.advance = +[](const mjModel* m, mjData* d, int instance) {
+        auto* ws = reinterpret_cast<WebsocketPlugin*>(d->plugin_data[instance]);
+        ws->Advance(m, d, instance);
+    };
+    // Register the plugin.
+    mjp_registerPlugin(&plugin);
+
+}
+
+WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
+    static int instant_count = 0;
+    // std::cout << "I was started "<< instant_count +1<< " times" << std::endl;
+
+    if (instant_count >= 1) {
+
+        int port =  std::stoi(mj_getPluginConfig(m, instance, "port"));
+        std::string url = mj_getPluginConfig(m, instance, "url");
+
+        socket = std::make_shared<websockets::Websocket>();
+        // socket->setURL("192.168.2.34");
+        socket->setPort(port);
+        socket->setURL(url);
+        socket->connect();
+
+        tree = std::make_shared<SceneTree>(m,d,socket);
+
+        editor = std::make_shared<SceneEditor>(m,d,socket,tree);
+        is_running = true;
+        instant_count = 0;
+        // std::cout << "Init done" << std::endl;
+    }
+    instant_count += 1;
+}
+
+// void WebsocketPlugin::onMessage(WebsocketsMessage msg){
+//     socket.send(msg.data());
+// }
+
+void WebsocketPlugin::Reset(const mjModel* m, int instance) {
+    // std::cout << "try saving" << std::endl;
+    // mj_saveLastXML("test_file.xml", m,NULL,0);
+}
+
+void WebsocketPlugin::Compute(const mjModel* m, mjData* d, int instance) {
+}
+
+void WebsocketPlugin::sendSceneMsg(const mjModel* m, mjData* d) {
+    vrsim::msgs::Scene scene = tree->sceneMsg();    
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    std::string data;
+    scene.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Scene/Get");
+    socket->send(outMsg);
+}
+
+void WebsocketPlugin::sendPoseMsg(const mjModel* m, mjData* d) {
+    vrsim::msgs::PoseArray poseArray = tree->poseMsg();  
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    std::string data;
+    poseArray.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("PoseArray/Get");
+    socket->send(outMsg);
+}
+
+void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
+    if (!is_running){return;}
+    
+    // maybe not each time?
+    
+    auto now = std::chrono::high_resolution_clock::now();
+    
+    auto t = std::chrono::duration_cast<std::chrono::microseconds>(now - lasthighFreqUpdate);
+    if (t >= periodHighFreq){
+        socket->update();
+        lasthighFreqUpdate = now;
+        tree->update();
+    }
+
+    t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendScene);
+    if (t >= periodScene){
+        lastSendScene = now;
+        this->sendSceneMsg(m,d);
+    }
+    t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendPose);
+    if (t >= periodPose){
+        lastSendPose = now;
+        this->sendPoseMsg(m,d);
+    }
+}
+
+}

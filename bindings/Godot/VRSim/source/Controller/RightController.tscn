@@ -1,0 +1,195 @@
+[gd_scene load_steps=19 format=3 uid="uid://63j14a8tx1vg"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/Controller/Controller.gd" id="1_or7h8"]
+[ext_resource type="PackedScene" uid="uid://dunu03tc5vdbh" path="res://addons/VRSim/assets/models/Hand_Nails_low_R.gltf" id="1_q11hg"]
+[ext_resource type="Material" uid="uid://dy6nhifvvmm73" path="res://addons/VRSim/assets/materials/caucasian_hand.tres" id="2_fyr88"]
+[ext_resource type="Script" path="res://addons/VRSim/source/Controller/PositionSynchronisation.gd" id="3_fxnaa"]
+[ext_resource type="PackedScene" uid="uid://bxipj7hyjwy6f" path="res://addons/VRSim/assets/animations/right/AnimationPlayer.tscn" id="3_w8686"]
+[ext_resource type="Script" path="res://addons/VRSim/source/Controller/ControllerInteraction.gd" id="4_gqgni"]
+[ext_resource type="Material" uid="uid://csqbuedd0v3cj" path="res://addons/VRSim/assets/materials/ghost.tres" id="6_bptrs"]
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_mi84y"]
+animation = &"Grip"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_w6vlv"]
+animation = &"Grip"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_e7nku"]
+animation = &"Sign_Point"
+
+[sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_r56pa"]
+animation = &"Grip 5"
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_i4u2l"]
+filter_enabled = true
+filters = ["Armature/Skeleton3D:Little_Distal_R", "Armature/Skeleton3D:Little_Intermediate_R", "Armature/Skeleton3D:Little_Metacarpal_R", "Armature/Skeleton3D:Little_Proximal_R", "Armature/Skeleton3D:Middle_Distal_R", "Armature/Skeleton3D:Middle_Intermediate_R", "Armature/Skeleton3D:Middle_Metacarpal_R", "Armature/Skeleton3D:Middle_Proximal_R", "Armature/Skeleton3D:Ring_Distal_R", "Armature/Skeleton3D:Ring_Intermediate_R", "Armature/Skeleton3D:Ring_Metacarpal_R", "Armature/Skeleton3D:Ring_Proximal_R", "Armature/Skeleton3D:Thumb_Distal_R", "Armature/Skeleton3D:Thumb_Metacarpal_R", "Armature/Skeleton3D:Thumb_Proximal_R"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_1jq2c"]
+filter_enabled = true
+filters = ["Armature/Skeleton3D:Index_Distal_R", "Armature/Skeleton3D:Index_Intermediate_R", "Armature/Skeleton3D:Index_Metacarpal_R", "Armature/Skeleton3D:Index_Proximal_R"]
+
+[sub_resource type="AnimationNodeBlend2" id="AnimationNodeBlend2_pp2dp"]
+filter_enabled = true
+filters = ["Armature/Skeleton3D:Index_Distal_R", "Armature/Skeleton3D:Index_Intermediate_R", "Armature/Skeleton3D:Index_Metacarpal_R", "Armature/Skeleton3D:Index_Proximal_R"]
+
+[sub_resource type="AnimationNodeBlendTree" id="AnimationNodeBlendTree_qbw01"]
+graph_offset = Vector2(49.4, 10.9)
+nodes/Animation/node = SubResource("AnimationNodeAnimation_r56pa")
+nodes/Animation/position = Vector2(-640, 120)
+"nodes/Animation 2/node" = SubResource("AnimationNodeAnimation_mi84y")
+"nodes/Animation 2/position" = Vector2(-640, 260)
+"nodes/Animation 3/node" = SubResource("AnimationNodeAnimation_w6vlv")
+"nodes/Animation 3/position" = Vector2(-425.171, 391.693)
+"nodes/Animation 4/node" = SubResource("AnimationNodeAnimation_e7nku")
+"nodes/Animation 4/position" = Vector2(-87.0968, 398.348)
+nodes/Base/node = SubResource("AnimationNodeBlend2_i4u2l")
+nodes/Base/position = Vector2(-460, 120)
+nodes/Grip/node = SubResource("AnimationNodeBlend2_1jq2c")
+nodes/Grip/position = Vector2(-180, 120)
+nodes/Point/node = SubResource("AnimationNodeBlend2_pp2dp")
+nodes/Point/position = Vector2(80, 120)
+node_connections = [&"Base", 0, &"Animation", &"Base", 1, &"Animation 2", &"Grip", 0, &"Base", &"Grip", 1, &"Animation 3", &"Point", 0, &"Grip", &"Point", 1, &"Animation 4", &"output", 0, &"Point"]
+
+[sub_resource type="SphereShape3D" id="SphereShape3D_c8aml"]
+radius = 0.03
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_s24ak"]
+transparency = 1
+albedo_color = Color(0.298039, 0.588235, 0.803922, 0.313726)
+
+[sub_resource type="SphereMesh" id="SphereMesh_p34oc"]
+material = SubResource("StandardMaterial3D_s24ak")
+radius = 0.03
+height = 0.06
+
+[node name="RightController" type="Node3D"]
+script = ExtResource("1_or7h8")
+
+[node name="HandModel" parent="." instance=ExtResource("1_q11hg")]
+script = ExtResource("3_fxnaa")
+
+[node name="Skeleton3D" parent="HandModel/Armature" index="0"]
+bones/0/rotation = Quaternion(-0.706517, -6.47275e-06, -6.47275e-06, 0.707696)
+bones/0/scale = Vector3(1, 1, 1)
+bones/1/rotation = Quaternion(0.323537, 2.56577e-05, 0.0272204, 0.945824)
+bones/2/rotation = Quaternion(-0.0904441, 0.0415175, 0.166293, 0.981042)
+bones/3/rotation = Quaternion(-0.0466199, -0.020971, -0.0103276, 0.998639)
+bones/4/rotation = Quaternion(-0.0757687, 0.019257, 0.0337124, 0.996369)
+bones/4/scale = Vector3(1, 1, 1)
+bones/5/rotation = Quaternion(-0.00128455, 0.0116081, 0.0168259, 0.99979)
+bones/5/scale = Vector3(1, 1, 1)
+bones/6/rotation = Quaternion(0.102925, 0.00993208, 0.00794419, 0.994608)
+bones/7/rotation = Quaternion(-0.012859, 0.0236108, 0.323258, 0.945929)
+bones/7/scale = Vector3(1, 1, 1)
+bones/8/rotation = Quaternion(0.0120575, 0.00929193, 0.247472, 0.968775)
+bones/9/rotation = Quaternion(-0.0522884, 0.000557213, -0.103621, 0.993241)
+bones/10/rotation = Quaternion(-0.0357539, 0.000400032, -0.00636763, 0.99934)
+bones/11/rotation = Quaternion(-0.00264964, 0.00114471, 0.125992, 0.992027)
+bones/12/rotation = Quaternion(0.0394225, -0.00193393, 0.228074, 0.972843)
+bones/13/rotation = Quaternion(-0.0123395, 0.00881294, 0.280669, 0.959685)
+bones/14/rotation = Quaternion(0.0136882, -7.99237e-05, -0.168411, 0.985622)
+bones/14/scale = Vector3(1, 1, 1)
+bones/15/rotation = Quaternion(-0.0702656, -0.0101908, 0.0243307, 0.99718)
+bones/16/rotation = Quaternion(-0.0320634, 0.00223624, 0.0686366, 0.997124)
+bones/16/scale = Vector3(1, 1, 1)
+bones/17/rotation = Quaternion(0.0253452, -0.00812462, 0.249005, 0.968136)
+bones/17/scale = Vector3(1, 1, 1)
+bones/18/rotation = Quaternion(0.00252233, -0.00788073, 0.243204, 0.96994)
+bones/18/scale = Vector3(1, 1, 1)
+bones/19/rotation = Quaternion(0.0330517, 0.00671975, -0.126351, 0.991412)
+bones/19/scale = Vector3(1, 1, 1)
+bones/20/rotation = Quaternion(-0.0917369, -0.0203027, 0.010183, 0.995524)
+bones/20/scale = Vector3(1, 1, 1)
+bones/21/rotation = Quaternion(-0.0625182, 0.000225721, 0.115393, 0.991351)
+bones/21/scale = Vector3(1, 1, 1)
+bones/22/rotation = Quaternion(0.0585786, -0.0216483, 0.269905, 0.96086)
+bones/23/rotation = Quaternion(0.00687177, 0.00357275, 0.211953, 0.977249)
+bones/23/scale = Vector3(1, 1, 1)
+bones/24/rotation = Quaternion(0.0158363, 0.0193397, -0.153777, 0.987789)
+
+[node name="mesh_Hand_Nails_low_R" parent="HandModel/Armature/Skeleton3D" index="0"]
+surface_material_override/0 = ExtResource("2_fyr88")
+
+[node name="AnimationPlayer" parent="HandModel" instance=ExtResource("3_w8686")]
+
+[node name="AnimationTree" type="AnimationTree" parent="HandModel"]
+tree_root = SubResource("AnimationNodeBlendTree_qbw01")
+anim_player = NodePath("../AnimationPlayer")
+parameters/Base/blend_amount = 0
+parameters/Grip/blend_amount = 0
+parameters/Point/blend_amount = 0.0
+
+[node name="GhostModel" parent="." instance=ExtResource("1_q11hg")]
+
+[node name="Skeleton3D" parent="GhostModel/Armature" index="0"]
+bones/0/rotation = Quaternion(-0.706517, -6.47275e-06, -6.47275e-06, 0.707696)
+bones/0/scale = Vector3(1, 1, 1)
+bones/1/rotation = Quaternion(0.192491, -0.247746, 0.357457, 0.879656)
+bones/2/rotation = Quaternion(-0.100284, -0.102142, 0.176452, 0.973845)
+bones/3/rotation = Quaternion(-0.137954, -0.0303333, -0.00695327, 0.98995)
+bones/4/rotation = Quaternion(-0.0757687, 0.019257, 0.0337124, 0.996369)
+bones/4/scale = Vector3(1, 1, 1)
+bones/5/rotation = Quaternion(-0.00128455, 0.0116081, 0.0168259, 0.99979)
+bones/5/scale = Vector3(1, 1, 1)
+bones/6/rotation = Quaternion(0.00711632, 0.0337917, 0.165007, 0.985688)
+bones/7/rotation = Quaternion(-0.0120368, 0.0225057, 0.399234, 0.916494)
+bones/7/scale = Vector3(1, 1, 1)
+bones/8/rotation = Quaternion(0.00994455, 0.00672798, 0.347432, 0.937629)
+bones/9/rotation = Quaternion(-0.0522884, 0.000557213, -0.103621, 0.993241)
+bones/10/rotation = Quaternion(-0.0357539, 0.000400032, -0.00636763, 0.99934)
+bones/11/rotation = Quaternion(0.0481069, -0.00727641, 0.271832, 0.961114)
+bones/12/rotation = Quaternion(0.0397854, 0.00340259, 0.347683, 0.936762)
+bones/13/rotation = Quaternion(-0.0107468, 0.016607, 0.379468, 0.924993)
+bones/14/rotation = Quaternion(0.0136882, -7.99237e-05, -0.168411, 0.985622)
+bones/14/scale = Vector3(1, 1, 1)
+bones/15/rotation = Quaternion(-0.0702656, -0.0101908, 0.0243307, 0.99718)
+bones/16/rotation = Quaternion(0.0701766, -0.0202722, 0.209426, 0.975092)
+bones/16/scale = Vector3(1, 1, 1)
+bones/17/rotation = Quaternion(0.0316914, -0.00188088, 0.284036, 0.958288)
+bones/17/scale = Vector3(1, 1, 1)
+bones/18/rotation = Quaternion(0.0151092, -0.00348102, 0.341583, 0.939724)
+bones/18/scale = Vector3(1, 1, 1)
+bones/19/rotation = Quaternion(0.0330517, 0.00671975, -0.126351, 0.991412)
+bones/19/scale = Vector3(1, 1, 1)
+bones/20/rotation = Quaternion(-0.0917369, -0.0203027, 0.010183, 0.995524)
+bones/20/scale = Vector3(1, 1, 1)
+bones/21/rotation = Quaternion(0.0540152, 0.0194287, 0.042997, 0.997425)
+bones/21/scale = Vector3(1, 1, 1)
+bones/22/rotation = Quaternion(0.0702765, -0.0116272, 0.343224, 0.936549)
+bones/23/rotation = Quaternion(0.0293516, 0.0171316, 0.304623, 0.951866)
+bones/23/scale = Vector3(1, 1, 1)
+bones/24/rotation = Quaternion(0.0158363, 0.0193397, -0.153777, 0.987789)
+
+[node name="mesh_Hand_Nails_low_R" parent="GhostModel/Armature/Skeleton3D" index="0"]
+surface_material_override/0 = ExtResource("6_bptrs")
+
+[node name="AnimationPlayer" parent="GhostModel" instance=ExtResource("3_w8686")]
+
+[node name="AnimationTree" type="AnimationTree" parent="GhostModel"]
+tree_root = SubResource("AnimationNodeBlendTree_qbw01")
+anim_player = NodePath("../AnimationPlayer")
+parameters/Base/blend_amount = 0
+parameters/Grip/blend_amount = 0
+parameters/Point/blend_amount = 0.0
+
+[node name="Interaction" type="Node3D" parent="GhostModel"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.04, 0, -0.05)
+script = ExtResource("4_gqgni")
+is_right = true
+
+[node name="Position" type="Node3D" parent="GhostModel/Interaction"]
+
+[node name="Rotation" type="Node3D" parent="GhostModel/Interaction/Position"]
+
+[node name="RefferencPose" type="Node3D" parent="GhostModel/Interaction/Position/Rotation"]
+
+[node name="CloseInteraction" type="Area3D" parent="GhostModel/Interaction"]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="GhostModel/Interaction/CloseInteraction"]
+shape = SubResource("SphereShape3D_c8aml")
+
+[node name="CloseInteractionVisual" type="MeshInstance3D" parent="GhostModel/Interaction"]
+mesh = SubResource("SphereMesh_p34oc")
+
+[editable path="HandModel"]
+[editable path="GhostModel"]

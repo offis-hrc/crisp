@@ -1,0 +1,26 @@
+[gd_scene load_steps=3 format=3 uid="uid://bp3gbcjdxs0wb"]
+
+[ext_resource type="PackedScene" uid="uid://ctu87003t2gm" path="res://addons/VRSim/source/Controller/LeftController.tscn" id="2_3i37n"]
+[ext_resource type="PackedScene" uid="uid://63j14a8tx1vg" path="res://addons/VRSim/source/Controller/RightController.tscn" id="3_t3ni2"]
+
+[node name="ControllerXR" type="XROrigin3D"]
+
+[node name="XRCamera3D" type="XRCamera3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
+
+[node name="LeftController" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("2_3i37n")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.88, 0)
+controller = NodePath("../XRLeftController")
+
+[node name="RightController" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("3_t3ni2")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.88, 0)
+controller = NodePath("../XRRightController")
+is_right = true
+
+[node name="XRLeftController" type="XRController3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.35, 0.88, 0)
+tracker = &"left_hand"
+
+[node name="XRRightController" type="XRController3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.88, 0)
+tracker = &"right_hand"
