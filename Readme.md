@@ -2,6 +2,9 @@
 
 git submodule update --init --recursive
 
+# Error
+ Xinerama headers not found; install libxinerama development package
+
 # Run Demo
 
 ## Linux
@@ -9,7 +12,7 @@ git submodule update --init --recursive
 In Linux it is possible to take out the nginx container and set the  network mode to host
 
 ```bash
-docker compose up
+docker compose -f docker-compose.yaml -f ../../Ros2-MuJoCo-Docker/docker-compose.yaml up
 ```
 
 ```bash

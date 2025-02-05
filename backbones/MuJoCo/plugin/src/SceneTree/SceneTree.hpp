@@ -151,13 +151,59 @@ public:
             std::cout << "Body: " << ptr->full_name << std::endl;
         }
 
+        // struct Light {
+        //     std::string name;
+        //     std::string full_name;
+        //     int bodyid;
+        //     int lightid;
+
+        //     mjtNum pos[3] = {0.0,0.0,0.0};
+        //     mjtNum dir[3] = {0.0,0.0,0.0};
+
+        //     float ambient[3];
+        //     float diffuse[3];
+        //     float specular[3];
+        // };
+        for (int lightid=0; lightid < m->nlight; ++lightid){
+            int bodyid = m->light_bodyid[lightid];
+            NodePtr node = find(bodyid);
+            if (!node){continue;}
+
+            LightNode light;
+
+            std::string name = node->name + "_light_" + std::to_string(node->lights.size());
+            light.name = name;
+            light.full_name = node->name + "::" + name;
+            light.bodyid = bodyid;
+            light.lightid = lightid;
+            light.directional = m->light_directional[lightid];
+
+            mju_copy3(light.pos,(light_pos0 + lightid * 3));
+            mju_copy3(light.dir,(light_dir0 + lightid * 3));
+            std::copy(
+                (light_ambient + lightid * 3),
+                (light_ambient + lightid * 3+2),
+                light.ambient
+            );
+            std::copy(
+                (light_diffuse + lightid * 3),
+                (light_diffuse + lightid * 3+2),
+                light.diffuse
+            );
+            std::copy(
+                (light_specular + lightid * 3),
+                (light_specular + lightid * 3+2),
+                light.specular
+            );
+
+            node->lights.push_back(light);
+
+        }
+
         for (auto ptr : find(0)->children){
             ptr->is_static = checkStatic(ptr);
             // propagate the static flag up the body chain
             recursiveSetStatic(ptr,ptr->is_static);
-        
-
-        
         }
 
         for (auto info : controllerInfos){
@@ -207,15 +253,6 @@ public:
 
             
             const int id = it->second->bodyid;
-
-            // it->second->pos[0] = static_cast<float>(d->xpos[id*3]);
-            // it->second->pos[1] = static_cast<float>(d->xpos[id*3 +1]);
-            // it->second->pos[2] = static_cast<float>(d->xpos[id*3 +2]);
-            // it->second->quat[0] = static_cast<float>(d->xquat[id*3]);
-            // it->second->quat[1] = static_cast<float>(d->xquat[id*3 +1]);
-            // it->second->quat[2] = static_cast<float>(d->xquat[id*3 +2]);
-            // it->second->quat[3] = static_cast<float>(d->xquat[id*3 +3]);
-
             // std::cout << it->second->name << " : "  << comp(it->second->pos,d->xpos + (id*3),3) << "|" << comp(it->second->quat,d->xquat + (id*4),4) << std::endl;
             if (full || (!(comp(it->second->pos,d->xpos + (id*3),3) && comp(it->second->quat,d->xquat + (id*4),4)))){
                 mju_copy3(it->second->pos, d->xpos + (id*3));
@@ -244,7 +281,7 @@ public:
 
                 // Meshes are offset and centerd in mujoco, this needs to be
                 // reversed here
-                if (geom.type == GeomType::MESH){
+                if (geom.type == GeomType::MESH || geom.type == GeomType::SDF){
                     int dataid = m->geom_dataid[geom.geomid];
                     mjtNum rel_pos[3],temp_pos[3],rel_quat[4],rel_inv[4];
                     mju_copy3(rel_pos,m->mesh_pos + dataid * 3);
@@ -477,7 +514,7 @@ private:
     void handleGeom(const int id){
         int bodyid = m->geom_bodyid[id];
         NodePtr node = find(bodyid);
-        
+        if (!node){return;}
         Geom geom;
         
         std::string name = node->name + "_geom_" + std::to_string(node->geoms.size());

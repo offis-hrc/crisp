@@ -9,3 +9,6 @@
 [submodule "backbones/MuJoCo/plugin/third-party/rocket"]
 	path = backbones/MuJoCo/plugin/third-party/rocket
 	url = https://github.com/tripleslash/rocket.git
+[submodule "demos/Ros2-MuJoCo-Docker"]
+	path = demos/Ros2-MuJoCo-Docker
+	url = https://github.com/MaxLoedige/Ros2-MuJoCo-Docker.git

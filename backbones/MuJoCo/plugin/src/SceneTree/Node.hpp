@@ -10,6 +10,7 @@
 
 struct Node;
 struct Geom;
+struct Light;
 struct ControllerInfo;
 using NodePtr = std::shared_ptr<Node>;
 
@@ -49,6 +50,7 @@ struct Node {
     mjtObj type;
 
     std::vector<Geom> geoms;
+    std::vector<Light> lights;
 
     bool is_static = false;
 
@@ -88,4 +90,20 @@ struct Geom {
     std::string material;
     
     std::string mesh;
+};
+
+struct LightNode {
+    std::string name;
+    std::string full_name;
+    int bodyid;
+    int lightid;
+
+    bool directional;
+
+    mjtNum pos[3] = {0.0,0.0,0.0};
+    mjtNum dir[3] = {0.0,0.0,0.0};
+
+    float ambient[3];
+    float diffuse[3];
+    float specular[3];
 };

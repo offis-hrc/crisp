@@ -173,6 +173,39 @@ inline Model geom2model(const Geom &geom, bool setCollision){
     return model;
 }
 
+inline Light light2light(const LightNode &light){
+    Light msg;
+
+    msg.set_name(light.full_name);
+
+    msg.mutable_position()->set_x(geom.pos[0]);
+    msg.mutable_position()->set_y(geom.pos[1]);
+    msg.mutable_position()->set_z(geom.pos[2]);
+    msg.mutable_direction()->set_x(geom.dir[0]);
+    msg.mutable_direction()->set_y(geom.dir[1]);
+    msg.mutable_direction()->set_z(geom.dir[2]);
+
+    if (light.directional){
+        msg.set_type(Light::LightType::DIRECTIONAL);
+    }
+    else {
+        msg.set_type(Light::LightType::SPOT);
+    }
+
+    msg.mutable_diffuse()->set_r(light.diffuse[0]);
+    msg.mutable_diffuse()->set_g(light.diffuse[1]);
+    msg.mutable_diffuse()->set_b(light.diffuse[2]);
+    msg.mutable_diffuse()->set_a(1);
+
+    msg.mutable_specular()->set_r(geom.specular[0]);
+    msg.mutable_specular()->set_g(geom.specular[1]);
+    msg.mutable_specular()->set_b(geom.specular[2]);
+    msg.mutable_specular()->set_a(1);
+
+    return msg;
+
+}
+
 inline void conv_2vec3(float vec[3], vector3 msg){
     vec[0] = msg.x();vec[1] = msg.y();vec[2] = msg.z();
 }
