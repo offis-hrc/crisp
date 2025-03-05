@@ -22,6 +22,8 @@ namespace Backbone {
 class Backbone {
 public:
     Backbone(std::shared_ptr<FileServer> fileServer) : m_fileServer(fileServer){}
+    ~Backbone() {std::cout << "Closing Backbone "<< std::endl;}
+
 
     void connect() {
         m_manager->namedEndpoints()["VR/Enter"].connect(Backbone::createMessageSerializer<Request>(
@@ -50,6 +52,7 @@ public:
             &Backbone::setHandStateCallback, this
         ));
 
+        // TODO move logic to Skeleton/Set
         m_manager->namedEndpoints()["Body/Set"].connect(Backbone::createMessageSerializer<PoseArray>(
             &Backbone::setBodyStateCallback, this
         ));
@@ -71,55 +74,6 @@ public:
         );
         m_manager->openConnectionEvent().connect(std::bind(&Backbone::clientOpenConnectionCallback, this, std::placeholders::_1));
         m_manager->closeConnectionEvent().connect(std::bind(&Backbone::clientCloseConnectionCallback, this, std::placeholders::_1));
-
-        // socket_->enpointEvents["VR/Enter"].connect(Backbone::createMessageSerializer<Request>(
-        //     &Backbone::userEnterVRCallback, this
-        // ));
-        // socket_->enpointEvents["VR/Exit"].connect(Backbone::createMessageSerializer<Request>(
-        //     &Backbone::userExitVRCallback, this
-        // ));
-
-        // socket_->enpointEvents["Pose/Set"].connect(Backbone::createMessageSerializer<Pose>(
-        //     &Backbone::setPose, this
-        // ));
-        // socket_->enpointEvents["PoseArray/Set"].connect(Backbone::createMessageSerializer<PoseArray>(
-        //     &Backbone::setPoseArray, this
-        // ));
-
-        // socket_->enpointEvents["Skeleton/Set"].connect(Backbone::createMessageSerializer<SkeletonPose>(
-        //     &Backbone::setSkeletonPose, this
-        // ));
-
-        // socket_->enpointEvents["Factory/Create"].connect(Backbone::createMessageSerializer<Model>(
-        //     &Backbone::createModelCallback, this
-        // ));
-
-        // socket_->enpointEvents["Hand/Set"].connect(Backbone::createMessageSerializer<HandState>(
-        //     &Backbone::setHandStateCallback, this
-        // ));
-
-        // socket_->enpointEvents["Body/Set"].connect(Backbone::createMessageSerializer<PoseArray>(
-        //     &Backbone::setBodyStateCallback, this
-        // ));
-
-        // socket_->enpointEvents["Request"].connect(Backbone::createMessageSerializer<Request>(
-        //     &Backbone::requestMsgCallback, this
-        // ));
-        
-        // socket_->enpointEvents["Physics/Joint/Create"].connect(Backbone::createMessageSerializer<Request>(
-        //     &Backbone::createJointCallback, this
-        // ));
-
-        // socket_->enpointEvents["Physics/Joint/Destroy"].connect(Backbone::createMessageSerializer<Request>(
-        //     &Backbone::destroyJointCallback, this
-        // ));
-
-        // socket_->generalEvent.connect(
-        //     std::bind(&Backbone::genericMsgCallback, this, std::placeholders::_1, std::placeholders::_2)
-        // );
-
-        // socket_->openConnectionEvent.connect(std::bind(&Backbone::clientOpenConnectionCallback, this, std::placeholders::_1));
-        // socket_->closeConnectionEvent.connect(std::bind(&Backbone::clientCloseConnectionCallback, this, std::placeholders::_1));
     };
 
     void setManager(BackboneManager* manager) {this->m_manager = manager;}

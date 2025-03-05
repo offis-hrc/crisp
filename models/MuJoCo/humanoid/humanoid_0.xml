@@ -1,0 +1,119 @@
+<mujoco model="humanoid">
+  <!-- Worldbody -->
+
+  <!-- <default>
+    <default class="body">
+        <geom material="body"/>
+    </default>
+  </default> -->
+
+  <worldbody>
+
+    <body name="vrsim_0_mocap_lowerarm_r" mocap="true" pos="0.46 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <site name="vrsim_0_mocap_site_lowerarm_r"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_body" mocap="true" pos="0 0 0.97" quat="0 0 0.71 0.71">
+        <site name="vrsim_0_mocap_site_body"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+
+    <body name="vrsim_0_mocap_upperarm_r" mocap="true" pos="0.18 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <site name="vrsim_0_mocap_site_upperarm_r"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_upperarm_l" mocap="true" pos="-0.18 -0.02 1.39" quat="0.71 0 0 0.71">
+        <site name="vrsim_0_mocap_site_upperarm_l"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_lowerarm_l" mocap="true" pos="-0.46 -0.02 1.39" quat="0.71 0 0 0.71">
+        <site name="vrsim_0_mocap_site_lowerarm_l"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_clavicle_l" mocap="true" pos="-0.08 -0.02 1.39" quat="0.71 0 0 0.71">
+        <site name="vrsim_0_mocap_site_clavicle_l"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_clavicle_r" mocap="true" pos="0.08 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <site name="vrsim_0_mocap_site_clavicle_r"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <body name="vrsim_0_mocap_head" mocap="true" pos="0 0.02 1.60" quat="0.71 0.71 0 0">
+        <site name="vrsim_0_mocap_site_head"/>
+        <!-- <geom type="sphere" size="0.05" rgba="0 1 0 0.5" contype="0" conaffinity="0"/> -->
+    </body>
+
+    <!-- === Collision shapes === -->
+
+    <body name="vrsim_0_body" pos="0 0 0.97" quat="0 0 0.71 0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_body"/>
+        <geom type="capsule" size="0.08 0.2" pos="0 0.225 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+
+    <body name="vrsim_0_upperarm_r" pos="0.18 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_upperarm_r"/>
+        <geom type="capsule" size="0.04 0.1" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+
+    </body>
+
+    <body name="vrsim_0_upperarm_l" pos="-0.18 -0.02 1.39" quat="0.71 0 0 0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_upperarm_l"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+    <body name="vrsim_0_lowerarm_r" pos="0.46 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_lowerarm_r"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+    <body name="vrsim_0_lowerarm_l" pos="-0.46 -0.02 1.39" quat="0.71 0 0 0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_lowerarm_l"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+    <body name="vrsim_0_clavicle_l" pos="-0.08 -0.02 1.39" quat="0.71 0 0 0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_clavicle_l"/>
+        <geom type="sphere" size="0.04" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+    <body name="vrsim_0_clavicle_r" pos="0.08 -0.02 1.39" quat="0.71 0 0 -0.71">
+        <freejoint/>
+        <site name="vrsim_0_site_clavicle_r"/>
+        <geom type="sphere" size="0.04" contype="0" conaffinity="1" material="body"/>
+    </body>
+
+    <body name="vrsim_0_head" pos="0 0.02 1.60" quat="0.71 0.71 0 0">
+        <freejoint/>
+        <site name="vrsim_0_site_head"/>
+        <geom type="sphere" size="0.08" contype="0" conaffinity="1" material="body"/>
+        <geom type="box" pos="0 0.02 -0.06" size="0.065 0.025 0.04" rgba="0 0 0 1" contype="0" conaffinity="1"/>
+    </body>
+
+  </worldbody>
+
+  <equality>
+    <weld name="vrsim_0_weld_lowerarm_r" site1="vrsim_0_mocap_site_lowerarm_r" site2="vrsim_0_site_lowerarm_r"  torquescale="100"/>
+    <weld name="vrsim_0_weld_body"       site1="vrsim_0_mocap_site_body"       site2="vrsim_0_site_body"        torquescale="100"/>
+    <weld name="vrsim_0_weld_upperarm_r" site1="vrsim_0_mocap_site_upperarm_r" site2="vrsim_0_site_upperarm_r"  torquescale="100"/>
+    <weld name="vrsim_0_weld_upperarm_l" site1="vrsim_0_mocap_site_upperarm_l" site2="vrsim_0_site_upperarm_l"  torquescale="100"/>
+    <weld name="vrsim_0_weld_lowerarm_l" site1="vrsim_0_mocap_site_lowerarm_l" site2="vrsim_0_site_lowerarm_l"  torquescale="100"/>
+    <weld name="vrsim_0_weld_clavicle_l" site1="vrsim_0_mocap_site_clavicle_l" site2="vrsim_0_site_clavicle_l"  torquescale="100"/>
+    <weld name="vrsim_0_weld_clavicle_r" site1="vrsim_0_mocap_site_clavicle_r" site2="vrsim_0_site_clavicle_r"  torquescale="100"/>
+    <weld name="vrsim_0_weld_head"       site1="vrsim_0_mocap_site_head"       site2="vrsim_0_site_head"        torquescale="100"/>
+  </equality>
+
+</mujoco>

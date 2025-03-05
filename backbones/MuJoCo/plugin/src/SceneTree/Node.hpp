@@ -10,7 +10,7 @@
 
 struct Node;
 struct Geom;
-struct Light;
+struct LightNode;
 struct ControllerInfo;
 using NodePtr = std::shared_ptr<Node>;
 
@@ -50,7 +50,7 @@ struct Node {
     mjtObj type;
 
     std::vector<Geom> geoms;
-    std::vector<Light> lights;
+    std::vector<LightNode> lights;
 
     bool is_static = false;
 

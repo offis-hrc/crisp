@@ -47,12 +47,9 @@ public:
     SceneTree(const mjModel* m, mjData* d, std::shared_ptr<websockets::Websocket> socket) : m(m), d(d), socket(socket){
         this->createTree();
         this->update();
-
-        // std::string s = this->sceneMsg().DebugString();
-        // std::cout << s << std::endl; 
-        // socket->log(s);
-
         this->socket->endpointEvents["Hand/Set"].connect<&SceneTree::onHandMsg>(this);
+        this->socket->endpointEvents["Skeleton/Set"].connect<&SceneTree::onSkeletonMsg>(this);
+
     }
 
     int counter = 0;
@@ -148,9 +145,8 @@ public:
                     this->handleGeom(geomid);
                 }
             }
-            std::cout << "Body: " << ptr->full_name << std::endl;
+            // std::cout << "Body: " << ptr->full_name << std::endl;
         }
-
         // struct Light {
         //     std::string name;
         //     std::string full_name;
@@ -164,41 +160,41 @@ public:
         //     float diffuse[3];
         //     float specular[3];
         // };
-        for (int lightid=0; lightid < m->nlight; ++lightid){
-            int bodyid = m->light_bodyid[lightid];
-            NodePtr node = find(bodyid);
-            if (!node){continue;}
+        // for (int lightid=0; lightid < m->nlight; ++lightid){
+        //     int bodyid = m->light_bodyid[lightid];
+        //     NodePtr node = find(bodyid);
+        //     if (!node){continue;}
 
-            LightNode light;
+        //     LightNode light;
 
-            std::string name = node->name + "_light_" + std::to_string(node->lights.size());
-            light.name = name;
-            light.full_name = node->name + "::" + name;
-            light.bodyid = bodyid;
-            light.lightid = lightid;
-            light.directional = m->light_directional[lightid];
+        //     std::string name = node->name + "_light_" + std::to_string(node->lights.size());
+        //     light.name = name;
+        //     light.full_name = node->name + "::" + name;
+        //     light.bodyid = bodyid;
+        //     light.lightid = lightid;
+        //     light.directional = m->light_directional[lightid];
 
-            mju_copy3(light.pos,(light_pos0 + lightid * 3));
-            mju_copy3(light.dir,(light_dir0 + lightid * 3));
-            std::copy(
-                (light_ambient + lightid * 3),
-                (light_ambient + lightid * 3+2),
-                light.ambient
-            );
-            std::copy(
-                (light_diffuse + lightid * 3),
-                (light_diffuse + lightid * 3+2),
-                light.diffuse
-            );
-            std::copy(
-                (light_specular + lightid * 3),
-                (light_specular + lightid * 3+2),
-                light.specular
-            );
+        //     mju_copy3(light.pos,(light_pos0 + lightid * 3));
+        //     mju_copy3(light.dir,(light_dir0 + lightid * 3));
+        //     std::copy(
+        //         (light_ambient + lightid * 3),
+        //         (light_ambient + lightid * 3+2),
+        //         light.ambient
+        //     );
+        //     std::copy(
+        //         (light_diffuse + lightid * 3),
+        //         (light_diffuse + lightid * 3+2),
+        //         light.diffuse
+        //     );
+        //     std::copy(
+        //         (light_specular + lightid * 3),
+        //         (light_specular + lightid * 3+2),
+        //         light.specular
+        //     );
 
-            node->lights.push_back(light);
+        //     node->lights.push_back(light);
 
-        }
+        // }
 
         for (auto ptr : find(0)->children){
             ptr->is_static = checkStatic(ptr);
@@ -206,32 +202,37 @@ public:
             recursiveSetStatic(ptr,ptr->is_static);
         }
 
+
         for (auto info : controllerInfos){
             NodePtr root = info.controllerNode;
-            
             NodePtr collision = find(info.secondaryBody);
             if (!collision) {std::cerr << "No collision model ["<<info.secondaryBody<<"] for " << root->name << " controller" << std::endl; continue;}
 
             std::string side = (info.right) ? "right" : "left";
 
-            NodePtr dummy = find("vrsim_dummygrab_" + side + "_" + std::to_string(info.clientid));
-            NodePtr grab = find("vrsim_grabpoint_" + side + "_" + std::to_string(info.clientid));
+
+            NodePtr dummy = find("vrsim_"+std::to_string(info.clientid)+"_dummygrab_" + side);
+            NodePtr grab = find("vrsim_"+std::to_string(info.clientid)+"_grabpoint_" + side);
             // NodePtr ref = find("vrsim_position_reference_" + side + "_" + std::to_string(info.clientid));
 
 
             if(!dummy || !grab) {std::cerr << "No dummy or grab bodies for " << root->name << " controller" << std::endl; continue;}
 
 
-
-            std::string equality_name = "vrsim_grab_" + side + "_" + std::to_string(info.clientid);
+            std::string equality_name = "vrsim_"+std::to_string(info.clientid)+"_grab_" + side;
             int eqID = -1;
             for (int id = 0;id< m->neq;id++){
-                const std::string c_eq= mj_id2name(m, mjOBJ_EQUALITY, id);
+                const char* c = mj_id2name(m, mjOBJ_EQUALITY, id);
+                if (c == NULL) {
+                    continue;
+                }
+                std::string c_eq = std::string(c);
                 if (c_eq == equality_name){
                     eqID = id;
                     break;
                 }
             }
+            
             // if(eqID < 0) {std::cerr << "No grab Equality constraint for " << root->name << " controller" << std::endl; continue;}
 
             root->controller.clientID = info.clientid;
@@ -243,100 +244,137 @@ public:
             root->controller.equalityID = eqID;
 
             controller.push_back(std::make_shared<Controller>(m,d,root,socket));
+            // std::cout << "\t5" << std::endl;
         }
+
     }
 
+
+
     void updatePoses(bool full = false) {
-
-        std::map<int,NodePtr>::iterator it;
-        for (it = nodes.begin(); it != nodes.end(); it++){
-
-            
-            const int id = it->second->bodyid;
-            // std::cout << it->second->name << " : "  << comp(it->second->pos,d->xpos + (id*3),3) << "|" << comp(it->second->quat,d->xquat + (id*4),4) << std::endl;
-            if (full || (!(comp(it->second->pos,d->xpos + (id*3),3) && comp(it->second->quat,d->xquat + (id*4),4)))){
-                mju_copy3(it->second->pos, d->xpos + (id*3));
-                mju_copy4(it->second->quat, d->xquat + (id*4));
-                
-                it->second->dirty = true;
+        // Ensure kinematic computations are up-to-date
+        // mj_forward(m, d);
+    
+        for (auto& [id, node] : nodes) {
+            // Update body positions and orientations
+            if (full || !(comp(node->pos, d->xpos + id * 3, 3) && comp(node->quat, d->xquat + id * 4, 4))) {
+                mju_copy3(node->pos, d->xpos + id * 3);
+                mju_copy4(node->quat, d->xquat + id * 4);
+                node->dirty = true;
             }
-
-
-            for (auto &geom : it->second->geoms){
-
-                mjtNum temp_q[4];
-                mjtNum temp_m[9];
-                std::copy(
-                    d->geom_xmat + (geom.geomid*9),
-                    d->geom_xmat + (geom.geomid*9+8), 
-                    temp_m
-                );
-
-                mju_mat2Quat(temp_q,temp_m);
-                
-                mjtNum pos[3];
-                mjtNum quat[4];
-                mju_copy3(pos, d->geom_xpos + (geom.geomid * 3));
-                mju_copy4(quat, temp_q);
-
-                // Meshes are offset and centerd in mujoco, this needs to be
-                // reversed here
-                if (geom.type == GeomType::MESH || geom.type == GeomType::SDF){
-                    int dataid = m->geom_dataid[geom.geomid];
-                    mjtNum rel_pos[3],temp_pos[3],rel_quat[4],rel_inv[4];
-                    mju_copy3(rel_pos,m->mesh_pos + dataid * 3);
-                    mju_copy4(rel_quat,m->mesh_quat + dataid * 4);
-                    // mju_normalize4(rel_quat);
-                    
-                    mjtNum sum = rel_quat[0] + rel_quat[1] + rel_quat[2] +rel_quat[3];
-                    if (sum < 0.001){
-                        mju_sub3(pos, (d->geom_xpos + (geom.geomid * 3)), rel_pos);
-                    }
-                    else {
-                        mju_negQuat(rel_inv,rel_quat);
-                        mju_mulQuat(quat,rel_inv,temp_q);
-                        mju_sub3(temp_pos, (d->geom_xpos + (geom.geomid * 3)), rel_pos);
-                        mju_rotVecQuat(pos, temp_pos,rel_inv);
-                    }
+    
+            // Update geoms associated with the body
+            for (auto& geom : node->geoms) {
+                // FIXME meshes (and sdf visuals) have an offset applied to them which i dont know how to fix as of now
+                // in most cases not sending pose information for those works fine
+                if (geom.type == GeomType::MESH || geom.type == GeomType::SDF) {
+                    continue;
                 }
-
-                if (!(comp(geom.pos,pos,3) && comp(geom.quat,quat,4))){
-                    mju_copy3(geom.pos , pos);
+                mjtNum temp_q[4], temp_m[9];
+                std::copy(d->geom_xmat + geom.geomid * 9, d->geom_xmat + (geom.geomid + 1) * 9, temp_m);
+                mju_mat2Quat(temp_q, temp_m);
+    
+                mjtNum pos[3], quat[4];
+                mju_copy3(pos, d->geom_xpos + geom.geomid * 3);
+                mju_copy4(quat, temp_q);
+    
+                // // If the geom is a mesh, adjust for mesh offsets
+                // if (geom.type == GeomType::MESH || geom.type == GeomType::SDF) {
+                //     int dataid = m->geom_dataid[geom.geomid];
+                //     mjtNum rel_pos[3], rel_quat[4], rel_inv[4];
+                //     mju_copy3(rel_pos, m->mesh_pos + dataid * 3);
+                //     mju_copy4(rel_quat, m->mesh_quat + dataid * 4);
+    
+                //     if (mju_normalize4(rel_quat) < 1e-6) {
+                //         // No rotation offset; only subtract the translation offset
+                //         mju_sub3(pos, pos, rel_pos);
+                //     } else {
+                //         // Compute inverse of the mesh rotation
+                //         mju_negQuat(rel_inv, rel_quat);
+                //         // Correct the geom’s orientation
+                //         mju_mulQuat(quat, rel_inv, quat);
+                //         // Correct the position: subtract the translation then rotate by the inverse rotation
+                //         mjtNum temp_pos[3];
+                //         mju_sub3(temp_pos, pos, rel_pos);
+                //         mju_rotVecQuat(pos, temp_pos, rel_inv);
+                //     }
+                // }
+    
+                if (!(comp(geom.pos, pos, 3) && comp(geom.quat, quat, 4))) {
+                    mju_copy3(geom.pos, pos);
                     mju_copy4(geom.quat, quat);
                     geom.dirty = true;
                 }
             }
-
-            // for (auto &geom : it->second->geoms){
-
-            //     mjtNum p_rel[3],p_rel_2_node[3],p_geom[3];
-            //     mjtNum q_rel[4],q_node_neg[4],q_geom[4];
-
-            //     mju_copy3(p_rel,m->geom_pos+geom.geomid);
-            //     mju_copy3(q_rel,m->geom_pos+geom.geomid);
-
-            //     mju_sub3(p_rel_2_node,p_rel,it->second->pos);
-            //     mju_negQuat(q_node_neg, it->second->quat);
-
-            //     mju_rotVecQuat(p_geom, p_rel_2_node, q_node_neg);
-
-            //     mju_mulQuat(q_geom,q_node_neg,q_rel);
-
-            //     mju_normalize4(q_geom);
-
-            //     // geom.pos = node.quat^-1 * (rel_pos - node.pos)
-
-            //     // mju_mat2Quat(temp_q,temp_m);
-                
-            //     if (full || (!(comp(geom.pos,p_geom,3) && comp(geom.quat,q_geom,4)))){
-            //         mju_copy3(geom.pos , p_geom);
-            //         mju_copy4(geom.quat, q_geom);
-            //         // std::cout << geom.name << " " << geom.pos[0] << "|"<< geom.pos[1] << "|"<< geom.pos[2] << std::endl;
-            //         geom.dirty = true;
-            //     }
-            // }
         }
     }
+
+
+    // void updatePoses(bool full = false) {
+
+    //     std::map<int,NodePtr>::iterator it;
+    //     for (it = nodes.begin(); it != nodes.end(); it++){
+
+            
+    //         const int id = it->second->bodyid;
+    //         // std::cout << it->second->name << " : "  << comp(it->second->pos,d->xpos + (id*3),3) << "|" << comp(it->second->quat,d->xquat + (id*4),4) << std::endl;
+    //         if (full || (!(comp(it->second->pos,d->xpos + (id*3),3) && comp(it->second->quat,d->xquat + (id*4),4)))){
+    //             mju_copy3(it->second->pos, d->xpos + (id*3));
+    //             mju_copy4(it->second->quat, d->xquat + (id*4));
+                
+    //             it->second->dirty = true;
+    //         }
+
+
+    //         for (auto &geom : it->second->geoms){
+
+    //             mjtNum temp_q[4];
+    //             mjtNum temp_m[9];
+    //             std::copy(
+    //                 d->geom_xmat + (geom.geomid*9),
+    //                 d->geom_xmat + (geom.geomid*9+8), 
+    //                 temp_m
+    //             );
+    //             mjtNum pos[3],quat[4];
+
+    //             mju_mat2Quat(temp_q, temp_m);
+    //             mju_copy3(pos, d->geom_xpos + (geom.geomid * 3));
+    //             mju_copy4(quat, temp_q);
+                
+    //             // If the geom is a mesh (or SDF), remove the mesh offset:
+    //             if (geom.type == GeomType::MESH || geom.type == GeomType::SDF) {
+    //                 int dataid = m->geom_dataid[geom.geomid];
+    //                 mjtNum rel_pos[3],temp_pos[3],rel_quat[4],rel_inv[4];
+    //                 mju_copy3(rel_pos, m->mesh_pos + dataid * 3);
+    //                 mju_copy4(rel_quat, m->mesh_quat + dataid * 4);
+                
+    //                 // Check whether a rotation offset is present.
+    //                 // (If no rotation was applied, we assume mesh_quat is near zero.)
+    //                 if (mju_normalize4(rel_quat) < 1e-6) {
+    //                     // No rotation offset; only subtract the translation offset.
+    //                     mju_sub3(pos, d->geom_xpos + (geom.geomid * 3), rel_pos);
+    //                 }
+    //                 else {
+    //                     // Compute inverse of the mesh rotation:
+    //                     mju_negQuat(rel_inv, rel_quat);  // Inverse: q⁻¹ = -q for unit quaternions
+    //                     // Correct the geom’s orientation:
+    //                     mju_mulQuat(quat, rel_inv, temp_q);
+    //                     // Correct the position: subtract the translation then rotate by the inverse rotation.
+    //                     mju_sub3(temp_pos, d->geom_xpos + (geom.geomid * 3), rel_pos);
+    //                     mju_rotVecQuat(pos, temp_pos, rel_inv);
+    //                 }
+    //                 // std::cout << geom.name << "\n\t" << pos[0] << "|" << pos[1] << "|" << pos[2];
+    //                 // std::cout << "\n\t" << quat[3] << "|" << quat[0] << "|" << quat[1] << "|" << quat[2];
+    //             }
+
+    //             if (!(comp(geom.pos,pos,3) && comp(geom.quat,quat,4))){
+    //                 mju_copy3(geom.pos , pos);
+    //                 mju_copy4(geom.quat, quat);
+    //                 geom.dirty = true;
+    //             }
+    //         }
+    //     }
+    // }
 
     bool has(const int id){
         auto it = nodes.find(id);
@@ -531,7 +569,6 @@ private:
             geom.rgba[1] =  m->geom_rgba[geom.geomid*4 + 1];
             geom.rgba[2] =  m->geom_rgba[geom.geomid*4 + 2];
             geom.rgba[3] =  m->geom_rgba[geom.geomid*4 + 3];
-            std::cout << "RGBA: " << std::to_string(geom.rgba[0]) << "|" << std::to_string(geom.rgba[1]) << "|" << std::to_string(geom.rgba[2]) << "|" << std::to_string(geom.rgba[3]) << std::endl;
         }
 
         geom.size[0] = static_cast<float>(m->geom_size[id*3]);
@@ -722,6 +759,32 @@ private:
                 }
                 // std::cout << "Grab Target: " << target << std::endl;
                 c->onMsg(data, target);
+            }
+        }
+    }
+
+    void onSkeletonMsg(RouterMessagePtr msg){
+        std::shared_ptr<SkeletonPose> data = std::make_shared<SkeletonPose>();
+        if (data->ParseFromString(msg->data())) {
+            for (auto bone : data->bones()){
+                // std::cout << bone.name() << std::endl;
+                
+                // finding the mocap that is accociated with the bone
+                NodePtr node = find(bone.name());
+                if (node){
+                    int id = m->body_mocapid[node->bodyid];
+                    mjtNum pos[3];
+                    mjtNum quat[4];
+                    conv_2vec3(pos, bone.position());
+                    conv_2quat(quat, bone.orientation());
+
+                    mju_copy3(d->mocap_pos + 3*id, pos);
+                    mju_copy4(d->mocap_quat + 4*id, quat);
+                    // std::cout << "Found mocap for bone " << node->name << std::endl;
+                }
+                // else {
+                //     std::cout << "Couldnt find bone " << std::endl;
+                // }
             }
         }
     }

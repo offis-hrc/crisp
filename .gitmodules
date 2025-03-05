@@ -1,14 +1,12 @@
-[submodule "third-party/rocket"]
-	path = third-party/rocket
-	url = https://github.com/tripleslash/rocket.git
-
-[submodule "backbones/MuJoCo/plugin/third-party/TinyWebsockets"]
-	path = backbones/MuJoCo/plugin/third-party/TinyWebsockets
-	url = https://github.com/juliendehos/TinyWebsockets.git
-	
-[submodule "backbones/MuJoCo/plugin/third-party/rocket"]
-	path = backbones/MuJoCo/plugin/third-party/rocket
-	url = https://github.com/tripleslash/rocket.git
 [submodule "demos/Ros2-MuJoCo-Docker"]
 	path = demos/Ros2-MuJoCo-Docker
 	url = https://github.com/MaxLoedige/Ros2-MuJoCo-Docker.git
+[submodule "backbones/MuJoCo/plugin/third-party/rocket"]
+	path = backbones/MuJoCo/plugin/third-party/rocket
+	url = https://github.com/tripleslash/rocket.git
+[submodule "backbones/MuJoCo/plugin/third-party/TinyWebsockets"]
+	path = backbones/MuJoCo/plugin/third-party/TinyWebsockets
+	url = https://github.com/juliendehos/TinyWebsockets.git
+[submodule "third-party/rocket"]
+	path = third-party/rocket
+	url = https://github.com/tripleslash/rocket.git

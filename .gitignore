@@ -2,3 +2,4 @@ build/*
 backbones/MuJoCo/plugin/build/*
 backbones/GZSim/plugins/ControllerPlugin/build/*
 backbones/GZSim/plugins/CollisionSceneBroadcaster/build/*
+./vscode/*

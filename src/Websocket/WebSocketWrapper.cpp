@@ -419,10 +419,6 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
     closeConnectionEvent(config);
     std::cout << "Closed connection from client ID: " << config->ID << std::endl;
 
-    for (auto topic : config->subscribedTopics){
-        this->HandleUnsubscription(config,topic);
-    }
-
     if (config->inVR) {
         std::shared_ptr<Request> respMsg = std::make_shared<Request>();
         respMsg->set_id(77);
@@ -439,6 +435,10 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
     }
 
     closeConnectionEvent(config);
+
+    for (auto topic : config->subscribedTopics){
+        this->HandleUnsubscription(config,topic);
+    }
 
 }
 

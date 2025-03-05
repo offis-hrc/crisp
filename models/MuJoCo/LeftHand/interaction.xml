@@ -1,0 +1,31 @@
+<mujoco model="world">
+
+    <worldbody>
+
+    <body name="controller_left_mocap" mocap="true">
+      <geom type="box" size="0.03 0.03 0.03" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+
+    <body name = "controller_left_collision">
+      
+      <freejoint/>
+      <geom type="box" size="0.04 0.04 0.04" rgba="0 1 0 0.75"/>
+
+      <site name="controller_connect_left"/>
+
+      <body name="grabpoint_left" pos="0 0 0">
+        <geom type="sphere" size="0.1"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+
+      <body name="dummygrab_left" pos="0 0 0">
+        <geom type="sphere" size="0.15"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/>
+      </body>
+    </body>
+    </worldbody>
+
+  <equality>
+    <weld name="mocap_left"   body1="controller_left_mocap" body2= "controller_left_collision" torquescale="500"/>
+    <weld name="grab_left"    body1="grabpoint_left" body2= "dummygrab_left" torquescale="1"/>
+  </equality>
+
+</mujoco>

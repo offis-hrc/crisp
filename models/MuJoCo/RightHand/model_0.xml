@@ -1,0 +1,288 @@
+
+<mujoco model="humanoid">
+  <!-- Worldbody -->
+  <worldbody>
+
+
+
+    <body name="vrsim_0_mocap_Wrist_R" mocap="true" pos="-0.00 -0.03 -0.00" quat="1.00 0.00 0.00 -0.00">
+        <site name="vrsim_0_mocap_site_Wrist_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Thumb_Metacarpal_R" mocap="true" pos="-0.01 -0.00 0.02" quat="0.95 0.32 0.00 0.03">
+        <site name="vrsim_0_mocap_site_Thumb_Metacarpal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Thumb_Proximal_R" mocap="true" pos="-0.01 0.04 0.05" quat="0.95 0.23 -0.02 0.20">
+        <site name="vrsim_0_mocap_site_Thumb_Proximal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Thumb_Distal_R" mocap="true" pos="-0.03 0.07 0.07" quat="0.96 0.19 -0.04 0.18">
+        <site name="vrsim_0_mocap_site_Thumb_Distal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Thumb_Tip_R" mocap="true" pos="-0.04 0.10 0.08" quat="0.97 0.11 -0.05 0.21">
+        <site name="vrsim_0_mocap_site_Thumb_Tip_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Index_Metacarpal_R" mocap="true" pos="0.01 -0.00 0.02" quat="1.00 -0.00 0.01 0.02">
+        <site name="vrsim_0_mocap_site_Index_Metacarpal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Index_Proximal_R" mocap="true" pos="0.01 0.08 0.02" quat="0.99 0.10 0.02 0.02">
+        <site name="vrsim_0_mocap_site_Index_Proximal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Index_Intermediate_R" mocap="true" pos="0.01 0.12 0.03" quat="0.93 0.09 0.01 0.35">
+        <site name="vrsim_0_mocap_site_Index_Intermediate_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Index_Distal_R" mocap="true" pos="-0.01 0.14 0.04" quat="0.82 0.10 0.00 0.57">
+        <site name="vrsim_0_mocap_site_Index_Distal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Index_Tip_R" mocap="true" pos="-0.04 0.15 0.04" quat="0.88 0.06 -0.02 0.48">
+        <site name="vrsim_0_mocap_site_Index_Tip_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Middle_Metacarpal_R" mocap="true" pos="0.01 -0.00 0.00" quat="1.00 -0.03 0.00 -0.01">
+        <site name="vrsim_0_mocap_site_Middle_Metacarpal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Middle_Proximal_R" mocap="true" pos="0.01 0.08 -0.00" quat="0.99 -0.04 0.01 0.12">
+        <site name="vrsim_0_mocap_site_Middle_Proximal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Middle_Intermediate_R" mocap="true" pos="0.00 0.12 -0.01" quat="0.94 0.00 0.02 0.34">
+        <site name="vrsim_0_mocap_site_Middle_Intermediate_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Middle_Distal_R" mocap="true" pos="-0.02 0.15 -0.00" quat="0.81 -0.01 0.02 0.59">
+        <site name="vrsim_0_mocap_site_Middle_Distal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Middle_Tip_R" mocap="true" pos="-0.04 0.16 -0.00" quat="0.89 0.00 0.03 0.45">
+        <site name="vrsim_0_mocap_site_Middle_Tip_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Ring_Metacarpal_R" mocap="true" pos="0.01 -0.00 -0.01" quat="1.00 -0.07 -0.01 0.02">
+        <site name="vrsim_0_mocap_site_Ring_Metacarpal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Ring_Proximal_R" mocap="true" pos="0.01 0.07 -0.02" quat="0.99 -0.10 -0.00 0.09">
+        <site name="vrsim_0_mocap_site_Ring_Proximal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Ring_Intermediate_R" mocap="true" pos="-0.00 0.11 -0.03" quat="0.94 -0.07 0.02 0.34">
+        <site name="vrsim_0_mocap_site_Ring_Intermediate_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Ring_Distal_R" mocap="true" pos="-0.02 0.13 -0.04" quat="0.83 -0.06 0.03 0.56">
+        <site name="vrsim_0_mocap_site_Ring_Distal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Ring_Tip_R" mocap="true" pos="-0.04 0.14 -0.04" quat="0.89 -0.04 0.04 0.44">
+        <site name="vrsim_0_mocap_site_Ring_Tip_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Little_Metacarpal_R" mocap="true" pos="0.00 -0.00 -0.03" quat="1.00 -0.09 -0.02 0.01">
+        <site name="vrsim_0_mocap_site_Little_Metacarpal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Little_Proximal_R" mocap="true" pos="-0.00 0.06 -0.04" quat="0.98 -0.15 -0.01 0.12">
+        <site name="vrsim_0_mocap_site_Little_Proximal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Little_Intermediate_R" mocap="true" pos="-0.01 0.10 -0.05" quat="0.92 -0.09 0.02 0.39">
+        <site name="vrsim_0_mocap_site_Little_Intermediate_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Little_Distal_R" mocap="true" pos="-0.02 0.11 -0.05" quat="0.81 -0.08 0.04 0.57">
+        <site name="vrsim_0_mocap_site_Little_Distal_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Little_Tip_R" mocap="true" pos="-0.04 0.11 -0.06" quat="0.89 -0.08 0.05 0.44">
+        <site name="vrsim_0_mocap_site_Little_Tip_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+
+    <body name="vrsim_0_mocap_Palm_R" mocap="true" pos="-0.03 0.04 -0.04" quat="0.71 0.71 0.00 0.00">
+        <site name="vrsim_0_mocap_site_Palm_R"/>
+        <geom type="sphere" size="0.005" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    </body>
+    
+    <body name="vrsim_0_Wrist_R" pos="-0.00 -0.03 -0.00" quat="1.00 0.00 0.00 -0.00">
+        <freejoint/>
+        <site name="vrsim_0_site_Wrist_R"/>
+        <geom type="box" size="0.018 0.022 0.028" pos="0 0.015 0" rgba="0 0 1 0.7" contype="0" conaffinity="1"/>
+    </body>
+
+    <body name="vrsim_0_Thumb_Metacarpal_R" pos="-0.01 -0.00 0.02" quat="0.95 0.32 0.00 0.03">
+        <freejoint/>
+        <site name="vrsim_0_site_Thumb_Metacarpal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.02245823919584836" pos="0 0.02245823919584836 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Thumb_Proximal_R" pos="-0.01 0.04 0.05" quat="0.95 0.23 -0.02 0.20">
+        <freejoint/>
+        <site name="vrsim_0_site_Thumb_Proximal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.021073945545642934" pos="0 0.021073945545642934 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Thumb_Distal_R" pos="-0.03 0.07 0.07" quat="0.96 0.19 -0.04 0.18">
+        <freejoint/>
+        <site name="vrsim_0_site_Thumb_Distal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.01537473446378996" pos="0 0.01537473446378996 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Index_Metacarpal_R" pos="0.01 -0.00 0.02" quat="1.00 -0.00 0.01 0.02">
+        <freejoint/>
+        <site name="vrsim_0_site_Index_Metacarpal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.040183788521328714" pos="0 0.040183788521328714 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Index_Proximal_R" pos="0.01 0.08 0.02" quat="0.99 0.10 0.02 0.02">
+        <freejoint/>
+        <site name="vrsim_0_site_Index_Proximal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.01905817200356575" pos="0 0.01905817200356575 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Index_Intermediate_R" pos="0.01 0.12 0.03" quat="0.93 0.09 0.01 0.35">
+        <freejoint/>
+        <site name="vrsim_0_site_Index_Intermediate_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.015672834286102073" pos="0 0.015672834286102073 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Index_Distal_R" pos="-0.01 0.14 0.04" quat="0.82 0.10 0.00 0.57">
+        <freejoint/>
+        <site name="vrsim_0_site_Index_Distal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.013697492196025585" pos="0 0.013697492196025585 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Middle_Metacarpal_R" pos="0.01 -0.00 0.00" quat="1.00 -0.03 0.00 -0.01">
+        <freejoint/>
+        <site name="vrsim_0_site_Middle_Metacarpal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.04023161330224404" pos="0 0.04023161330224404 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Middle_Proximal_R" pos="0.01 0.08 -0.00" quat="0.99 -0.04 0.01 0.12">
+        <freejoint/>
+        <site name="vrsim_0_site_Middle_Proximal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.022501675376821215" pos="0 0.022501675376821215 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Middle_Intermediate_R" pos="0.00 0.12 -0.01" quat="0.94 0.00 0.02 0.34">
+        <freejoint/>
+        <site name="vrsim_0_site_Middle_Intermediate_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.01620834423185959" pos="0 0.01620834423185959 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Middle_Distal_R" pos="-0.02 0.15 -0.00" quat="0.81 -0.01 0.02 0.59">
+        <freejoint/>
+        <site name="vrsim_0_site_Middle_Distal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.011673290278040543" pos="0 0.011673290278040543 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Ring_Metacarpal_R" pos="0.01 -0.00 -0.01" quat="1.00 -0.07 -0.01 0.02">
+        <freejoint/>
+        <site name="vrsim_0_site_Ring_Metacarpal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.03697191170606477" pos="0 0.03697191170606477 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Ring_Proximal_R" pos="0.01 0.07 -0.02" quat="0.99 -0.10 -0.00 0.09">
+        <freejoint/>
+        <site name="vrsim_0_site_Ring_Proximal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.020065594437140594" pos="0 0.020065594437140594 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Ring_Intermediate_R" pos="-0.00 0.11 -0.03" quat="0.94 -0.07 0.02 0.34">
+        <freejoint/>
+        <site name="vrsim_0_site_Ring_Intermediate_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.013898779301954675" pos="0 0.013898779301954675 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Ring_Distal_R" pos="-0.02 0.13 -0.04" quat="0.83 -0.06 0.03 0.56">
+        <freejoint/>
+        <site name="vrsim_0_site_Ring_Distal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.013524693024982564" pos="0 0.013524693024982564 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Little_Metacarpal_R" pos="0.00 -0.00 -0.03" quat="1.00 -0.09 -0.02 0.01">
+        <freejoint/>
+        <site name="vrsim_0_site_Little_Metacarpal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.03285558963101086" pos="0 0.03285558963101086 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Little_Proximal_R" pos="-0.00 0.06 -0.04" quat="0.98 -0.15 -0.01 0.12">
+        <freejoint/>
+        <site name="vrsim_0_site_Little_Proximal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.01656177128654636" pos="0 0.01656177128654636 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Little_Intermediate_R" pos="-0.01 0.10 -0.05" quat="0.92 -0.09 0.02 0.39">
+        <freejoint/>
+        <site name="vrsim_0_site_Little_Intermediate_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.009012189396383426" pos="0 0.009012189396383426 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    <body name="vrsim_0_Little_Distal_R" pos="-0.02 0.11 -0.05" quat="0.81 -0.08 0.04 0.57">
+        <freejoint/>
+        <site name="vrsim_0_site_Little_Distal_R"/>
+        <geom type="capsule"  quat="0.7071068 0.7071068 0 0" size="0.01 0.00988254426350688" pos="0 0.00988254426350688 0" rgba="0 0 1 0.7" contype="0" conaffinity="0"/>
+    </body>
+    </worldbody>
+    <equality>
+  <weld name="vrsim_0_weld_Wrist_R" site1="vrsim_0_mocap_site_Wrist_R" site2="vrsim_0_site_Wrist_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Thumb_Metacarpal_R" site1="vrsim_0_mocap_site_Thumb_Metacarpal_R" site2="vrsim_0_site_Thumb_Metacarpal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Thumb_Proximal_R" site1="vrsim_0_mocap_site_Thumb_Proximal_R" site2="vrsim_0_site_Thumb_Proximal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Thumb_Distal_R" site1="vrsim_0_mocap_site_Thumb_Distal_R" site2="vrsim_0_site_Thumb_Distal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Index_Metacarpal_R" site1="vrsim_0_mocap_site_Index_Metacarpal_R" site2="vrsim_0_site_Index_Metacarpal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Index_Proximal_R" site1="vrsim_0_mocap_site_Index_Proximal_R" site2="vrsim_0_site_Index_Proximal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Index_Intermediate_R" site1="vrsim_0_mocap_site_Index_Intermediate_R" site2="vrsim_0_site_Index_Intermediate_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Index_Distal_R" site1="vrsim_0_mocap_site_Index_Distal_R" site2="vrsim_0_site_Index_Distal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Middle_Metacarpal_R" site1="vrsim_0_mocap_site_Middle_Metacarpal_R" site2="vrsim_0_site_Middle_Metacarpal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Middle_Proximal_R" site1="vrsim_0_mocap_site_Middle_Proximal_R" site2="vrsim_0_site_Middle_Proximal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Middle_Intermediate_R" site1="vrsim_0_mocap_site_Middle_Intermediate_R" site2="vrsim_0_site_Middle_Intermediate_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Middle_Distal_R" site1="vrsim_0_mocap_site_Middle_Distal_R" site2="vrsim_0_site_Middle_Distal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Ring_Metacarpal_R" site1="vrsim_0_mocap_site_Ring_Metacarpal_R" site2="vrsim_0_site_Ring_Metacarpal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Ring_Proximal_R" site1="vrsim_0_mocap_site_Ring_Proximal_R" site2="vrsim_0_site_Ring_Proximal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Ring_Intermediate_R" site1="vrsim_0_mocap_site_Ring_Intermediate_R" site2="vrsim_0_site_Ring_Intermediate_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Ring_Distal_R" site1="vrsim_0_mocap_site_Ring_Distal_R" site2="vrsim_0_site_Ring_Distal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Little_Metacarpal_R" site1="vrsim_0_mocap_site_Little_Metacarpal_R" site2="vrsim_0_site_Little_Metacarpal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Little_Proximal_R" site1="vrsim_0_mocap_site_Little_Proximal_R" site2="vrsim_0_site_Little_Proximal_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Little_Intermediate_R" site1="vrsim_0_mocap_site_Little_Intermediate_R" site2="vrsim_0_site_Little_Intermediate_R" torquescale="100"/>
+  <weld name="vrsim_0_weld_Little_Distal_R" site1="vrsim_0_mocap_site_Little_Distal_R" site2="vrsim_0_site_Little_Distal_R" torquescale="100"/>
+
+    </equality>
+</mujoco>

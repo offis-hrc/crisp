@@ -13,7 +13,7 @@ import "Vector.proto";
 import "Quaternion.proto";
 
 message BonePose {
-    string bone = 1;
+    string name = 1;
 	vector3 position = 2;
     quaternion orientation = 3;    
     bool global = 4;

@@ -7,9 +7,9 @@ import sys
 
 VISUALIZE = True
 
-root = pathlib.Path(__file__).absolute().parent
-print(root)
+root = pathlib.Path(__file__).absolute().parent.parent
 plugin_build = root / "plugin/build/libMJVRSimPlugin.so"  # Replace with the actual source path
+print(root, plugin_build)
 plugin_dest = [
     "/usr/local/lib/python3.10/site-packages/mujoco/plugin/libMJVRSimPlugin.so",
     ]

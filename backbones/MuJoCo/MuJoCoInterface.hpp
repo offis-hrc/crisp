@@ -170,7 +170,7 @@ private:
     // =========================
 
     void userEnterVRCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
-        
+        if (!user || user->inVR) {return;}
         std::string msgData;
         msg->set_ask(std::to_string(user->ID));
         msg->SerializeToString(&msgData);
@@ -182,17 +182,48 @@ private:
         std::string outData;
         outMsg->SerializeToString(&outData);
 
+        if (user->ID >= client2repr.size()){
+            std::cout << "resize client2repr" << std::endl;
+            client2repr.reserve(user->ID);
+            while (client2repr.size() < (user->ID + 1)){
+                client2repr.push_back(-1);
+            }
+        }
+
+        std::cout << client2repr.size() << " - " << user->ID << std::endl;
+
+        if (openReprs.empty()){
+            std::cerr << "no controller representations open in simulation" << std::endl;
+        }
+        else if (user->interactionType == PARTICIPANT) {
+            int repr = openReprs.back();
+            std::cout << "joined as Participant " << repr << std::endl;
+            client2repr.at(user->ID) = repr;
+            openReprs.pop_back();
+        }
+
+        std::cout << "Client2Rep\n\t";
+        for (auto i : client2repr){
+            std::cout << i << ", ";
+        }
+        std::cout << std::endl;
+
+        std::cout << "openReprs\n\t";
+        for (auto i : openReprs){
+            std::cout << i << ", ";
+        }
+        std::cout << std::endl;
+
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
         }
+
+        user->inVR = true;
+        user->active = true;
     }
 
-    // void clientCloseConnectionCallback(UserConfigPtr user) override {
-    //     std::shared_ptr<Request> msg = std::make_shared<Request>();
-    //     this->userExitVRCallback(user, msg);
-    // };
-
     void userExitVRCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
+        if (!user || !user->inVR){return;}
         std::string msgData;
         msg->set_ask(std::to_string(user->ID));
         msg->SerializeToString(&msgData);
@@ -204,19 +235,42 @@ private:
         std::string outData;
         outMsg->SerializeToString(&outData);
 
+        if (user->interactionType == PARTICIPANT && client2repr[user->ID] >= 0) {
+            openReprs.push_back(client2repr[user->ID]);
+            client2repr[user->ID] = -1;
+        }
+
+        std::cout << "Client2Rep\n\t";
+        for (auto i : client2repr){
+            std::cout << i << ", ";
+        }
+        std::cout << std::endl;
+
+        std::cout << "openReprs\n\t";
+        for (auto i : openReprs){
+            std::cout << i << ", ";
+        }
+        std::cout << std::endl;
+
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
         }
 
+        user->inVR = false;
+        user->active = false;
+
     }
 
     void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
-        msg->set_userid(user->ID);
+        
+        // doesnt have hands
+        if (client2repr[user->ID] < 0){return;}
 
+        msg->set_userid(client2repr[user->ID]);
         std::string msgData;
         msg->SerializeToString(&msgData);
         
-        RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();;
+        RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();
         outMsg->set_endpoint("Hand/Set");
         outMsg->set_data(msgData);
 
@@ -227,8 +281,38 @@ private:
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
         }
-
     }    
+
+    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+        // vrsim as mopdel name signifies that it is from a controller or body representation
+        if (msg->model() == "vrsim"){
+            std::string prefix =  "vrsim_" + std::to_string(client2repr[user->ID]) + "_";
+            for (int i=0;i<msg->bones_size(); i++){
+                msg->mutable_bones(i)->set_name(prefix + msg->bones(i).name());
+            }
+        }
+        
+        
+        std::string msgData,outData;
+        RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();
+        
+        msg->SerializeToString(&msgData);
+        outMsg->set_endpoint("Skeleton/Set");
+        outMsg->set_data(msgData);
+        
+        outMsg->SerializeToString(&outData);
+        for (auto s : socket->getClients()){
+            s->sendBinary(outData);
+        }
+        // std::cout << msg->DebugString() << std::endl;
+    }
+
+    // encodes the client id to the representing body
+    // clients can be spectators so the client id doesnt correlate with the repr
+    
+    int maxRepr = 5;
+    std::vector<int> openReprs = {4,3,2,1,0};
+    std::vector<int> client2repr;
 
     std::map<std::string,MujocoEventSignal> endpointEvents;
     MujocoEventSignal generelEvent;

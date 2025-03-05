@@ -44,23 +44,25 @@ public:
             return info;
         }
 
-        if (tokens[1] != "controller"){
+        // FIXME tokens[1] should be index now
+
+        if (tokens[2] != "controller"){
             return info;
         }
 
-        if (tokens[2] != "left" && tokens[2] != "right"){
+        if (tokens[3] != "left" && tokens[3] != "right"){
             return info;
         }
 
         // only looking for mocap and secondary body is always collision 
-        if (tokens[3] != "mocap"){
+        if (tokens[4] != "mocap"){
             return info;
         }
 
         info.isController = true;
-        info.right = (tokens[2] == "left") ? false : true;
-        info.secondaryBody = "vrsim_controller_" + tokens[2] + "_collision_" + name;
-        info.clientid = stoi(name);
+        info.right = (tokens[3] == "left") ? false : true;
+        info.secondaryBody = "vrsim_"+tokens[1]+"_controller_" + tokens[3] + "_collision";
+        info.clientid = stoi(tokens[1]);
 
         return info;
     }
@@ -77,13 +79,17 @@ public:
 
         grabedBody = dummyBody;
 
-        d->xpos[collisionBody->bodyid*3+0] = node->pos[0];
-        d->xpos[collisionBody->bodyid*3+1] = node->pos[1];
-        d->xpos[collisionBody->bodyid*3+2] = node->pos[2];
-        d->xquat[collisionBody->bodyid*4+0] = node->quat[0];
-        d->xquat[collisionBody->bodyid*4+1] = node->quat[1];
-        d->xquat[collisionBody->bodyid*4+2] = node->quat[2];
-        d->xquat[collisionBody->bodyid*4+3] = node->quat[3];
+        
+
+        // std::cout << m->body_pos[3*node->bodyid] << std::endl;
+
+        // m->body_pos[node->bodyid*3+0] = collisionBody->pos[0];
+        // m->body_pos[node->bodyid*3+1] = collisionBody->pos[1];
+        // m->body_pos[node->bodyid*3+2] = collisionBody->pos[2];
+        // m->body_quat[collisionBody->bodyid*4+0] = node->quat[0];
+        // m->body_quat[collisionBody->bodyid*4+1] = node->quat[1];
+        // m->body_quat[collisionBody->bodyid*4+2] = node->quat[2];
+        // m->body_quat[collisionBody->bodyid*4+3] = node->quat[3];
 
         mocapID = m->body_mocapid[node->bodyid];
 
@@ -107,8 +113,8 @@ public:
     bool isGrabbing(){return grabbing;}
 
     void onMsg(std::shared_ptr<HandState> msg, NodePtr msgBody){
-        if (msg->right() != right) {return;}
-        
+        if (msg->right() != right || msg->userid() != clientid) {return;}
+    
         mjtNum pos[3];
         mjtNum quat[4];
         conv_2vec3(pos, msg->pose().position());
@@ -208,6 +214,12 @@ public:
     }
 
     void update() {
+
+        // if (!init){
+        //     mju_copy3(m->body_pos + 3 * mocapID, d->xpos + 3* collisionBody->bodyid);
+        //     init = true;
+        //     std::cout << "Initilized " << m->body_pos[mocapID*3]<< "  " << m->body_pos[mocapID*3+1] << std::endl;
+        // }
 
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         

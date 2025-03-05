@@ -42,6 +42,9 @@ class WebSocketWrapper {
 public:
 
     WebSocketWrapper(int port);
+    ~WebSocketWrapper() {
+        socket.stop();
+    }
 
     std::string timeStr() {
         auto now = std::chrono::high_resolution_clock::now();
