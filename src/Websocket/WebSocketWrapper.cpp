@@ -227,8 +227,6 @@ void WebSocketWrapper::send(RouterMessagePtr message){
         return;
     };
 
-    // std::cout << message->endpoint() << std::endl;
-
     auto now = std::chrono::high_resolution_clock::now();
     for (auto subscriber : subscriptions[message->endpoint()]) {
         if (subscriber->throttle.isThrottled) {
@@ -248,10 +246,6 @@ void WebSocketWrapper::send(RouterMessagePtr message){
 
 bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
     try{
-        // if (message->endpoint() == "Hand/Right/Get" || message->endpoint() == "Hand/Left/Get"){
-        //     std::cout << "Hand/Get " << userId << std::endl;
-        // }
-
         auto user = clientConfig.find(userId);
         if (user == clientConfig.end()){
             return false;
@@ -259,6 +253,7 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
         // ix::WebSocket& websocket = clientSockets.at(userId);
         auto websocket = clientSockets.find(userId);
         if (websocket == clientSockets.end()){
+
             return false;
         }
         message->set_clientid(userId);
@@ -275,7 +270,6 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
             const std::string data = MessageToJson(message);
             websocket->second.sendText(data);
         }
-
         return true;
     }
     catch (std::exception& e){
@@ -522,6 +516,7 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
     subPtr->endpoint = topic;
 
     subPtr->throttle.isThrottled = true;
+    
     // Base Frequenzy is 60 Hz
     subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/60));
     subPtr->throttle.lastSend = std::chrono::high_resolution_clock::now();

@@ -51,7 +51,7 @@ public:
 
     void initilize() override {
 
-        is_interface = true;
+        is_physics_engine = true;
 
         // ----------------------------
         // Populate FileServer with all possible paths
@@ -142,13 +142,18 @@ public:
             responseMsg->set_type(msg->type());
             // lastSceneSerializedData is the SimInterfaces internaly safed data
             // this is updated when publishSceneUpdate is called
-            responseMsg->set_answer(lastSceneSerializedData);
+
+
+            std::string sceneData;
+            msgScene->SerializeToString(&sceneData);
+
+            responseMsg->set_answer(sceneData);
             RouterMessagePtr outMsg = std::make_shared<Router>();
             std::string data;
             responseMsg->SerializeToString(&data);
             outMsg->set_data(data);
             outMsg->set_endpoint("Response");
-            m_manager->send(outMsg);
+            this->send(outMsg,"Response");
         }
         else if(msg->ask() == "InterfaceInfo") {
 

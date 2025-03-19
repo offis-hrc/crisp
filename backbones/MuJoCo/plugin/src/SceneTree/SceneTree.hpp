@@ -77,49 +77,6 @@ public:
 
         }
 
-        // if (counter >= 80 && get_once){
-        //     get_once = false;
-        //     std::cout << "-------------------" << std::endl;
-
-        //     std::string s = this->sceneMsg().DebugString();
-        //     std::cout << s << std::endl; 
-
-        //     for (auto child : find(0)->children){
-        //         for (auto geom : child->geoms) {
-        //             if (geom.type == GeomType::MESH){
-        //                 std::cout << geom.name << ":" << std::endl;
-
-        //                 int mesh_id = m->geom_dataid[geom.geomid];
-        //                 int m3 = mesh_id * 3;
-        //                 int m4 = mesh_id * 4;
-        //                 std::cout << "\t" << m->mesh_pos[m3] << "|" << m->mesh_pos[m3+1]<< "|" << m->mesh_pos[m3+2] <<std::endl;
-        //                 std::cout << "\t" << m->mesh_pos[m4+1] << "|" << m->mesh_pos[m4+2]<< "|" << m->mesh_pos[m4+3] << "|" << m->mesh_pos[(geom.geomid*4)+0] <<std::endl;
-        //             }
-        //         }
-        //         for (auto child2 : child->children){
-        //             for (auto geom : child2->geoms) {
-        //                 if (geom.type == GeomType::MESH){
-        //                     std::cout << geom.name << ":" << std::endl;
-
-        //                     int mesh_id = m->geom_dataid[geom.geomid];
-        //                     int m3 = mesh_id * 3;
-        //                     int m4 = mesh_id * 4;
-        //                     mjtNum q[4];
-        //                     mju_copy4(q,m->mesh_quat + mesh_id * 4);
-        //                     mju_normalize4(q);
-        //                     std::cout << "\t" << m->mesh_pos[m3] << "|" << m->mesh_pos[m3+1]<< "|" << m->mesh_pos[m3+2] <<std::endl;
-        //                     std::cout << "\t" << m->mesh_pos[m4+1] << "|" << m->mesh_pos[m4+2]<< "|" << m->mesh_pos[m4+3] << "|" << m->mesh_pos[(geom.geomid*4)+0] <<std::endl;
-        //                     std::cout << "\t" << q[1] << "|" << q[2]<< "|" << q[3] << "|" << q[0] <<std::endl;
-        //                 }
-        //             }
-        //         }
-        //     }
-
-        // }
-        // else {
-        //     counter++;
-        // }
-
     }
 
     void createTree() {

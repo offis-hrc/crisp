@@ -4,10 +4,16 @@
 #include "Websocket/WebSocketWrapper.hpp"
 #include "FileServer/FileServer.hpp"
 #include <memory>
+#include <string>
+#include <optional>
 
 namespace Backbone {
 
 class Backbone;
+
+// allows for modifications to the message by internal 
+using MsgPtr = std::shared_ptr<google::protobuf::Message>;
+using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
 
 
 class BackboneManager {
@@ -21,32 +27,90 @@ public:
     connectionSignal& openConnectionEvent() {return m_socket->openConnectionEvent;}
     connectionSignal& closeConnectionEvent() {return m_socket->closeConnectionEvent;}
 
-    // void connect(std::string endpoint, EventCallback cb);
+    // void connectInternal(const Backbone*, std::string endpoint, EventCallback cb);
+    // void connectInternal(const Backbone*, std::string sender,std::string endpoint, EventCallback cb);
+    void connectInternalPhysics(int recipient,std::string endpoint, InternalModifieCallback cb);
 
-    // without backbone name, we subcribe to the interface
-    void connectInternal(std::string recipient, std::string endpoint, EventCallback cb);
-    void connectInternal(std::string recipient, std::string sender,std::string endpoint, EventCallback cb);
+    void start();
 
-    void send(UserConfigPtr user, RouterMessagePtr message);
-    void send(const int userId, RouterMessagePtr message);
-    void send(RouterMessagePtr message);
+    // Direct sending prevents internal messages for now
+    void send(size_t sender, UserConfigPtr user, RouterMessagePtr message) {
+        m_socket->send(user,message);
+    }
+
+    void send(size_t sender, const int userId, RouterMessagePtr message) {
+        m_socket->send(userId,message);
+    }
+
+    void send(size_t sender, RouterMessagePtr message) {
+        m_socket->send(message);
+    }
+
+    // template <typename Msg, typename std::enable_if<std::is_base_of<google::protobuf::Message, Msg>::value, int>::type = 0>
+    void send(size_t sender, UserConfigPtr user, MsgPtr message, std::string endpoint) {
+        message = this->internalRouting(sender, endpoint, message);
+        // message was blocked by internal callback
+        if (!message){return;}
+
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        message->SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint(endpoint);
+        m_socket->send(user, outMsg);
+
+    }
+
+    void send(size_t sender, const int userId, MsgPtr message, std::string endpoint) {
+        message = this->internalRouting(sender, endpoint, message);
+        // message was blocked by internal callback
+        if (!message){return;}
+
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        message->SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint(endpoint);
+        m_socket->send(userId, outMsg);
+    }
+
+    void send(size_t sender, MsgPtr message, std::string endpoint) {
+        message = this->internalRouting(sender, endpoint, message);
+        // message was blocked by internal callback
+        if (!message){return;}
+
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        message->SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint(endpoint);
+        m_socket->send(outMsg);
+    }
+
+    void deinitilize();
+
+    std::weak_ptr<WebSocketWrapper> getSocket() {return this->m_socket;}
 
 private:
 
-    std::shared_ptr<Backbone> getInterface();
+    MsgPtr internalRouting(size_t sender, std::string endpoint, MsgPtr msg);
+
+    std::shared_ptr<Backbone> getPhysicsEngine();
 
     std::shared_ptr<Backbone> getByName(std::string name);
 
-    struct InternalSubscriber {
-        std::string name;
-        bool interface;
-        int id;
-        std::shared_ptr<Backbone> recipient;
-    };
-
+    
     std::vector<std::shared_ptr<Backbone>> m_backbones;
-
-    std::vector<InternalSubscriber> m_interalSubs;
+    
+    // defines an internal 
+    struct InternalSubscriber {
+        std::string endpoint;
+        std::shared_ptr<Backbone> sender;
+        std::shared_ptr<Backbone> recipient;
+        InternalModifieCallback cb;
+    };
+    // endpoint -> vector of internal subscribers for that message
+    std::map<std::string,std::vector<InternalSubscriber>> m_interalSubs;
 
     std::shared_ptr<WebSocketWrapper> m_socket; 
     std::shared_ptr<FileServer> m_fileServer;

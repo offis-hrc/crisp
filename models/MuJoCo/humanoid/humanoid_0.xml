@@ -1,6 +1,8 @@
 <mujoco model="humanoid">
   <!-- Worldbody -->
 
+  <compiler angle="radian" autolimits="true"/>
+
   <!-- <default>
     <default class="body">
         <geom material="body"/>
@@ -55,33 +57,33 @@
     <body name="vrsim_0_body" pos="0 0 0.97" quat="0 0 0.71 0.71">
         <freejoint/>
         <site name="vrsim_0_site_body"/>
-        <geom type="capsule" size="0.08 0.2" pos="0 0.225 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+        <geom type="capsule" size="0.08 0.2" pos="0 0.225 0" euler="1.57 0 0" contype="0" conaffinity="1" material="body"/>
     </body>
 
 
     <body name="vrsim_0_upperarm_r" pos="0.18 -0.02 1.39" quat="0.71 0 0 -0.71">
         <freejoint/>
         <site name="vrsim_0_site_upperarm_r"/>
-        <geom type="capsule" size="0.04 0.1" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+        <geom type="capsule" size="0.04 0.1" pos="0 0.125 0" euler="1.57 0 0" contype="0" conaffinity="1" material="body"/>
 
     </body>
 
     <body name="vrsim_0_upperarm_l" pos="-0.18 -0.02 1.39" quat="0.71 0 0 0.71">
         <freejoint/>
         <site name="vrsim_0_site_upperarm_l"/>
-        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="1.57 0 0" contype="0" conaffinity="1" material="body"/>
     </body>
 
     <body name="vrsim_0_lowerarm_r" pos="0.46 -0.02 1.39" quat="0.71 0 0 -0.71">
         <freejoint/>
         <site name="vrsim_0_site_lowerarm_r"/>
-        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="1.57 0 0" contype="0" conaffinity="1" material="body"/>
     </body>
 
     <body name="vrsim_0_lowerarm_l" pos="-0.46 -0.02 1.39" quat="0.71 0 0 0.71">
         <freejoint/>
         <site name="vrsim_0_site_lowerarm_l"/>
-        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="90 0 0" contype="0" conaffinity="1" material="body"/>
+        <geom type="capsule" size="0.04 0.1075" pos="0 0.125 0" euler="1.57 0 0" contype="0" conaffinity="1" material="body"/>
     </body>
 
     <body name="vrsim_0_clavicle_l" pos="-0.08 -0.02 1.39" quat="0.71 0 0 0.71">

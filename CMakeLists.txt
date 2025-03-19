@@ -218,6 +218,19 @@ if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))
 
 endif()
 
+find_package(pybind11 QUIET)
+
+if (pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
+# build mujoco
+    add_subdirectory(backbones/PythonBinding)
+    add_definitions(-DPYTHON_INSTALLED)
+
+    target_link_libraries(
+        ${PROJECT_NAME} PRIVATE 
+        VRSim-Python
+    )
+
+endif()
 
 message("Build All ${BUILD_ALL}")
 message("==========================================")
@@ -234,6 +247,12 @@ if(BUILD_MUJOCO OR BUILD_ALL)
     message("\tMujoco Interface\t  [x]")
 else()
     message("\tMujoco Interface\t  [ ]")
+endif()
+
+if(pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
+    message("\tPython Interface\t  [x]")
+else()
+    message("\tPython Interface\t  [ ]")
 endif()
 
 if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))

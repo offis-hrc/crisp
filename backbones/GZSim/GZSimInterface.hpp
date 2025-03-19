@@ -59,7 +59,7 @@ public:
 
     void initilize() override {
 
-        is_interface = true;
+        is_physics_engine = true;
 
         // ----------------------------
         // Populate FileServer with all possible paths

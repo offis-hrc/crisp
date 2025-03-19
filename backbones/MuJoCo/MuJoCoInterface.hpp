@@ -24,7 +24,7 @@ public:
 
     void initilize() override {
 
-        is_interface = true;
+        is_physics_engine = true;
 
         socket = std::make_unique<ix::WebSocketServer>(11532,"0.0.0.0");
         socket->setOnClientMessageCallback([this](std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
@@ -42,16 +42,16 @@ public:
         auto res = socket->listen();
         if (!res.first) {
             // Error handling
-            std::cout << "Error listening" << std::endl;
+            std::cout << "Error listening " << res.second << std::endl;
             return;
         }
 
         this->endpointEvents["Scene/Get"].connect([this](RouterMessagePtr msg){this->onSceneMsg(msg);});
         
-        this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
+        this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<PoseArray>(msg);});
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
-        this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
+        this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
 
         // this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
 
@@ -88,15 +88,6 @@ private:
     
     void onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         std::cout << "[MuJoCo] connection established" << std::endl;
-        // static bool was_send = false;
-        // if (was_send){return;}
-        // RouterMessagePtr message = std::make_shared<vrsim::msgs::Router>();;
-        // message->set_endpoint("TestEndpoint");
-        // message->set_data("asdasdasd");
-        // std::string data;
-        // message->SerializeToString(&data);
-        // webSocket.sendBinary(data);
-        // was_send = true;
     }
     
 
@@ -116,28 +107,34 @@ private:
 
     // TODO Backbone functions can basicaly be ignored, as we already get the 
     // message in the correcty type, we can just use _socket->send() directly,
-    // except for 
+    // except for
+
+    template <typename Msg>
     void forwardMessage(RouterMessagePtr msg) {
         // std::cout << "Msg: " << msg->endpoint() << std::endl;
-        m_manager->send(msg);
+        std::shared_ptr<Msg> data = std::make_shared<Msg>();
+        if (data->ParseFromString(msg->data())){
+            this->send(data,msg->endpoint());
+        }
+        else {
+            std::cerr << "Cant convert message on endpoint [" << msg->endpoint() << "] to [" << typeid(Msg).name() << "]" << std::endl;
+        }
     }
 
     void onLeftHandMessage(RouterMessagePtr msg) {
-        // std::shared_ptr<HandState> data = std::make_shared<HandState>();
-        // data->ParseFromString(msg->data());
-        // std::cout << "Left: " << data->pose().orientation().DebugString() << std::endl;
-
-        // publishLeftHandUpdate(data);
-
-        m_manager->send(msg);
+        std::shared_ptr<HandState> data = std::make_shared<HandState>();
+        if (data->ParseFromString(msg->data())){
+            publishGenerelHandUpdate(data);
+            publishLeftHandUpdate(data);
+        }
     }
 
     void onRightHandMessage(RouterMessagePtr msg) {
-        // std::shared_ptr<HandState> data = std::make_shared<HandState>();
-        // data->ParseFromString(msg->data());
-        // std::cout << "Right: " << data->pose().orientation().DebugString() << std::endl;
-        // publishRightHandUpdate(data);
-        m_manager->send(msg);
+        std::shared_ptr<HandState> data = std::make_shared<HandState>();
+        if (data->ParseFromString(msg->data())){
+            publishGenerelHandUpdate(data);
+            publishRightHandUpdate(data);
+        }
     }
 
     // void onPoseMsg(RouterMessagePtr msg) {
@@ -146,20 +143,9 @@ private:
     // }
 
     void onSceneMsg(RouterMessagePtr msg) {
-        // std::cout << "Received Scene msg" << std::endl;
-        this->lastSceneSerializedData = msg->data();
-        // msg->set_endpoint("Scene/Get");
-        // std::cout << "Time " << socket_->timeStr();
-        m_manager->send(msg);
-        // std::shared_ptr<Scene> data = std::make_shared<Scene>();
-        // data->ParseFromString(msg->data());
-        // std::cout << "Scene:\n" << data->DebugString() << std::endl;
-        // this->publishSceneUpdate(data);
-        // // Circumvent scene message?
-        // msg->SerializeToString(&this->lastSceneSerializedData);
-        // // outMsg->set_data(this->lastSceneSerializedData);
-        // // msg->set_endpoint("Scene/Get");
-        // m_manager->send(msg);        
+        std::shared_ptr<Scene> data = std::make_shared<Scene>();
+        data->ParseFromString(msg->data());
+        this->publishSceneUpdate(data); 
     }
 
     // Gets both Left and Right endpoints and just forwards them

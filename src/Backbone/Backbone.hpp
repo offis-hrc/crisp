@@ -16,6 +16,8 @@
 
 #include "BackboneManager.hpp"
 
+#include <chrono>
+
 using namespace vrsim::msgs;
 
 namespace Backbone {
@@ -81,7 +83,28 @@ public:
     int getID(){return this->id;}
 
     virtual std::string getName() = 0;
-    virtual bool isInterface() {return is_interface;}
+    bool isPhysicsEngine() {return is_physics_engine;}
+
+
+    void send(UserConfigPtr user, RouterMessagePtr message) {
+        this->m_manager->send(getID(), user, message);
+    }
+    void send(RouterMessagePtr message) {
+        this->m_manager->send(getID(), message);
+    }
+    void send(const int userId, RouterMessagePtr message) {
+        this->m_manager->send(getID(),userId, message);
+    }
+
+    void send(UserConfigPtr user, MsgPtr message, std::string endpoint) {
+        this->m_manager->send(getID(), user, message, endpoint);
+    }
+    void send(MsgPtr message, std::string endpoint) {
+        this->m_manager->send(getID(), message, endpoint);
+    }
+    void send(const int userId, MsgPtr message, std::string endpoint) {
+        this->m_manager->send(getID(),userId, message, endpoint);
+    }
 
     // -----------------------
     // interface of functions to overwrite
@@ -90,6 +113,7 @@ public:
 
     // initilize connection to sim and all neccesssary components
     virtual void initilize() = 0;
+    virtual void start() {};
     virtual bool isConnected() = 0;
     virtual void deinitilize() = 0;
 
@@ -134,14 +158,10 @@ public:
     virtual void genericMsgCallback(UserConfigPtr user, RouterMessagePtr msg){};
 
     virtual void clientOpenConnectionCallback(UserConfigPtr config){
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        outMsg->set_data(this->lastSceneSerializedData);
-        outMsg->set_endpoint("Scene/Get");
-        m_manager->send(config, outMsg);
+        this->send(config, lastScene, "Scene/Get");
     };
 
     virtual void clientCloseConnectionCallback(UserConfigPtr config){};
-
 
 protected:
     // -----------------------
@@ -150,15 +170,11 @@ protected:
 
     // TODO rewrite so that a Request can get the latest scene message
     // Enpoint [Scene/Get]
-    std::string lastSceneSerializedData;
+    std::shared_ptr<Scene> lastScene;
     void publishSceneUpdate(std::shared_ptr<Scene> msg) {
-        msg->SerializeToString(&this->lastSceneSerializedData);
+        lastScene = msg;
+        this->send(msg,"Scene/Get");
         
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        outMsg->set_data(this->lastSceneSerializedData);
-        outMsg->set_endpoint("Scene/Get");
-        m_manager->send(outMsg);
-    
     }
 
     // Enpoint [Pose/Get]
@@ -168,82 +184,67 @@ protected:
         msg->SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("Pose/Get");
-        m_manager->send(outMsg);
+        this->send(outMsg,"Pose/Get");
     }
 
     // Enpoint [PoseArray/Get]
     void publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg) {
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        msg->SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("PoseArray/Get");
-        m_manager->send(outMsg);
+        this->send(msg,"PoseArray/Get");
     }
 
     // Enpoint [Hand/Get]
     void publishGenerelHandUpdate(std::shared_ptr<HandState> msg, bool local = true) {
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        msg->SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("Hand/Get");
         if (!local){
-            m_manager->send(msg->userid(), outMsg);
+            this->send(msg->userid(), msg,"Hand/Get");
         }
         else {
-            m_manager->send(outMsg);
+            this->send(msg,"Hand/Get");
         }
     }
 
+
+
+    
+
     // Enpoint [Hand/Right/Get]
     void publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local = true) {
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        msg->SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("Hand/Right/Get");
-        // TODO check if subscribed here? 
-        // as long as they are in VR and have spawned a controller model, they should
-        // also have a receiving controller model so it is not strictly neccesary
         if (!local){
-            m_manager->send(msg->userid(), outMsg);
+            this->send(msg->userid(), msg, "Hand/Right/Get");
         }
         else {
-            m_manager->send(outMsg);
+            this->send(msg, "Hand/Right/Get");
         }
     }
 
     // Enpoint [Hand/Left/Get]
     void publishLeftHandUpdate(std::shared_ptr<HandState> msg, bool local = true) {
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        msg->SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("Hand/Left/Get");
+        // RouterMessagePtr outMsg = std::make_shared<Router>();
+        // std::string data;
+        // msg->SerializeToString(&data);
+        // outMsg->set_data(data);
+        // outMsg->set_endpoint("Hand/Left/Get");
         if (!local){
-            m_manager->send(msg->userid(), outMsg);
+            this->send(msg->userid(), msg,"Hand/Left/Get");
         }
         else {
-            m_manager->send(outMsg);
+            this->send(msg, "Hand/Left/Get");
         }
     }
 
     // Enpoint [Skeleton/Get]
     void publishSkeletonUpdate(std::shared_ptr<SkeletonPose> msg) {
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        msg->SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("Skeleton/Get");
-        m_manager->send(outMsg);
+        // RouterMessagePtr outMsg = std::make_shared<Router>();
+        // std::string data;
+        // msg->SerializeToString(&data);
+        // outMsg->set_data(data);
+        // outMsg->set_endpoint("Skeleton/Get");
+        this->send(msg, "Skeleton/Get");
     }
 
     int id = -1;
-    bool is_interface = false;
+    bool is_physics_engine = false;
 
     std::shared_ptr<FileServer> m_fileServer;
-    std::shared_ptr<WebSocketWrapper> socket_;
     BackboneManager* m_manager;
 
     template<typename MessageType, typename ClassType>

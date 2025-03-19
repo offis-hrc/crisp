@@ -1,0 +1,99 @@
+cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
+
+project(VRSim-Python)
+
+include(FetchContent)
+
+find_package(Python3 REQUIRED COMPONENTS Development)   # Find Python
+find_package(pybind11 REQUIRED)
+
+set (msgs
+    ${CMAKE_SOURCE_DIR}/messages/Model.proto
+    ${CMAKE_SOURCE_DIR}/messages/Pose.proto
+    ${CMAKE_SOURCE_DIR}/messages/Quaternion.proto
+    ${CMAKE_SOURCE_DIR}/messages/Router.proto
+    ${CMAKE_SOURCE_DIR}/messages/Scene.proto
+    ${CMAKE_SOURCE_DIR}/messages/Skeleton.proto
+    ${CMAKE_SOURCE_DIR}/messages/Vector.proto
+    ${CMAKE_SOURCE_DIR}/messages/Request.proto
+    ${CMAKE_SOURCE_DIR}/messages/Config.proto
+    ${CMAKE_SOURCE_DIR}/messages/File.proto
+    ${CMAKE_SOURCE_DIR}/messages/HandState.proto
+)
+
+include(FindProtobuf)
+
+find_package(Protobuf QUIET)
+
+if (Protobuf_FOUND)
+    message("Protobuf library found")
+
+    protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${msgs})
+    include_directories(${Protobuf_INCLUDE_DIRS})
+    include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
+else()
+
+    set(protobuf_BUILD_TESTS OFF CACHE INTERNAL "Doc String")
+    set(protobuf_BUILD_EXAMPLES OFF CACHE INTERNAL "Doc String")
+    set(protobuf_BUILD_PROTOC_BINARIES ON CACHE INTERNAL "Doc String")
+    set(protobuf_DISABLE_RTTI ON CACHE INTERNAL "Doc String")
+
+    message("Protobuf library not found")
+    FetchContent_Declare(
+        zlib
+        GIT_REPOSITORY https://github.com/madler/zlib.git
+    )
+
+    FetchContent_MakeAvailable(zlib)
+
+    FetchContent_Declare(
+    protobuf
+    GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
+    GIT_TAG        v25.1
+    )
+
+    FetchContent_MakeAvailable(Protobuf)
+    FetchContent_GetProperties(Protobuf SOURCE_DIR Protobuf_SOURCE_DIR)
+    FetchContent_GetProperties(Protobuf INCLUDE_DIRS Protobuf_INCLUDE_DIRS)
+    include(${Protobuf_SOURCE_DIR}/cmake/protobuf-generate.cmake)
+
+
+
+    set(PROTOC "protoc")
+    set(PROTO_DIR "${CMAKE_SOURCE_DIR}/messages")
+    set(GENERATED_DIR "${CMAKE_BINARY_DIR}")
+
+    file(MAKE_DIRECTORY ${GENERATED_DIR})
+    # execute_process(COMMAND "${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto")
+    execute_process(
+        COMMAND ${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto
+        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+        RESULT_VARIABLE PROTOC_RESULT
+        OUTPUT_VARIABLE PROTOC_OUTPUT
+        ERROR_VARIABLE PROTOC_ERROR
+    )
+
+    file(GLOB PROTO_HDRS "${GENERATED_DIR}/*.pb.h")
+    file(GLOB PROTO_SRCS "${GENERATED_DIR}/*.pb.cc")
+
+    include_directories(${Protobuf_SOURCE_DIR}/third_party/abseil-cpp)
+    include_directories(${Protobuf_SOURCE_DIR}/src)
+endif()
+
+# -----------------------------------------
+
+add_library(${PROJECT_NAME} INTERFACE)
+
+target_include_directories(${PROJECT_NAME} INTERFACE 
+    .
+    ${CMAKE_CURRENT_SOURCE_DIR}/src
+)
+
+# TODO Copy EventManager and example
+
+target_link_libraries(${PROJECT_NAME} INTERFACE
+    ${PROTOBUF_LIBRARY}
+    pybind11::embed 
+    Python3::Python
+)

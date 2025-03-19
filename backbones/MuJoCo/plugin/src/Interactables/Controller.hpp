@@ -236,17 +236,19 @@ public:
             msg->mutable_pose()->mutable_orientation()
         );
 
-        // if (this->grabbing) {
-        //     NodePtr grab = mocapBody->controller.grabedBody;
-        //     conv_2msg(
-        //         grab->pos,
-        //         msg->mutable_anchor()->mutable_position()
-        //     );
-        //     conv_2msg(
-        //         grab->quat,
-        //         msg->mutable_anchor()->mutable_orientation()
-        //     );            
-        // }
+        if (this->grabbing) {
+            NodePtr grab = grabedBody;
+            msg->set_grabbing(true);
+            msg->set_grabedobject(grab->full_name);
+            conv_2msg(
+                grab->pos,
+                msg->mutable_anchor()->mutable_position()
+            );
+            conv_2msg(
+                grab->quat,
+                msg->mutable_anchor()->mutable_orientation()
+            );            
+        }
 
         // std::cout << "\tCollision\t" << collisionBody->bodyid<< std::endl;
 

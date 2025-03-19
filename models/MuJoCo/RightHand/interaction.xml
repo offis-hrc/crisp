@@ -8,7 +8,8 @@
 
     <body name = "controller_right_collision">
       <freejoint/>
-      <geom type="box" size="0.04 0.04 0.04" rgba="0 1 0 0.75"/>
+      <inertial pos="0 0 0" mass="0.5" diaginertia="0.00025 0.00025 0.00025"/>
+      <geom type="box" size="0.03 0.03 0.03" rgba="0 1 0 0.75"/>
 
       <site name="controller_connect_right"/>
 

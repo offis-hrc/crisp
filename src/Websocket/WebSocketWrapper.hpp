@@ -66,6 +66,9 @@ public:
     EventSignal generalEvent;
     std::map<std::string,EventSignal> enpointEvents;
 
+    std::string MessageToJson(RouterMessagePtr msg);
+    RouterMessagePtr JsonToMessage(std::string msg);
+
 private:
 
     std::chrono::time_point<std::chrono::system_clock> start_time = std::chrono::high_resolution_clock::now();
@@ -91,10 +94,6 @@ private:
 
     void HandleSubscription(UserConfigPtr user, std::string topic);
     void HandleUnsubscription(UserConfigPtr user, std::string topic);
-
-    std::string MessageToJson(RouterMessagePtr msg);
-    RouterMessagePtr JsonToMessage(std::string msg);
-
     // std::map<std::string,int> stats;
 
 };
