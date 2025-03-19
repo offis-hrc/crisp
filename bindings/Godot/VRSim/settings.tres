@@ -1,9 +1,0 @@
-[gd_resource type="Resource" script_class="VRSimSettings" load_steps=2 format=3 uid="uid://bo8fckm14j3q5"]
-
-[ext_resource type="Script" path="res://addons/VRSim/settings.gd" id="1_ddjjt"]
-
-[resource]
-script = ExtResource("1_ddjjt")
-url = "172.28.181.201"
-port = 8000
-model_path = "res://addons/VRSim/tmp"

@@ -1,0 +1,53 @@
+[gd_scene load_steps=7 format=3 uid="uid://dms26ugmi7j7v"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_fdwuw"]
+[ext_resource type="Texture2D" uid="uid://ipano7vhd033" path="res://addons/VRSim/tmp/Models/Carrot/texture.png" id="2_45qat"]
+[ext_resource type="ArrayMesh" uid="uid://c8dmxj76g3moc" path="res://addons/VRSim/tmp/Models/Carrot/Carrot.obj" id="2_kam14"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m3mp4"]
+albedo_texture = ExtResource("2_45qat")
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_yoqe7"]
+radius = 0.0125
+height = 0.036
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sek1p"]
+radius = 0.0075
+height = 0.04
+
+[node name="Carrot2" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+collision_mask = 0
+script = ExtResource("1_fdwuw")
+
+[node name="Vegtable_Carrot2_Carrot" type="Node3D" parent="."]
+transform = Transform3D(1, 2.98023e-08, 0, 0, 1, -7.45058e-09, 0, 2.98023e-08, 1, 0, 0, 0)
+
+[node name="Vegtable_Carrot2_Carrot_geom_0" type="Node3D" parent="Vegtable_Carrot2_Carrot"]
+
+[node name="Vegtable_Carrot2_Carrot_geom_0_visual" type="MeshInstance3D" parent="Vegtable_Carrot2_Carrot/Vegtable_Carrot2_Carrot_geom_0"]
+material_override = SubResource("StandardMaterial3D_m3mp4")
+mesh = ExtResource("2_kam14")
+
+[node name="Vegtable_Carrot2_collision" type="Node3D" parent="Vegtable_Carrot2_Carrot"]
+transform = Transform3D(1, 2.98023e-08, -2.98023e-08, 2.98023e-08, 5.96046e-08, -1, -7.45058e-08, 1, 3.72529e-08, 0, 0, 0)
+
+[node name="Vegtable_Carrot2_collision_geom_0" type="Node3D" parent="Vegtable_Carrot2_Carrot/Vegtable_Carrot2_collision"]
+
+[node name="Vegtable_Carrot2_collision_geom_0_remote" type="RemoteTransform3D" parent="Vegtable_Carrot2_Carrot/Vegtable_Carrot2_collision/Vegtable_Carrot2_collision_geom_0"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../Vegtable_Carrot2_collision_geom_0_shape")
+
+[node name="Vegtable_Carrot2_collision_geom_1" type="Node3D" parent="Vegtable_Carrot2_Carrot/Vegtable_Carrot2_collision"]
+
+[node name="Vegtable_Carrot2_collision_geom_1_remote" type="RemoteTransform3D" parent="Vegtable_Carrot2_Carrot/Vegtable_Carrot2_collision/Vegtable_Carrot2_collision_geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../Vegtable_Carrot2_collision_geom_1_shape")
+
+[node name="Vegtable_Carrot2_collision_geom_0_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 5.96045e-08, 2.98025e-08, 2.98023e-08, 1, 3.67214e-06, -7.45058e-08, -3.62744e-06, 1, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_yoqe7")
+
+[node name="Vegtable_Carrot2_collision_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 5.96045e-08, 2.98025e-08, 2.98023e-08, 1, 3.67214e-06, -7.45058e-08, -3.62744e-06, 1, 0, 0, 0)
+shape = SubResource("CapsuleShape3D_sek1p")

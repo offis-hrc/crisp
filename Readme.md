@@ -1,9 +1,8 @@
 # Installation
 
+```bash
 git submodule update --init --recursive
-
-# Error
- Xinerama headers not found; install libxinerama development package
+```
 
 # Build in ros-mujoco-franka
 
@@ -24,7 +23,7 @@ cp mujoco/mujoco-3.2.5/bin/mujoco_plugin/libsdf.so install/mujoco_ros2_control/l
 In Linux it is possible to take out the nginx container and set the  network mode to host
 
 ```bash
-docker compose -f docker-compose.yaml -f ../../Ros2-MuJoCo-Docker/docker-compose.yaml up
+docker compose up
 ```
 
 ```bash
@@ -32,7 +31,7 @@ docker exec -it vr2gazebo bash
 cmake -Bbuild
 cd build
 make -j12
-./VRSim --interface "mujoco" --port"8080"
+./VRSim --interface "mujoco"
 ```
 
 ```bash
@@ -55,4 +54,4 @@ python3 run.py
     - Version : Harmonic
 
 - Ros 2 
-    - Version : Jazzy
+    - Version : Humble

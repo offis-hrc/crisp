@@ -1,0 +1,22 @@
+[gd_scene load_steps=5 format=3 uid="uid://bjuwmq3irsnm"]
+
+[ext_resource type="Texture2D" uid="uid://bnpq1v7s5cqbl" path="res://addons/VRSim/tmp/Models/Seamless-Wood-Texture-3.jpg" id="1_24r0m"]
+[ext_resource type="Material" uid="uid://dxt0ybxrrf4my" path="res://addons/VRSim/assets/materials/default.tres" id="2_betu6"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sf8sb"]
+albedo_color = Color(0.423651, 0.423651, 0.423651, 1)
+albedo_texture = ExtResource("1_24r0m")
+
+[sub_resource type="PlaneMesh" id="PlaneMesh_uy4w6"]
+material = ExtResource("2_betu6")
+size = Vector2(20, 20)
+
+[node name="floor" type="StaticBody3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+
+[node name="floor_geom_0_visusal" type="Node3D" parent="."]
+
+[node name="floor_geom_0_visusal_visual" type="MeshInstance3D" parent="floor_geom_0_visusal"]
+transform = Transform3D(1, 0, 0, 0, 0.00159617, -0.999999, 0, 0.999999, 0.00159617, 0, 0, 0)
+material_override = SubResource("StandardMaterial3D_sf8sb")
+mesh = SubResource("PlaneMesh_uy4w6")

@@ -1,0 +1,107 @@
+[gd_scene load_steps=7 format=3 uid="uid://qipmjf32epkt"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/Main/main.gd" id="1_ymx7d"]
+[ext_resource type="PackedScene" uid="uid://duswlqtlv3re2" path="res://addons/VRSim/source/Main/FullXR.tscn" id="4_2rbkg"]
+[ext_resource type="Script" path="res://addons/VRSim/source/Debugger/DebugScene.gd" id="4_j1okg"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_o840t"]
+
+[sub_resource type="Sky" id="Sky_ksnyw"]
+sky_material = SubResource("ProceduralSkyMaterial_o840t")
+
+[sub_resource type="Environment" id="Environment_0sqfc"]
+background_mode = 2
+sky = SubResource("Sky_ksnyw")
+
+[node name="Main" type="Node3D"]
+script = ExtResource("1_ymx7d")
+
+[node name="Scene" type="Node3D" parent="."]
+
+[node name="FullXR" parent="." instance=ExtResource("4_2rbkg")]
+
+[node name="XRCamera3D" parent="FullXR" index="0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.0225391)
+
+[node name="BodyIK" parent="FullXR" index="1" node_paths=PackedStringArray("LeftHandTargetOverride", "RightHandTargetOverride")]
+LeftHandTargetOverride = NodePath("../XRLeftController")
+RightHandTargetOverride = NodePath("../XRRightController")
+
+[node name="LeftController" parent="FullXR" index="2"]
+is_right = false
+grip_action = "grip"
+trigger_action = "trigger"
+joystick_action = "primary"
+
+[node name="Skeleton3D" parent="FullXR/LeftController/HandModel/Armature" index="0"]
+bones/1/rotation = Quaternion(0.323537, -2.56588e-05, -0.0272204, 0.945824)
+bones/6/rotation = Quaternion(0.102925, -0.00993208, -0.00794416, 0.994608)
+bones/21/rotation = Quaternion(-0.0625182, -0.000225721, -0.115393, 0.991351)
+
+[node name="Ring_Intermediate_L" parent="FullXR/LeftController/HandModel/Armature/Skeleton3D" index="17"]
+transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778396, -0.0314858, -0.111722)
+
+[node name="GhostModel" parent="FullXR/LeftController" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.375, 0)
+
+[node name="Skeleton3D" parent="FullXR/LeftController/GhostModel/Armature" index="0"]
+bones/1/rotation = Quaternion(0.323537, -2.56588e-05, -0.0272204, 0.945824)
+bones/6/rotation = Quaternion(0.102925, -0.00993208, -0.00794416, 0.994608)
+bones/21/rotation = Quaternion(-0.0625182, -0.000225721, -0.115393, 0.991351)
+
+[node name="Ring_Intermediate_L" parent="FullXR/LeftController/GhostModel/Armature/Skeleton3D" index="17"]
+transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778396, -0.0314858, -0.111722)
+
+[node name="RightController" parent="FullXR" index="3"]
+grip_action = "grip"
+trigger_action = "trigger"
+joystick_action = "primary"
+
+[node name="Skeleton3D" parent="FullXR/RightController/HandModel/Armature" index="0"]
+bones/1/rotation = Quaternion(0.323537, 2.56588e-05, 0.0272204, 0.945824)
+bones/21/rotation = Quaternion(-0.0625182, 0.000225722, 0.115393, 0.991351)
+
+[node name="Ring_Intermediate_R" parent="FullXR/RightController/HandModel/Armature/Skeleton3D" index="17"]
+transform = Transform3D(0.772579, -0.634603, -0.0200164, -0.0794846, -0.127948, 0.98859, -0.629924, -0.762173, -0.149291, -0.000778397, -0.0314858, -0.111722)
+
+[node name="Little_Distal_R" parent="FullXR/RightController/HandModel/Armature/Skeleton3D" index="23"]
+transform = Transform3D(0.340891, -0.939844, -0.0220291, -0.162162, -0.0818671, 0.983362, -0.926011, -0.331647, -0.180315, -0.0218786, -0.0547882, -0.107417)
+
+[node name="GhostModel" parent="FullXR/RightController" index="1"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.375, 0)
+
+[node name="Skeleton3D" parent="FullXR/RightController/GhostModel/Armature" index="0"]
+bones/1/rotation = Quaternion(0.323537, 2.56588e-05, 0.0272204, 0.945824)
+bones/21/rotation = Quaternion(-0.0625182, 0.000225722, 0.115393, 0.991351)
+
+[node name="Ring_Intermediate_R" parent="FullXR/RightController/GhostModel/Armature/Skeleton3D" index="17"]
+transform = Transform3D(0.772579, -0.634603, -0.0200164, -0.0794846, -0.127948, 0.98859, -0.629924, -0.762173, -0.149291, -0.000778397, -0.0314858, -0.111722)
+
+[node name="Little_Distal_R" parent="FullXR/RightController/GhostModel/Armature/Skeleton3D" index="23"]
+transform = Transform3D(0.340891, -0.939844, -0.0220291, -0.162162, -0.0818671, 0.983362, -0.926011, -0.331647, -0.180315, -0.0218786, -0.0547882, -0.107417)
+
+[node name="XRLeftController" parent="FullXR" index="4"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.375, 0)
+
+[node name="XRRightController" parent="FullXR" index="5"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.375, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_0sqfc")
+
+[node name="DebuggerScreen" type="Node3D" parent="." node_paths=PackedStringArray("leftController", "rightController")]
+transform = Transform3D(-0.152244, 0, 0.988343, 0, 1, 0, -0.988343, 0, -0.152244, -1.95651, 0.823746, 0)
+script = ExtResource("4_j1okg")
+leftController = NodePath("../FullXR/XRLeftController")
+rightController = NodePath("../FullXR/XRRightController")
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.789684, 0.613514, 0, -0.613514, 0.789684, 0, 5.53657, 3.12982)
+
+[editable path="FullXR"]
+[editable path="FullXR/LeftController"]
+[editable path="FullXR/LeftController/HandModel"]
+[editable path="FullXR/LeftController/GhostModel"]
+[editable path="FullXR/RightController"]
+[editable path="FullXR/RightController/HandModel"]
+[editable path="FullXR/RightController/GhostModel"]

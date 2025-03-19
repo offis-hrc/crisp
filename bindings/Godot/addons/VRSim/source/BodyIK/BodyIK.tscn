@@ -1,0 +1,245 @@
+[gd_scene load_steps=10 format=3 uid="uid://c5bwddd52q26b"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/BodyIK/BodyIK.gd" id="1_bn80g"]
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mhbm2"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.392157)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_wm2sj"]
+material = SubResource("StandardMaterial3D_mhbm2")
+radius = 0.05
+height = 0.2
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_03w02"]
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_80arc"]
+material = SubResource("StandardMaterial3D_03w02")
+radius = 0.025
+height = 0.05
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qmbmu"]
+transparency = 1
+albedo_color = Color(1, 1, 1, 0.392157)
+
+[sub_resource type="CapsuleMesh" id="CapsuleMesh_284pa"]
+material = SubResource("StandardMaterial3D_qmbmu")
+radius = 0.1
+height = 0.6
+
+[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sekww"]
+albedo_color = Color(1, 0, 0, 1)
+
+[sub_resource type="SphereMesh" id="SphereMesh_xbrlp"]
+material = SubResource("StandardMaterial3D_sekww")
+radius = 0.05
+height = 0.1
+
+[node name="BodyIK" type="Node3D"]
+script = ExtResource("1_bn80g")
+
+[node name="HandTarget_R" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.763059, 0.880662, -0.0249401)
+
+[node name="HandTarget_L" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.771295, 0.883026, -0.0249402)
+
+[node name="HeadTarget" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.59, 0)
+
+[node name="Armature" type="Node3D" parent="HeadTarget"]
+transform = Transform3D(-1, 0, -8.74228e-08, 0, 1, 0, 8.74228e-08, 0, -1, 0, -1.55, 0)
+
+[node name="Skeleton3D" type="Skeleton3D" parent="HeadTarget/Armature"]
+bones/0/name = "pelvis"
+bones/0/parent = -1
+bones/0/rest = Transform3D(1, 6.3643e-14, -6.3643e-14, -6.3643e-14, 1, -9.31869e-08, 6.3643e-14, 9.31869e-08, 1, 0, 0.928006, 8.98014e-08)
+bones/0/enabled = true
+bones/0/position = Vector3(0, 0.928006, 8.98014e-08)
+bones/0/rotation = Quaternion(4.65934e-08, -3.18215e-14, -3.18215e-14, 1)
+bones/0/scale = Vector3(1, 1, 1)
+bones/1/name = "neck"
+bones/1/parent = 0
+bones/1/rest = Transform3D(1, -6.3643e-14, 6.3643e-14, 6.3643e-14, 1, 6.71645e-08, -6.3643e-14, -6.71645e-08, 1, -3.1312e-14, 0.491994, 8.90736e-11)
+bones/1/enabled = true
+bones/1/position = Vector3(-3.1312e-14, 0.491994, 8.90736e-11)
+bones/1/rotation = Quaternion(-3.35822e-08, 3.18215e-14, 3.18215e-14, 1)
+bones/1/scale = Vector3(1, 1, 1)
+bones/2/name = "head"
+bones/2/parent = 1
+bones/2/rest = Transform3D(1, -1.10508e-20, -6.77626e-21, 1.10508e-20, 1, 0, 6.77626e-21, 0, 1, -5.5254e-22, 0.13, 0)
+bones/2/enabled = true
+bones/2/position = Vector3(-5.5254e-22, 0.13, 0)
+bones/2/rotation = Quaternion(0, -3.38813e-21, 5.52541e-21, 1)
+bones/2/scale = Vector3(1, 1, 1)
+bones/3/name = "clavicle_r"
+bones/3/parent = 0
+bones/3/rest = Transform3D(-5.96046e-07, -1, -2.32458e-06, -2.44379e-06, -2.38419e-06, 1, -1, 5.36442e-07, -2.5034e-06, -0.0755407, 0.426897, -0.0249402)
+bones/3/enabled = true
+bones/3/position = Vector3(-0.0755407, 0.426897, -0.0249402)
+bones/3/rotation = Quaternion(0.500001, -0.5, -0.5, -0.499999)
+bones/3/scale = Vector3(1, 1, 1)
+bones/4/name = "upperarm_r"
+bones/4/parent = 3
+bones/4/rest = Transform3D(0.99945, 3.68513e-07, 0.0331563, -0.00109971, 0.99945, 0.033138, -0.033138, -0.0331563, 0.998901, 1.09841e-09, 0.0998968, 1.81387e-10)
+bones/4/enabled = true
+bones/4/position = Vector3(1.09841e-09, 0.0998968, 1.81387e-10)
+bones/4/rotation = Quaternion(-0.0165781, 0.0165781, -0.000275094, 0.999725)
+bones/4/scale = Vector3(1, 1, 1)
+bones/5/name = "lowerarm_r"
+bones/5/parent = 4
+bones/5/rest = Transform3D(0.999557, -0.000986824, -0.0297609, 0.000100289, 0.999557, -0.0297754, 0.0297771, 0.0297592, 0.999113, 2.15368e-09, 0.28322, -1.72004e-07)
+bones/5/enabled = true
+bones/5/position = Vector3(2.15368e-09, 0.28322, -1.72004e-07)
+bones/5/rotation = Quaternion(0.0148869, -0.0148878, 0.000271838, 0.999778)
+bones/5/scale = Vector3(1, 1, 1)
+bones/6/name = "hand_r"
+bones/6/parent = 5
+bones/6/rest = Transform3D(0.999928, 4.03321e-05, 0.0120153, -0.000184689, 0.999928, 0.0120136, -0.0120139, -0.0120149, 0.999856, 2.68847e-09, 0.288905, 1.67725e-07)
+bones/6/enabled = true
+bones/6/position = Vector3(2.68847e-09, 0.288905, 1.67725e-07)
+bones/6/rotation = Quaternion(-0.00600734, 0.00600751, -5.62572e-05, 0.999964)
+bones/6/scale = Vector3(1, 1, 1)
+bones/7/name = "clavicle_l"
+bones/7/parent = 0
+bones/7/rest = Transform3D(3.57628e-07, 1, -4.82798e-06, -4.82798e-06, 4.76837e-06, 1, 1, -4.17232e-07, 4.76837e-06, 0.0755407, 0.426897, -0.0249402)
+bones/7/enabled = true
+bones/7/position = Vector3(0.0755407, 0.426897, -0.0249402)
+bones/7/rotation = Quaternion(-0.499998, -0.5, -0.5, 0.500003)
+bones/7/scale = Vector3(1, 1, 1)
+bones/8/name = "upperarm_l"
+bones/8/parent = 7
+bones/8/rest = Transform3D(0.99945, 4.98432e-07, -0.0331664, 0.00109951, 0.99945, 0.0331481, 0.0331481, -0.0331664, 0.9989, -6.86406e-10, 0.0998969, -4.16611e-09)
+bones/8/enabled = true
+bones/8/position = Vector3(-6.86406e-10, 0.0998969, -4.16611e-09)
+bones/8/rotation = Quaternion(-0.0165832, -0.0165832, 0.000274828, 0.999725)
+bones/8/scale = Vector3(1, 1, 1)
+bones/9/name = "lowerarm_l"
+bones/9/parent = 8
+bones/9/rest = Transform3D(0.999556, 0.000987464, 0.0297638, -0.000100755, 0.999557, -0.0297783, -0.02978, 0.0297621, 0.999113, 3.43425e-09, 0.28322, 5.61122e-08)
+bones/9/enabled = true
+bones/9/position = Vector3(3.43425e-09, 0.28322, 5.61122e-08)
+bones/9/rotation = Quaternion(0.0148884, 0.0148893, -0.000272115, 0.999778)
+bones/9/scale = Vector3(1, 1, 1)
+bones/10/name = "hand_l"
+bones/10/parent = 9
+bones/10/rest = Transform3D(0.999928, -4.05968e-05, -0.0120152, 0.000184953, 0.999928, 0.0120136, 0.0120139, -0.0120149, 0.999856, 2.44381e-09, 0.288904, 4.76648e-08)
+bones/10/enabled = true
+bones/10/position = Vector3(2.44381e-09, 0.288904, 4.76648e-08)
+bones/10/rotation = Quaternion(-0.00600734, -0.00600749, 5.63895e-05, 0.999964)
+bones/10/scale = Vector3(1, 1, 1)
+
+[node name="HandLeftIK" type="SkeletonIK3D" parent="HeadTarget/Armature/Skeleton3D"]
+process_priority = 1
+root_bone = &"clavicle_l"
+tip_bone = &"hand_l"
+target_node = NodePath("../../../../HandTarget_L")
+
+[node name="HandRightIK" type="SkeletonIK3D" parent="HeadTarget/Armature/Skeleton3D"]
+process_priority = 1
+root_bone = &"clavicle_r"
+tip_bone = &"hand_r"
+target_node = NodePath("../../../../HandTarget_R")
+
+[node name="HeadIK" type="SkeletonIK3D" parent="HeadTarget/Armature/Skeleton3D"]
+process_priority = 1
+root_bone = &"pelvis"
+tip_bone = &"head"
+target_node = NodePath("../../../../HeadRotationTarget")
+
+[node name="lowerarm_r" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(1.22365e-05, -0.999994, -0.00338441, -0.00338417, -0.00338443, 0.999988, -0.999994, -7.8266e-07, -0.00338418, -0.458502, 1.34551, -0.0249402)
+bone_name = "lowerarm_r"
+bone_idx = 5
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/lowerarm_r"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156, 0.001)
+visible = false
+mesh = SubResource("CapsuleMesh_wm2sj")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/lowerarm_r"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="body" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(1, 6.3643e-14, -6.3643e-14, -6.3643e-14, 1, -9.31868e-08, 6.3643e-14, 9.31868e-08, 1, 0, 0.928006, 8.98014e-08)
+bone_name = "pelvis"
+bone_idx = 0
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/body"]
+transform = Transform3D(1, -8.45575e-22, 0, -8.45572e-22, 1, 0, 0, 0, 1, -1.43288e-14, 0.225144, -2.09804e-08)
+visible = false
+mesh = SubResource("CapsuleMesh_284pa")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/body"]
+transform = Transform3D(1, -3.38813e-21, 0, 1.01644e-20, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+mesh = SubResource("SphereMesh_xbrlp")
+
+[node name="upperarm_r" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(0.00109977, -0.99945, -0.03314, -0.0331399, -0.0331582, 0.998901, -0.99945, -3.05748e-07, -0.0331581, -0.175438, 1.3549, -0.0249401)
+bone_name = "upperarm_r"
+bone_idx = 4
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/upperarm_r"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156, 0.001)
+visible = false
+mesh = SubResource("CapsuleMesh_wm2sj")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/upperarm_r"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="upperarm_l" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(0.0011003, 0.99945, 0.0331432, 0.0331431, -0.0331615, 0.9989, 0.99945, -6.20083e-07, -0.0331614, 0.175438, 1.3549, -0.0249402)
+bone_name = "upperarm_l"
+bone_idx = 8
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/upperarm_l"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156, 0.001)
+visible = false
+mesh = SubResource("CapsuleMesh_wm2sj")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/upperarm_l"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="lowerarm_l" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(1.2105e-05, 0.999994, 0.00338458, 0.00338438, -0.00338464, 0.999989, 0.999994, -6.50063e-07, -0.00338443, 0.458502, 1.34551, -0.0249403)
+bone_name = "lowerarm_l"
+bone_idx = 9
+
+[node name="MeshInstance3D" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/lowerarm_l"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.156, 0.001)
+visible = false
+mesh = SubResource("CapsuleMesh_wm2sj")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/lowerarm_l"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="clavicle_l" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(9.53674e-07, 1, -4.97699e-06, -5.07017e-06, 4.94719e-06, 1, 1, -9.53674e-07, 5.04037e-06, 0.0755407, 1.3549, -0.0249401)
+bone_name = "clavicle_l"
+bone_idx = 7
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/clavicle_l"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="clavicle_r" type="BoneAttachment3D" parent="HeadTarget/Armature/Skeleton3D"]
+transform = Transform3D(6.36429e-14, -1, -2.02656e-06, -1.93337e-06, -2.02656e-06, 1, -1, -2.52491e-13, -1.93337e-06, -0.0755407, 1.3549, -0.0249401)
+bone_name = "clavicle_r"
+bone_idx = 3
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget/Armature/Skeleton3D/clavicle_r"]
+visible = false
+mesh = SubResource("SphereMesh_80arc")
+
+[node name="MeshInstance3D2" type="MeshInstance3D" parent="HeadTarget"]
+visible = false
+mesh = SubResource("SphereMesh_xbrlp")
+
+[node name="HeadRotationTarget" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.000402838, 1.09, 0)

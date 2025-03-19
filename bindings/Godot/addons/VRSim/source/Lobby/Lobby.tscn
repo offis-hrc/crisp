@@ -1,0 +1,23 @@
+[gd_scene load_steps=5 format=3 uid="uid://bn3p8w4awnw3x"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/Lobby/Lobby.gd" id="1_2opo0"]
+[ext_resource type="PackedScene" uid="uid://clujaf3u776a3" path="res://addons/godot-xr-tools/objects/viewport_2d_in_3d.tscn" id="2_fy54s"]
+[ext_resource type="PackedScene" uid="uid://c3q8mn742a6fk" path="res://addons/VRSim/source/Lobby/Keyboard.tscn" id="2_tyx01"]
+[ext_resource type="PackedScene" uid="uid://4rdffyidmt4k" path="res://addons/VRSim/source/Lobby/LobbyUI.tscn" id="3_x10qt"]
+
+[node name="Lobby" type="Node3D"]
+script = ExtResource("1_2opo0")
+
+[node name="Keyboard" parent="." instance=ExtResource("2_fy54s")]
+transform = Transform3D(1, 0, 0, 0, 0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0.440172, -1.6691)
+screen_size = Vector2(4, 0.5)
+collision_layer = 5242880
+scene = ExtResource("2_tyx01")
+viewport_size = Vector2(400, 50)
+scene_properties_keys = PackedStringArray("keyboard.gd")
+
+[node name="UI" parent="." instance=ExtResource("2_fy54s")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.69208, -2.20301)
+collision_layer = 5242880
+scene = ExtResource("3_x10qt")
+scene_properties_keys = PackedStringArray("LobbyUI.gd")

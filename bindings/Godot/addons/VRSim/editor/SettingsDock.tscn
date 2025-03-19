@@ -1,0 +1,104 @@
+[gd_scene load_steps=2 format=3 uid="uid://fp3v8firev41"]
+
+[ext_resource type="Script" path="res://addons/VRSim/editor/SettingsDock.gd" id="1_7sbwi"]
+
+[node name="SettingsDock" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+script = ExtResource("1_7sbwi")
+
+[node name="HBoxContainer" type="VBoxContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GridContainer2" type="GridContainer" parent="HBoxContainer"]
+layout_mode = 2
+columns = 2
+
+[node name="URLLabel" type="Label" parent="HBoxContainer/GridContainer2"]
+layout_mode = 2
+text = "URL "
+
+[node name="URLLineEdit" type="LineEdit" parent="HBoxContainer/GridContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "192.168.2.34"
+
+[node name="PortLabel" type="Label" parent="HBoxContainer/GridContainer2"]
+layout_mode = 2
+text = "Port"
+
+[node name="PortLineEdit" type="LineEdit" parent="HBoxContainer/GridContainer2"]
+layout_mode = 2
+text = "8080"
+
+[node name="Button" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+text = "Connect"
+
+[node name="GridContainer" type="GridContainer" parent="HBoxContainer"]
+layout_mode = 2
+columns = 2
+
+[node name="ConnectedLabel" type="Label" parent="HBoxContainer/GridContainer"]
+layout_mode = 2
+text = "Connected"
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HBoxContainer/GridContainer"]
+layout_mode = 2
+
+[node name="CheckBox" type="CheckBox" parent="HBoxContainer/GridContainer/HBoxContainer"]
+layout_mode = 2
+disabled = true
+
+[node name="IDLabel" type="Label" parent="HBoxContainer/GridContainer/HBoxContainer"]
+layout_mode = 2
+text = "client ID [0]"
+
+[node name="PathLabel" type="Label" parent="HBoxContainer/GridContainer"]
+layout_mode = 2
+text = "Model Path"
+
+[node name="PathLineEdit" type="Button" parent="HBoxContainer/GridContainer"]
+layout_mode = 2
+text = "res://addons/VRSim/tmp"
+alignment = 0
+
+[node name="FileDialog" type="FileDialog" parent="HBoxContainer/GridContainer"]
+title = "Open a Directory"
+initial_position = 4
+ok_button_text = "Select Current Folder"
+dialog_hide_on_ok = true
+file_mode = 2
+
+[node name="SyncWorldButton" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+disabled = true
+text = "Load Mesh List"
+
+[node name="LoadScenesbutton" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+disabled = true
+text = "Load Scene"
+
+[node name="CreateScenesbutton" type="Button" parent="HBoxContainer"]
+layout_mode = 2
+disabled = true
+text = "Create Scenes from Models"
+
+[node name="ConfirmationDialog" type="ConfirmationDialog" parent="HBoxContainer"]
+initial_position = 4
+ok_button_text = "Overwrite"
+
+[node name="ScrollContainer" type="ScrollContainer" parent="HBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3

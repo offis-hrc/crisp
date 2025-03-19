@@ -1,0 +1,21 @@
+[gd_scene load_steps=5 format=3 uid="uid://cocty7c5hl7c2"]
+
+[ext_resource type="Script" path="res://addons/VRSim/source/utility/temp.gd" id="1_xfyda"]
+[ext_resource type="PackedScene" path="res://addons/VRSim/tmp/Scenes/old/fp3_link0_broken.tscn" id="2_6171e"]
+[ext_resource type="PackedScene" uid="uid://bpeojx8wj11p3" path="res://addons/VRSim/tmp/Scenes/fp3_link0.tscn" id="2_b06lq"]
+[ext_resource type="PackedScene" uid="uid://wv8spjspnjef" path="res://addons/VRSim/tmp/Scenes/franka_emika_panda.tscn" id="3_3ylmu"]
+
+[node name="Temp" type="Node3D" node_paths=PackedStringArray("maniuplate_model", "refference_model")]
+script = ExtResource("1_xfyda")
+maniuplate_model = NodePath("fp3_link0")
+refference_model = NodePath("link0_correct")
+
+[node name="fp3_link0" parent="." instance=ExtResource("2_6171e")]
+visible = false
+
+[node name="link0_correct" parent="." instance=ExtResource("3_3ylmu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0)
+visible = false
+
+[node name="duplicate" parent="." instance=ExtResource("2_b06lq")]
+transform = Transform3D(1, 0, 0, 0, 0.999997, -0.00249582, 0, 0.00249582, 0.999997, 0, 0, 0)
