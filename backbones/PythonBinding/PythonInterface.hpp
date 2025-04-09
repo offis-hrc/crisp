@@ -6,7 +6,7 @@
 #include <mutex>
 #include "Websocket/UserConfig.hpp"
 #include "Websocket/WebSocketWrapper.hpp"
-
+#include "SubInterpreter.hpp"
 #include "Backbone/Backbone.hpp"
 
 #include <pybind11/embed.h>
@@ -31,36 +31,36 @@ public:
             return;
         }
         
-        try {
-            // Import the script
-            // script = py::module::import(this->file.c_str());
+        // try {
+        //     // Import the script
+        //     // script = py::module::import(this->file.c_str());
             
-            // py::scoped_interpreter ;
-            
-            py::gil_scoped_acquire acquire;
+        //     sub_interpreter::thread_scope scope(interpreter.interp());
 
-            std::string path = this->file.parent_path();
-
-            std::stringstream ss;
-            ss << "import sys" << std::endl;
-            ss << "module_path = r\'" << path << "\'" << std::endl;
-            ss << "if module_path not in sys.path:" << std::endl;
-            ss << "    sys.path.append(module_path) " << std::endl;
+        //     std::string path = this->file.parent_path();
+        //     std::stringstream ss;
+        //     ss << "import sys" << std::endl;
+        //     ss << "module_path = r\'" << path << "\'" << std::endl;
+        //     ss << "if module_path not in sys.path:" << std::endl;
+        //     ss << "    sys.path.append(module_path) " << std::endl;
     
-            py::dict globals = py::globals();
-            py::exec(ss.str(), globals, globals);
+        //     py::dict globals = py::globals();
+        //     py::exec(ss.str(), globals, globals);
+        //     std::string moduleName = this->file.stem();
+        //     script = py::module::import(moduleName.c_str());
+        //     json_module = py::module::import("json");
 
-            std::string moduleName = this->file.stem();
-            script = py::module::import(moduleName.c_str());
-            json_module = py::module::import("json");
 
+        //     std::string json_str = R"({"name": "Alice", "age": 25})";
+        //     py::object py_dict = json_module.attr("loads")(json_str);
+        //     py::print(py_dict);
+
+        //     // PyEval_SaveThread();
             
-            // std::string json_str = R"({"name": "Alice", "age": 25})";
-            // py::object py_dict = json_module.attr("loads")(json_str);
-        } catch (const py::error_already_set &e) {
-            std::cerr << "Python Error: " << e.what() << std::endl;
-        }
-        this->log("Initilized");
+        // } catch (const py::error_already_set &e) {
+        //     std::cerr << "Python Error: " << e.what() << std::endl;
+        // }
+        // this->log("Initilized");
     }
 
     void start() override {
@@ -73,53 +73,11 @@ public:
             std::string output;
             google::protobuf::util::MessageToJsonString(*msg,&output,options);
 
-            m_internal_buffer.push({endpoint,output});
+            mutex.lock();
+            m_buffer.push({endpoint,output});
+            mutex.unlock();
 
-            // // std::cout << "Has Event Manager" << std::endl;
-            // // std::cout << "=== Python ===\n" << endpoint << std::endl;
-            // std::cout << "Before gil mutex" << std::endl;
-            // gil_mutex.lock();
-            // std::cout << "Tring to acquire" << std::endl;
-            // py::gil_scoped_acquire acquire;
-            // std::cout << "Has acquire" << std::endl;
-
-            // if (!py::hasattr(script,"EventManager")) {return;}
-            // auto manager = script.attr("EventManager");
-            // auto subs = manager.attr("internalSubscribers");
-            // // std::cout << "Got List" << std::endl;
-            // if (!subs.contains(endpoint.c_str())) {return;}
-            // // std::cout << "Got Subscriber" << std::endl;
-            // google::protobuf::util::JsonOptions options;
-            // options.always_print_primitive_fields = true;
-            // options.preserve_proto_field_names = true;
-            // std::string output;
-            // google::protobuf::util::MessageToJsonString(*msg,&output,options);
-
-            // py::list l = subs[endpoint.c_str()];
-            // py::object json_data;
-            // try {
-            //     json_data = json_module.attr("loads")(output);  // Safely load JSON
-            // } catch (const py::error_already_set &e) {
-            //     py::print("[JSON Error]", e.what());
-            //     return;
-            // }
-
-            
-            
-            // for (py::handle func : l) {
-            //     try {
-            //         if (!func || func.is_none()) {
-            //             py::print("[Error] Subscriber is None/null.");
-            //             continue;
-            //         }
-            //         func(json_data);  // Call the Python function
-            //     } catch (const py::error_already_set &e) {
-            //         std::string prefix = "[" + this->file.string() + "]";
-            //         py::print(prefix, e.what());
-            //     }
-            // }
-            // gil_mutex.unlock();
-            // py::gil_scoped_release release;
+            return;
         };
 
         m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
@@ -131,11 +89,15 @@ public:
         m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
         m_manager->connectInternalPhysics(this->getID(),"Collision/Get",cb);
 
-        this->workerThread = std::thread(&PythonInterface::worker, this);
+        // this->workerThread = std::thread(&PythonInterface::worker, this);
 
     }
 
-    void deinitilize() override {stopFlag=true;}
+    void deinitilize() override {
+        this->log("Stoping Worker");
+        stopFlag=true;
+        // workerThread.join();
+    }
 
     bool isConnected()  override {return true;}
 
@@ -201,73 +163,86 @@ public:
         this->_route("Request", msg);
     };
 
+    // void 
+
     inline void _route(std::string endpoint, MsgPtr msg) {
-        // std::cout << "-> _route" << std::endl;
-        // std::cout << "Before gil mutex" << std::endl;
-        // gil_mutex.lock();
-        // std::cout << "Tring to acquire" << std::endl;
-        // py::gil_scoped_acquire acquire;
-        // std::cout << "Has acquire" << std::endl;
-        
-        // // std::cout << "---> _route" << std::endl;
-        // if (!py::hasattr(script,"EventManager")) {return;}
-        // auto manager = script.attr("EventManager");
-        // if (!py::hasattr(manager,"externalSubscribers")) {return;}
-        // auto subs = manager.attr("externalSubscribers");
-        // if (!subs.contains(endpoint.c_str())) {return;}
-        // google::protobuf::util::JsonOptions options;
-        // options.always_print_primitive_fields = true;
-        // std::string output;
+        if (!msg) {return;}
 
-        // if (msg == nullptr){
-        //     this->log("nullptr Msg in _route on " + endpoint);
-        //     return;
-        // }
+        google::protobuf::util::JsonOptions options;
+        options.always_print_primitive_fields = true;
+        options.preserve_proto_field_names = true;
+        std::string output;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
 
-        // google::protobuf::util::MessageToJsonString(*msg,&output,options);
-        
-        // py::list l = subs[endpoint.c_str()];
-        
-        
-        // // py::gil_scoped_acquire gil;
-        // py::object json_data;
-        // try {
-        //     json_data = json_module.attr("loads")(output);  // Safely load JSON
-        // } catch (const py::error_already_set &e) {
-        //     py::print("[JSON Error]", e.what());
-        //     return;
-        // }
-        
-        // for (auto func : l) {
-        //     try {
-        //         auto ret = func(json_data);
-        //     } catch(const pybind11::error_already_set &e) {
-        //         std::string prefix = "["+this->file.string()+"]";
-        //         py::print(prefix,e);
-        //     }
-        // }
+        mutex.lock();
+        m_buffer.push({endpoint,output});
+        mutex.unlock();
 
-        // gil_mutex.unlock();
-        // py::gil_scoped_release release;
-        // subs[endpoint.c_str()](json_module.attr("loads")(output));
+        return;
     }
 
-    void worker(){
-        while(!stopFlag){
-            // std::cout << "In worker" << std::endl;
-            // py::gil_scoped_acquire acquire;
-            // std::cout << "GIL accuired" << std::endl;
-            
-            if (!py::hasattr(script,"EventManager")) {return;}
-            auto manager = script.attr("EventManager");
-            if (!py::hasattr(manager,"internalSubscribers")) {return;}
-            auto subs = manager.attr("internalSubscribers");
-            
-            for (; !m_internal_buffer.empty(); m_internal_buffer.pop()){
-                const std::pair<std::string,std::string>& msg = m_internal_buffer.front();
-                std::cout << msg.first << ' ';
-                if (!subs.contains(msg.first.c_str())) {return;}
+    struct PythonWorker {
+        PythonInterface* interface;
+        py::object json_module;
+        py::object script;
+
+        std::map<std::string,std::vector<py::function>> m_subs;
+
+        PythonWorker(PythonInterface* interface) : interface(interface) {
+
+            py::module_ m = py::module_::create_extension_module(
+                "vrsim", nullptr, new py::module_::module_def());
                 
+            m.def("subscribe", [this](std::string endpoint,  py::function callable) {
+                return this->handleSubscription(endpoint, callable);
+            });
+
+            py::module_::import("sys").attr("modules")["vrsim"] = m;
+
+        } 
+        
+        void init() {
+            try {
+                std::string path = interface->file.parent_path();
+                std::stringstream ss;
+                ss << "import sys" << std::endl;
+                ss << "module_path = r\'" << path << "\'" << std::endl;
+                ss << "if module_path not in sys.path:" << std::endl;
+                ss << "    sys.path.append(module_path) " << std::endl;
+        
+                // std::cout << ss.str() << std::endl;
+    
+                py::dict globals = py::globals();
+                py::exec(ss.str(), globals, globals);
+                std::string moduleName = interface->file.stem();
+                script = py::module::import(moduleName.c_str());
+                json_module = py::module::import("json");
+    
+    
+                std::string json_str = R"({"name": "Alice", "age": 25})";
+                py::object py_dict = json_module.attr("loads")(json_str);
+                
+            } catch (const py::error_already_set &e) {
+                std::cerr << "Python Error: " << e.what() << std::endl;
+            }
+        }
+
+        void handleSubscription(std::string endpoint, py::function callable){
+            m_subs[endpoint].push_back(callable);
+        }
+
+        void handleBuffer() {
+
+            interface->mutex.lock();
+            std::queue<std::pair<std::string,std::string>> tmp;
+            std::swap( interface->m_buffer, tmp );
+            interface->mutex.unlock();
+
+            for (; !tmp.empty(); tmp.pop()){
+                const std::pair<std::string,std::string>& msg = tmp.front();
+                const auto iter = m_subs.find(msg.first);
+                if (iter == m_subs.end()){continue;}
+                // iter->second
                 py::object json_data;
                 try {
                     json_data = json_module.attr("loads")(msg.second);  // Safely load JSON
@@ -275,40 +250,54 @@ public:
                     py::print("[JSON Error]", e.what());
                     return;
                 }
+                for (py::function& func : iter->second) {
+                    func(json_data);
+                }
+            }
 
+        }
 
+    };
 
-        
-        // for (auto func : l) {
-        //     try {
-        //         auto ret = func(json_data);
-        //     } catch(const pybind11::error_already_set &e) {
-        //         std::string prefix = "["+this->file.string()+"]";
-        //         py::print(prefix,e);
-        //     }
+    friend class PythonWorker;
+
+    void worker(PyInterpreterState* interp){
+        sub_interpreter::thread_scope scope(interp);
+
+        PythonWorker worker = PythonWorker(this);
+
+        // PYBIND11_EMBEDDED_MODULE(vrsim, m) {
         // }
 
-            }
+        worker.init();
+
+        // std::cout << "Threaded scope init" << std::endl;
+
+        // this->log("Initilized");
+
+        while(!stopFlag){        
+            
+            if (stopFlag){break;}
+
+            worker.handleBuffer();
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
+
         }
     }
 
 private:
 
+    // sub_interpreter* interpreter;
 
-
-    std::queue<std::pair<std::string,std::string>> m_internal_buffer;
-
-
-    std::thread workerThread;
-    std::atomic_bool stopFlag = false;
     std::mutex mutex;
+    std::queue<std::pair<std::string,std::string>> m_buffer;
+    // std::mutex external_mutex;
+    // std::queue<std::pair<std::string,std::string>> m_external_buffer;
+
+    // std::thread workerThread;
+    std::atomic_bool stopFlag = false;
 
     fs::path file;
-
-    py::object json_module;
-    py::object script;
-
 };
 
 }

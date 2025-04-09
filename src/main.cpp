@@ -170,7 +170,8 @@ int main(int argc, char *argv[])
 
     #if defined(PYTHON_INSTALLED)
         pybind11::scoped_interpreter guard;
-        // py::gil_scoped_release release;
+        std::vector<sub_interpreter*> pythonInterpreters;
+        std::vector<std::thread> pythonThreads;
     #endif
 
     if (!settings.pythonScripts.empty()) {
@@ -185,6 +186,18 @@ int main(int argc, char *argv[])
                 std::shared_ptr<Backbone::PythonInterface> pythonInterface = std::make_shared<Backbone::PythonInterface>(fileServer);
                 pythonInterface->setFile(path);
                 backboneManager->registerBackbone(pythonInterface);
+
+                pythonInterpreters.push_back(new sub_interpreter());
+
+                pythonThreads.push_back(
+                    std::move(
+                        std::thread(
+                            &Backbone::PythonInterface::worker, 
+                            pythonInterface.get(), 
+                            pythonInterpreters.back()->interp()
+                        )
+                    )
+                );
             }    
         
         // server = std::make_shared<Backbone::GZSimInterface>(fileServer);
@@ -193,6 +206,10 @@ int main(int argc, char *argv[])
             return EXIT_FAILURE;
         #endif 
     }
+
+    #if defined(PYTHON_INSTALLED)
+        enable_threads_scope t;
+    #endif
 
     if (true){
         #if defined(RECORDER_INSTALLED)
@@ -249,6 +266,16 @@ int main(int argc, char *argv[])
 
     // server->deinitilize();
     backboneManager->deinitilize();
+
+    #if defined(PYTHON_INSTALLED)
+        for (std::thread& t : pythonThreads) {
+            t.join();
+        }
+        for (sub_interpreter* ptr: pythonInterpreters){
+            delete ptr;
+        }
+        pythonInterpreters.clear();
+    #endif
 
     // server->stop();
     // gazebo::client::shutdown();
