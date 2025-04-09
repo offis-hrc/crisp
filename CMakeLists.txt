@@ -9,7 +9,7 @@ include(FetchContent)
 # Check for C++17 support
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
+set(CMAKE_BUILD_TYPE Debug)
 
 # set(USE_TLS 1)
 
@@ -39,13 +39,19 @@ FetchContent_Declare(
     # DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
-FetchContent_MakeAvailable(IXWebSocket json)
+FetchContent_Declare(
+    argparse
+    GIT_REPOSITORY https://github.com/p-ranav/argparse.git
+)
+
+FetchContent_MakeAvailable(IXWebSocket json argparse)
 
 # -------------------------
 # Build Protobuf Messages
 # -------------------------
 
 set (msgs
+    ${CMAKE_SOURCE_DIR}/messages/Collision.proto
     ${CMAKE_SOURCE_DIR}/messages/Model.proto
     ${CMAKE_SOURCE_DIR}/messages/Pose.proto
     ${CMAKE_SOURCE_DIR}/messages/Quaternion.proto
@@ -149,6 +155,7 @@ add_executable(${PROJECT_NAME}
 target_link_libraries(${PROJECT_NAME} PRIVATE
     ixwebsocket
     nlohmann_json::nlohmann_json
+    argparse
     ${PROTOBUF_LIBRARY}
 )
 target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/_deps/protobuf-build)
@@ -160,6 +167,9 @@ target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/_dep
 option(BUILD_GAZEBO_CLASSIC "Build the Gazebo Classic Simulation Interface" OFF)
 option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" OFF)
 option(BUILD_GZ_SIM "Build GZ Sim Interface" OFF)
+option(BUILD_PYTHON "Build Python Interface" ON)
+option(BUILD_RECORDER "Build Message Recorder" ON)
+
 
 option(BUILD_ALL "Build all Simulation interfaces" OFF)
 if(NOT(BUILD_GAZEBO_CLASSIC OR BUILD_MUJOCO OR BUILD_GZ_SIM))
@@ -222,12 +232,32 @@ find_package(pybind11 QUIET)
 
 if (pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
 # build mujoco
+
+    # add_compile_definitions(PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
+
     add_subdirectory(backbones/PythonBinding)
     add_definitions(-DPYTHON_INSTALLED)
+
+    target_compile_definitions(${PROJECT_NAME} PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
+    # target_compile_definitions(VRSim-Python PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
         VRSim-Python
+    )
+
+
+endif()
+
+
+if (BUILD_RECORDER OR BUILD_ALL)
+# build mujoco
+    add_subdirectory(backbones/Recorder)
+    add_definitions(-DRECORDER_INSTALLED)
+
+    target_link_libraries(
+        ${PROJECT_NAME} PRIVATE 
+        VRSim-Recorder
     )
 
 endif()
@@ -253,6 +283,12 @@ if(pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
     message("\tPython Interface\t  [x]")
 else()
     message("\tPython Interface\t  [ ]")
+endif()
+
+if(BUILD_RECORDER)
+    message("\tRecorder        \t  [x]")
+else()
+    message("\tRecorder        \t  [ ]")
 endif()
 
 if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))

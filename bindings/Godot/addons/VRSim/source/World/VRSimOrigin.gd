@@ -80,12 +80,16 @@ var lastprint = Time.get_ticks_msec()
 var printPeriod = 1000
 func _poseMsgCb(msg : VRSimMessages.Pose):
 	
-	if !modelDictionary.has(msg.name) or not is_inside_tree():
-		return
 		
 	if msg.name.begins_with("vrsim_"):
 		return
-		
+	if !modelDictionary.has(msg.name) or not is_inside_tree():
+		return
+	
+	#if msg.name.begins_with("Carrot1"):
+		#print(msg.name)
+		#print(msg.transform.origin)
+	
 	#if Engine.is_editor_hint():
 	#
 		#var root = EditorInterface.get_edited_scene_root()
@@ -167,7 +171,8 @@ func _buildModel(_name,attr):
 		
 		if parent != null and root != null:
 			
-			var col_base = _createCollision(_p[-1] + "_shape" , attr)
+			# FIXME check if _p[-2] + "_" + _p[-1] is the right way
+			var col_base = _createCollision(_p[-2] + "_" + _p[-1] + "_shape" , attr)
 			root.add_child(col_base, true)
 			col_base.set_owner(self)
 			

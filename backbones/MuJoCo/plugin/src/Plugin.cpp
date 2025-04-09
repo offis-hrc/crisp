@@ -119,6 +119,10 @@ void WebsocketPlugin::sendSceneMsg(const mjModel* m, mjData* d) {
     outMsg->set_data(data);
     outMsg->set_endpoint("Scene/Get");
     socket->send(outMsg);
+
+    // Also send collision msg
+
+
 }
 
 void WebsocketPlugin::sendPoseMsg(const mjModel* m, mjData* d) {
@@ -128,6 +132,14 @@ void WebsocketPlugin::sendPoseMsg(const mjModel* m, mjData* d) {
     poseArray.SerializeToString(&data);
     outMsg->set_data(data);
     outMsg->set_endpoint("PoseArray/Get");
+    socket->send(outMsg);
+
+    vrsim::msgs::CollisionArray collisions = tree->collisionMsg();
+    // RouterMessagePtr outMsg = std::make_shared<Router>();
+    // std::string data;
+    collisions.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Collision/Get");
     socket->send(outMsg);
 }
 
@@ -149,6 +161,7 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
     if (t >= periodScene){
         lastSendScene = now;
         this->sendSceneMsg(m,d);
+        
     }
     t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendPose);
     if (t >= periodPose){

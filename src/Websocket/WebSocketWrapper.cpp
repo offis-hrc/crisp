@@ -11,6 +11,7 @@
 #include "Model.pb.h"
 #include "Request.pb.h"
 #include "HandState.pb.h"
+#include "Collision.pb.h"
 
 using json = nlohmann::json;
 
@@ -104,6 +105,13 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
         options.always_print_primitive_fields = true;
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
+    else if (endpoint == "Collision/Get") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
     else if (endpoint == "Hand/Get") {
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         msg->ParseFromString(protobufMsg->data());
@@ -185,6 +193,11 @@ RouterMessagePtr WebSocketWrapper::JsonToMessage(std::string msg) {
     }
     else if (endpoint == "Body/Set") {
         std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "Collision/Get") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         msg->SerializeToString(&data);
     }
@@ -278,7 +291,6 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
     }
 }
 
-
 bool WebSocketWrapper::try_send(UserConfigPtr user, RouterMessagePtr message) {
     try{
         message->set_clientid(user->ID);
@@ -330,26 +342,31 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
     }
 
     UserConfigPtr user = clientConfig.at(std::stoi(connectionState->getId()));
+    protobufMsg->set_clientid(user->ID);
+    sendInternal(user, protobufMsg);
+}
 
-    this->enpointEvents[protobufMsg->endpoint()](user,protobufMsg);
-    this->generalEvent(user,protobufMsg);
+void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
 
-    if (protobufMsg->endpoint() == "Request") {
+    this->enpointEvents[msg->endpoint()](user,msg);
+    this->generalEvent(user,msg);
+
+    if (msg->endpoint() == "Request") {
             std::shared_ptr<Request> outMsg = std::make_shared<Request>();
-            outMsg->ParseFromString(protobufMsg->data());
+            outMsg->ParseFromString(msg->data());
             this->onRequest(user,outMsg);
     }   
-    else if (protobufMsg->endpoint() == "Config") {
+    else if (msg->endpoint() == "Config") {
             std::cout << "Received Configuration" << std::endl;
             std::shared_ptr<Config> outMsg = std::make_shared<Config>();
-            outMsg->ParseFromString(protobufMsg->data());
+            outMsg->ParseFromString(msg->data());
             this->onConfig(user,outMsg);
     }
-    else if (protobufMsg->endpoint() == "VR/Enter"){
+    else if (msg->endpoint() == "VR/Enter"){
         user->inVR = true;
         user->active = true;
     }
-    else if (protobufMsg->endpoint() == "VR/Exit"){
+    else if (msg->endpoint() == "VR/Exit"){
         user->inVR = false;
     }    
 

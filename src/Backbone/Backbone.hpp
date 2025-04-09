@@ -100,6 +100,7 @@ public:
         this->m_manager->send(getID(), user, message, endpoint);
     }
     void send(MsgPtr message, std::string endpoint) {
+        // std::cout << "Sending Message on " << endpoint << std::endl;
         this->m_manager->send(getID(), message, endpoint);
     }
     void send(const int userId, MsgPtr message, std::string endpoint) {
@@ -202,9 +203,6 @@ protected:
         }
     }
 
-
-
-    
 
     // Enpoint [Hand/Right/Get]
     void publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local = true) {

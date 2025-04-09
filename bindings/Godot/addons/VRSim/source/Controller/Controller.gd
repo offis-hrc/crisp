@@ -204,33 +204,46 @@ func _get_full_path(node : Node3D):
 		
 		
 	#if mujoco
-	var obj_name = node.name
+	#var obj_name = node.name
 	#Debugger.log("Getting Full path of "+ obj_name)
-	if not obj_name.ends_with("_shape"):
-		Debugger.log("something wrong")
+	if not node.name.ends_with("_shape"):
+		Debugger.log("something wrong getting full path")
 		return
 		# should always be true
 	
-
-	obj_name = obj_name.substr(0,obj_name.length()-6)
-	#Debugger.log("obj_name " + obj_name)
 	var root = node.get_parent_node_3d()
-	var body_node = root.find_child(obj_name,true,false)
-	#Debugger.log("found_eq " + body_node.name)
+	if not root is InteractableBody3D:
+		Debugger.log("{0} is not Interactable Body 3D".format([root]),Debugger.LOG_LEVEL.ERROR)
+
 	
-	#if mujoco
-	var p :String = root.get_path_to(body_node)
-	#else
-	#var p :String = root.get_path_to(body_node.get_parent_node_3d())
+	var geom = root._shape2collision[node.name]
+	#Debugger.log("Geom found: {0}".format([geom]))
+	var p :String = root.get_path_to(geom)
 	var _name = root.name + "::" +  p.replace("/","::")
-	
-	#Debugger.log("P "+ p)
-	#Debugger.log("_name " + _name)
-	
-	
-	#else
-	
+	#Debugger.log("Path: {0}".format([_name]))
 	return _name
+	
+	#Debugger.log("0: "+ obj_name)
+	#obj_name = obj_name.substr(0,obj_name.length()-6)
+	#Debugger.log("1: " + obj_name)
+	#
+	#
+	#var root = node.get_parent_node_3d()
+	#Debugger.log("2: " + root.name)
+	#var body_node = root.find_child(obj_name,true,false)
+	#Debugger.log("3:  " + body_node.name)
+	#
+	##if mujoco
+	#var p :String = root.get_path_to(body_node)
+	##else
+	#Debugger.log("4: "+ p)
+	
+	#var p :String = root.get_path_to(body_node.get_parent_node_3d())
+	
+	
+	#Debugger.log("5:  " + _name)
+	
+	#return _name
 
 	
 
@@ -262,12 +275,10 @@ func _send_hand_state():
 	}
 	msg["grabbing"] = interaction.is_grabbing
 	if interaction.is_grabbing:
-		Debugger.log(interaction.grabed_object.name)
 		msg["grabedObject"] = _get_full_path(interaction.grabed_object)#.name
+		#Debugger.log("Grabbing {0} -> {1}".format([interaction.grabed_object.name,msg["grabedObject"]]))
 	else:
 		msg["grabedObject"] = ""
-	
-	
 	
 	
 	VRSimSocket.send("Hand/Set", msg)

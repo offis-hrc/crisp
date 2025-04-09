@@ -1,0 +1,29 @@
+[gd_scene load_steps=4 format=3 uid="uid://bwd36sy5owufy"]
+
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_t1hd3"]
+[ext_resource type="ArrayMesh" uid="uid://cqg3img8o2r7q" path="res://addons/VRSim/tmp/Models/Board/Board.obj" id="2_xfqo8"]
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_rvv7t"]
+size = Vector3(0.31, 0.17, 0.0145)
+
+[node name="Board" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+collision_mask = 0
+script = ExtResource("1_t1hd3")
+
+[node name="Kitchen_Board_Board" type="Node3D" parent="."]
+transform = Transform3D(1, 0, 1.46887e-16, 0, 1, 0, 1.46887e-16, 0, 1, 0, 0, 0)
+
+[node name="Kitchen_Board_Board_geom_0" type="Node3D" parent="Kitchen_Board_Board"]
+
+[node name="Kitchen_Board_Board_geom_0_visual" type="MeshInstance3D" parent="Kitchen_Board_Board/Kitchen_Board_Board_geom_0"]
+mesh = ExtResource("2_xfqo8")
+
+[node name="Kitchen_Board_Board_geom_1" type="Node3D" parent="Kitchen_Board_Board"]
+
+[node name="Kitchen_Board_Board_geom_1_remote" type="RemoteTransform3D" parent="Kitchen_Board_Board/Kitchen_Board_Board_geom_1"]
+remote_path = NodePath("../../../Kitchen_Board_Board_geom_1_shape")
+
+[node name="Kitchen_Board_Board_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 1.46887e-16, 0, 1, 0, 1.46887e-16, 0, 1, 0, 0, 0)
+shape = SubResource("BoxShape3D_rvv7t")

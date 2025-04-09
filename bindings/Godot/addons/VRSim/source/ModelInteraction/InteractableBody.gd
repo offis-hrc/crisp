@@ -24,13 +24,77 @@ var is_active : bool = false
 @export var grab_color : Color = Color.SLATE_BLUE
 @export var grab_thickness : float = 0.02
 
+#@export_tool_button("Hello") var hello_action = hello
+
+var _shape2collision : Dictionary = {}
+
+func _recursive_decent(node : Node3D, remove = ""):
+	var s = node.name.split("_")
+	if len(s) > 3:
+		if node.name.split("_")[-2] == "geom":
+			remove = node.get_parent().name
+	#if (node.name.get_slice("_",-1)):
+	if not remove.is_empty():
+		var new_name = node.name.get_slice(remove + "_",1)
+		node.set_name(new_name)
+	for child in node.get_children():
+		if child is MeshInstance3D:
+			continue
+		_recursive_decent(child,remove)
+
+func hello():
+	_recursive_decent(self)
+	#for child in self.get_children():
+		#if child is CollisionShape3D:
+			#print(child.name, child.name.rfind("geom"))
+			#var new_name = child.name.erase(0,child.name.rfind("geom"))
+			#print(new_name)
+
+
+	
+
 func _init():
+	print("Initilized Model: ", name)
 	if not child_entered_tree.is_connected(_on_child_entered):
 		child_entered_tree.connect(_on_child_entered)
-	SignalBus.cnt_hover_start.connect(_on_hover_start)
-	SignalBus.cnt_hover_stop.connect(_on_hover_stop)
-	SignalBus.cnt_grab_start.connect(_on_grab_start)
-	SignalBus.cnt_grab_stop.connect(_on_grag_stop)
+		
+	var error
+	error = SignalBus.connect("cnt_hover_start" , _on_hover_start , CONNECT_DEFERRED)
+	if error != OK:
+		Debugger.log("[{0}] cnt_hover_start not connecting {1}".format([name,error]), Debugger.LOG_LEVEL.WARNING)
+	
+	error = SignalBus.connect("cnt_hover_stop"  , _on_hover_stop  , CONNECT_DEFERRED)
+	if error != OK:
+		Debugger.log("[{0}] cnt_hover_stop not connecting {1}".format([name,error]), Debugger.LOG_LEVEL.WARNING)
+	
+	error = SignalBus.connect("cnt_grab_start"  , _on_grab_start  , CONNECT_DEFERRED)
+	if error != OK:
+		Debugger.log("[{0}] cnt_grab_start not connecting {1}".format([name,error]), Debugger.LOG_LEVEL.WARNING)
+	
+	error = SignalBus.connect("cnt_grab_stop"  , _on_grag_stop   , CONNECT_DEFERRED)
+	if error != OK:
+		Debugger.log("[{0}] cnt_grab_stop not connecting {1}".format([name,error]), Debugger.LOG_LEVEL.WARNING)
+
+func _ready():
+	var children = get_children()
+	#print("----------")
+	while not children.is_empty():
+		var child :Node3D= children.pop_back()
+		children.append_array(child.get_children())
+		if child is RemoteTransform3D:
+			print(child.get_node(child.remote_path))
+			var shape = child.get_node(child.remote_path)
+			if not shape:
+				continue
+			_shape2collision[shape.name] = child.get_parent_node_3d()
+	
+	#print(name)
+	#print(_shape2collision)
+	
+	#SignalBus.cnt_hover_start.connect(_on_hover_start)
+	#SignalBus.cnt_hover_stop.connect(_on_hover_stop)
+	#SignalBus.cnt_grab_start.connect(_on_grab_start)
+	#SignalBus.cnt_grab_stop.connect(_on_grag_stop)
 	
 	#var timer := Timer.new()
 	#timer.wait_time = 1.0

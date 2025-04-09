@@ -53,7 +53,7 @@ public:
         else {
             // change to time
             try_reconect_counter++;
-            if (try_connect && try_reconect_counter >= 300){
+            if (try_connect && try_reconect_counter >= 100){
                 this->connect();
                 try_reconect_counter = 0;
             }

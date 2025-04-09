@@ -58,50 +58,35 @@ public:
         };
     }
 
-    void addPath(std::string path) {
-        std::stringstream tmp(path);
-        std::vector<std::string> paths;
+    void addPath(std::string paths) {
+        std::stringstream tmp(paths);
+        std::vector<std::string> spaths;
         std::string segment;
         while(std::getline(tmp, segment, ':'))
         {
-            paths.push_back(segment);
+            spaths.push_back(segment);
         }
-        for (auto _path : paths) {
-            if (_path.empty() || !this->exists(_path)){
-                std::cout << _path << " does not exist" << std::endl;
-                return;
+        for (auto spath : spaths) {
+            fs::path path = fs::weakly_canonical(spath);
+            if (path.empty() || !this->exists(path)){
+                std::cout << "Path ["<< path <<"] does not exist" << std::endl;
+                continue;
             }
-
-            int cnt = std::count(searchPaths.begin(), searchPaths.end(), _path); 
-            if (cnt >= 1) {return;}
-
-            searchPaths.push_back(_path);
+            searchPaths.push_back(path);
         }
     }
 
-    void addRelativePath(std::string path) {
-        std::stringstream tmp(path);
-        std::vector<std::string> paths;
-        std::string segment;
-        while(std::getline(tmp, segment, ':'))
-        {
-            paths.push_back(segment);
-        }
-        for (auto _path : paths) {
-            fs::path full_path = this->root / _path;
-            if (full_path.empty() || !this->exists(full_path)){
-                std::cout << full_path << " does not exist" << std::endl;
-                return;
-            }
-
-            int cnt = std::count(searchPaths.begin(), searchPaths.end(), full_path); 
-            if (cnt >= 1) {return;}
-
-            searchPaths.push_back(_path);
-        }
+    fs::path tryCreatePath(const std::string& filename){
+        return fs::weakly_canonical(filename);
     }
 
     fs::path findFile(const std::string& filename) {
+
+        auto relativePath = fs::weakly_canonical(filename);
+        if (fs::exists(relativePath)){
+            return relativePath;
+        }
+
         for (const auto& entry : fs::recursive_directory_iterator(this->root)) {
             if (fs::is_regular_file(entry) && 
                     (entry.path().filename() == filename || entry.path().filename().string() == filename)

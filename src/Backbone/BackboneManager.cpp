@@ -42,7 +42,7 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
 
     std::shared_ptr<Backbone> recipient_bb = m_backbones[recipient];
     
-    std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
+    // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
 
     InternalSubscriber sub;
     sub.endpoint = endpoint;
@@ -79,12 +79,15 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
 
 MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, MsgPtr msg){
     
+
+    // std::cout << "internal routing callback " << endpoint << std::endl;
+
     auto subs = m_interalSubs.find(endpoint);
     if (subs == m_interalSubs.end()){return msg;}
     
     for (auto sub : subs->second){
         if (sub.sender && sub.sender->getID() != sender){continue;}
-
+        // std::cout << "\tinternal routing callback " << endpoint << std::endl;
         sub.cb(endpoint,msg);
 
     }

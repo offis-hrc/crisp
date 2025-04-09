@@ -14,9 +14,9 @@ size = Vector2(20, 20)
 [node name="floor" type="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
 
-[node name="floor_geom_0_visusal" type="Node3D" parent="."]
+[node name="geom_0" type="Node3D" parent="."]
 
-[node name="floor_geom_0_visusal_visual" type="MeshInstance3D" parent="floor_geom_0_visusal"]
+[node name="geom_0_visusal" type="MeshInstance3D" parent="geom_0"]
 transform = Transform3D(1, 0, 0, 0, 0.00159617, -0.999999, 0, 0.999999, 0.00159617, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_sf8sb")
 mesh = SubResource("PlaneMesh_uy4w6")

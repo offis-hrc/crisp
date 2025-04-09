@@ -13,4 +13,5 @@ message Router {
   string endpoint = 1;
   bytes data = 2;
   int32 clientID =3;
+  int64 timestamp =4;
 }

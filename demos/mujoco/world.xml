@@ -15,6 +15,8 @@
     <model name="Carrot" file="models/Carrot/Carrot.xml"/>
     <model name="Bowl" file="models/Bowl/Bowl.xml"/>
 
+    <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
+    <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/>
 
   </asset>
 
@@ -28,40 +30,57 @@
   </extension>
 
 
+  <!-- <include file="franka_emika_panda/franka_panda.xml"/> -->
+
+
+  <include file="vrsimmodels/MuJoCo/humanoid/assets.xml"/>
+  <include file="vrsimmodels/MuJoCo/humanoid/humanoid_0.xml"/>
+  <include file="vrsimmodels/MuJoCo/RightHand/model_0.xml"/>
+  <include file="vrsimmodels/MuJoCo/LeftHand/model_0.xml"/>
+
+
+  <!-- <include file="models/humanoid/humanoid_1.xml"/>
+  <include file="models/RightHand/model_1.xml"/>
+  <include file="models/LeftHand/model_1.xml"/> -->
 
   <worldbody>
 
-
+    <!-- <body name="franka_emika_panda" pos="0.55 1.1 1.02">
+      <include file="franka_emika_panda/panda/arm_with_gripper.xml"/>
+    </body> -->
     <body name="Kitchen" pos="0 0.5 0">
       <attach model="Counters" body="Counters" prefix="Kitchen_Counters_"/>
     </body>
 
-    <body name="Board" pos="0 0.6 1.2">
+    <!-- <body name="Board" pos="0 0.6 1.2">
       <freejoint/>
       <attach model="Board" body="Board" prefix="Kitchen_Board_"/>
-    </body>
+    </body> -->
 
-    <body name="Pot" pos="1.3 0.53 1.2">
+    <!-- Stove Position -->
+    <!-- pos="1.3 0.53 1.2" -->
+
+    <body name="Pot" pos="0 0.6 1.2">
       <freejoint/>
       <attach model="Pot" body="Pot" prefix="Kitchen_Pot_"/>
     </body>
 
-    <body name="Carrot1" pos="0.5 0.55 1.3">
+    <body name="Carrot1" pos="0.5 0.55 1.35">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot1_"/>
     </body>
 
-    <body name="Carrot2" pos="0.5 0.55 1.3" euler="0 0 14">
+    <body name="Carrot2" pos="0.5 0.55 1.35" euler="0 0 14">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot2_"/>
     </body>
 
-    <body name="Carrot3" pos="0.5 0.65 1.2" euler="0 0 55">
+    <body name="Carrot3" pos="0.5 0.6 1.35" euler="0 0 55">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot3_"/>
     </body>
 
-    <body name="Carrot4" pos="0.55 0.55 1.2" euler="0 0 -14">
+    <body name="Carrot4" pos="0.55 0.55 1.4" euler="0 0 -14">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot4_"/>
     </body>
@@ -72,60 +91,20 @@
     </body>
 
     <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
-    <geom name="floor" size="0 0 0.05" type="plane" material="groundplane"/>
-
-
-    <!-- ====================== -->
-    <!-- Left Hand -->
-    <body name="vrsim_controller_left_mocap_0" mocap="true">
-      <geom type="box" size="0.03 0.03 0.03" rgba="0 1 0 0.5" contype="0" conaffinity="0"/>
+    <body name="floor">
+      <geom size="10 10 0.05" type="plane" material="groundplane"/>
     </body>
 
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
 
-    <body name = "vrsim_controller_left_collision_0">
-      <freejoint/>
-      <geom type="box" size="0.04 0.04 0.04" rgba="0 1 0 0.75"/>
-
-      <body name="vrsim_grabpoint_left_0" pos="0 0 0">
-        <!-- <geom type="sphere" size="0.1"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/> -->
-      </body>
-
-      <body name="vrsim_dummygrab_left_0" pos="0 0 0">
-        <!-- <geom type="sphere" size="0.15"  mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/> -->
-      </body>
-    </body>
-
-    <!-- ====================== -->
-
-    <!-- ====================== -->
-    <!-- Right Hand -->
-    <body name="vrsim_controller_right_mocap_0" mocap="true">
-        <geom type="box" size="0.03 0.03 0.03" rgba="1 0 0 0.5" contype="0" conaffinity="0"/>
-    </body>
-
-    <body name = "vrsim_controller_right_collision_0">
-      <freejoint/>
-      <geom type="box" size="0.04 0.04 0.04" rgba="1 0 0 0.75"/>
-      
-      <body name="vrsim_grabpoint_right_0" pos="0 0 0">
-        <!-- <geom type="box" size="0.045 0.045 0.045" mass= "0.001" rgba="0 0 0 0.5" contype="0" conaffinity="0"/> -->
-      </body>
-
-      <body name="vrsim_dummygrab_right_0" pos="0 0 0">
-        <!-- <geom type="box" size="0.045 0.045 0.045" mass = "0.001" rgba="0 0 0 0" contype="0" conaffinity="0"/> -->
-      </body>
-    </body>
-    
-    <!-- ====================== -->
-
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
   </worldbody>
 
   <equality>
-      <weld name="vrsim_mocap_left_0"   body1="vrsim_controller_left_mocap_0" body2= "vrsim_controller_left_collision_0" torquescale="500"/>
-      <weld name="vrsim_grab_left_0"    body1="vrsim_grabpoint_left_0" body2= "vrsim_dummygrab_left_0" torquescale="1"/>
-
-      <weld name="vrsim_mocap_right_0"   body1="vrsim_controller_right_mocap_0" body2= "vrsim_controller_right_collision_0" torquescale="500"/>
-      <weld name="vrsim_grab_right_0"   body1="vrsim_grabpoint_right_0" body2= "vrsim_dummygrab_right_0" torquescale="1"/>
+    <weld name="vrsim_0_hand_left"   body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_0_hand_right"   body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
   </equality>
 
 </mujoco>

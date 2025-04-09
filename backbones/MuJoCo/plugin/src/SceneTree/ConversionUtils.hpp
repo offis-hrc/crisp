@@ -42,6 +42,8 @@ inline void geom2pose(Pose* msg, const Geom &geom) {
     msg->mutable_orientation()->set_w(geom.quat[0]);
 }
 
+
+
 inline Model body2model(NodePtr node){
     Model model;
     // std::cout << "["<<node->bodyid<<"]"<<"full name: " << node->full_name << std::endl;;

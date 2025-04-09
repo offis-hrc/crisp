@@ -14,7 +14,8 @@ class Backbone;
 // allows for modifications to the message by internal 
 using MsgPtr = std::shared_ptr<google::protobuf::Message>;
 using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
-
+typedef rocket::signal<void()> EngineConnectionSignal;
+ 
 
 class BackboneManager {
 public:
@@ -26,6 +27,9 @@ public:
     EventSignal& generalEndpoints() {return m_socket->generalEvent;}
     connectionSignal& openConnectionEvent() {return m_socket->openConnectionEvent;}
     connectionSignal& closeConnectionEvent() {return m_socket->closeConnectionEvent;}
+    EngineConnectionSignal& engineConnectedEvent() {return this->engineConnectionSignal;}
+    EngineConnectionSignal& engineDisconnectedEvent() {return this->engineDisconnectionSignal;}
+
 
     // void connectInternal(const Backbone*, std::string endpoint, EventCallback cb);
     // void connectInternal(const Backbone*, std::string sender,std::string endpoint, EventCallback cb);
@@ -76,6 +80,9 @@ public:
 
     void send(size_t sender, MsgPtr message, std::string endpoint) {
         message = this->internalRouting(sender, endpoint, message);
+        
+        // std::cout << "in backbone manager after internal" << std::endl;
+
         // message was blocked by internal callback
         if (!message){return;}
 
@@ -87,19 +94,27 @@ public:
         m_socket->send(outMsg);
     }
 
+    void sendInternal(UserConfigPtr user, RouterMessagePtr msg) {
+        // std::cout << "Sedning internaly ["<<msg->endpoint()<<"]" << std::endl;
+        m_socket->sendInternal(user,msg);
+    }
+
     void deinitilize();
 
     std::weak_ptr<WebSocketWrapper> getSocket() {return this->m_socket;}
 
+    std::shared_ptr<Backbone> getPhysicsEngine();
+    std::shared_ptr<Backbone> getByName(std::string name);
+    
 private:
 
     MsgPtr internalRouting(size_t sender, std::string endpoint, MsgPtr msg);
 
-    std::shared_ptr<Backbone> getPhysicsEngine();
 
-    std::shared_ptr<Backbone> getByName(std::string name);
 
-    
+    EngineConnectionSignal engineConnectionSignal;
+    EngineConnectionSignal engineDisconnectionSignal;
+
     std::vector<std::shared_ptr<Backbone>> m_backbones;
     
     // defines an internal 

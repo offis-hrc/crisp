@@ -9,6 +9,7 @@
 
 #include "Pose.pb.h"
 #include "Router.pb.h"
+#include "Collision.pb.h"
 
 namespace Backbone {
 
@@ -52,6 +53,8 @@ public:
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
         this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
+        this->endpointEvents["Collision/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        // this->endpointEvents["Collision/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
         // this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
 
@@ -88,11 +91,13 @@ private:
     
     void onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         std::cout << "[MuJoCo] connection established" << std::endl;
+        m_manager->engineConnectedEvent()();
     }
     
 
     void onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         std::cout << "[MuJoCo] connection closed" << std::endl;
+        m_manager->engineDisconnectedEvent()();
     }
 
     void onLogMessage(RouterMessagePtr msg){

@@ -92,6 +92,21 @@ struct Geom {
     std::string mesh;
 };
 
+struct Contact {
+    
+    // Message Fields
+    Geom* geom1 = nullptr;
+    Geom* geom2 = nullptr;
+    mjtNum depth = 0;
+    mjtNum contactPos[3] = {0.0,0.0,0.0};
+    bool _new = true;
+
+    // keeping Track of alive collision
+    bool dirty = true;
+    bool _identified = false;
+
+};
+
 struct LightNode {
     std::string name;
     std::string full_name;

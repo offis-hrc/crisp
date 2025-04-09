@@ -57,8 +57,8 @@ public:
         // Populate FileServer with all possible paths
         // ----------------------------
 
-        m_fileServer->addRelativePath("interfaces/GazeboClassic/models");
-        m_fileServer->addRelativePath("interfaces/GazeboClassic/plugins");
+        m_fileServer->addPath("./interfaces/GazeboClassic/models");
+        m_fileServer->addPath("./interfaces/GazeboClassic/plugins");
         // find the current gazebo version
         m_fileServer->addPath("/usr/share/gazebo-11/");
 

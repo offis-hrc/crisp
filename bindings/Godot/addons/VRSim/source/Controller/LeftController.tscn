@@ -1,12 +1,12 @@
 [gd_scene load_steps=20 format=3 uid="uid://ctu87003t2gm"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/Controller/Controller.gd" id="1_e8ub0"]
+[ext_resource type="Script" uid="uid://c4tphbdh865vx" path="res://addons/VRSim/source/Controller/Controller.gd" id="1_e8ub0"]
 [ext_resource type="PackedScene" uid="uid://c4nba0qpi0uls" path="res://addons/VRSim/assets/models/Hand_Nails_low_L.gltf" id="2_hxb14"]
-[ext_resource type="Script" path="res://addons/VRSim/source/Controller/PositionSynchronisation.gd" id="3_twm2h"]
+[ext_resource type="Script" uid="uid://dfbhb2dplk7d6" path="res://addons/VRSim/source/Controller/PositionSynchronisation.gd" id="3_twm2h"]
 [ext_resource type="Material" uid="uid://dy6nhifvvmm73" path="res://addons/VRSim/assets/materials/caucasian_hand.tres" id="4_sm5tt"]
 [ext_resource type="PackedScene" uid="uid://the6y7swe6j0" path="res://addons/VRSim/assets/animations/left/AnimationPlayer.tscn" id="5_ljiif"]
-[ext_resource type="Script" path="res://addons/VRSim/source/Controller/ControllerInteraction.gd" id="6_21gnq"]
-[ext_resource type="Script" path="res://addons/VRSim/source/Controller/InteractionArea.gd" id="8_0aqom"]
+[ext_resource type="Script" uid="uid://feq02udkli1j" path="res://addons/VRSim/source/Controller/ControllerInteraction.gd" id="6_21gnq"]
+[ext_resource type="Script" uid="uid://cm5r5g30smc1q" path="res://addons/VRSim/source/Controller/InteractionArea.gd" id="8_0aqom"]
 
 [sub_resource type="AnimationNodeAnimation" id="AnimationNodeAnimation_qhdb4"]
 animation = &"Grip"
@@ -77,7 +77,7 @@ script = ExtResource("3_twm2h")
 [node name="Skeleton3D" parent="HandModel/Armature" index="0"]
 bones/0/rotation = Quaternion(-0.706517, 6.47275e-06, 6.47275e-06, 0.707696)
 bones/0/scale = Vector3(1, 1, 1)
-bones/1/rotation = Quaternion(0.323537, -2.56577e-05, -0.0272204, 0.945824)
+bones/1/rotation = Quaternion(0.323537, -2.56581e-05, -0.0272204, 0.945824)
 bones/2/rotation = Quaternion(-0.0904441, -0.0415175, -0.166293, 0.981042)
 bones/3/rotation = Quaternion(-0.0466199, 0.020971, 0.0103276, 0.998639)
 bones/4/rotation = Quaternion(-0.0757687, -0.019257, -0.0337124, 0.996369)
@@ -197,7 +197,7 @@ bone_name = "Ring_Proximal_L"
 bone_idx = 16
 
 [node name="Ring_Intermediate_L" type="BoneAttachment3D" parent="HandModel/Armature/Skeleton3D" index="17"]
-transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778394, -0.0314858, -0.111722)
+transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778395, -0.0314858, -0.111722)
 bone_name = "Ring_Intermediate_L"
 bone_idx = 17
 
@@ -255,7 +255,7 @@ parameters/Point/blend_amount = 0.0
 [node name="Skeleton3D" parent="GhostModel/Armature" index="0"]
 bones/0/rotation = Quaternion(-0.706517, 6.47275e-06, 6.47275e-06, 0.707696)
 bones/0/scale = Vector3(1, 1, 1)
-bones/1/rotation = Quaternion(0.323537, -2.56577e-05, -0.0272204, 0.945824)
+bones/1/rotation = Quaternion(0.323537, -2.56581e-05, -0.0272204, 0.945824)
 bones/2/rotation = Quaternion(-0.0904441, -0.0415175, -0.166293, 0.981042)
 bones/3/rotation = Quaternion(-0.0466199, 0.020971, 0.0103276, 0.998639)
 bones/4/rotation = Quaternion(-0.0757687, -0.019257, -0.0337124, 0.996369)
@@ -375,7 +375,7 @@ bone_name = "Ring_Proximal_L"
 bone_idx = 16
 
 [node name="Ring_Intermediate_L" type="BoneAttachment3D" parent="GhostModel/Armature/Skeleton3D" index="17"]
-transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778394, -0.0314858, -0.111722)
+transform = Transform3D(0.772579, 0.634603, 0.0200164, 0.0794846, -0.127948, 0.98859, 0.629924, -0.762173, -0.149291, 0.000778395, -0.0314858, -0.111722)
 bone_name = "Ring_Intermediate_L"
 bone_idx = 17
 
@@ -446,7 +446,6 @@ script = ExtResource("8_0aqom")
 shape = SubResource("SphereShape3D_c8aml")
 
 [node name="CloseInteractionVisual" type="MeshInstance3D" parent="GhostModel/Interaction"]
-visible = false
 mesh = SubResource("SphereMesh_p34oc")
 
 [editable path="HandModel"]

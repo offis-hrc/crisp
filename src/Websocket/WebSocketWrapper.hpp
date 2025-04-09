@@ -69,6 +69,8 @@ public:
     std::string MessageToJson(RouterMessagePtr msg);
     RouterMessagePtr JsonToMessage(std::string msg);
 
+    void sendInternal(UserConfigPtr user, RouterMessagePtr msg);
+
 private:
 
     std::chrono::time_point<std::chrono::system_clock> start_time = std::chrono::high_resolution_clock::now();

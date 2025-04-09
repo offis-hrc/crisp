@@ -7,9 +7,9 @@ transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 
 
 [node name="Kitchen_Counters_Counters" type="Node3D" parent="."]
 
-[node name="Kitchen_Counters_Counters_geom_0" type="Node3D" parent="Kitchen_Counters_Counters"]
+[node name="geom_0" type="Node3D" parent="Kitchen_Counters_Counters"]
 
-[node name="Kitchen_Counters_Counters_geom_0_visual" type="MeshInstance3D" parent="Kitchen_Counters_Counters/Kitchen_Counters_Counters_geom_0"]
+[node name="geom_0_visual" type="MeshInstance3D" parent="Kitchen_Counters_Counters/geom_0"]
 mesh = ExtResource("1_3asc8")
 
 [node name="Kitchen_Counters_Collision" type="Node3D" parent="Kitchen_Counters_Counters"]

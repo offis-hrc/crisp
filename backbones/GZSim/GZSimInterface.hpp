@@ -65,8 +65,8 @@ public:
         // Populate FileServer with all possible paths
         // ----------------------------
 
-        m_fileServer->addRelativePath("interfaces/GZSim/models");
-        m_fileServer->addRelativePath("interfaces/GZSim/plugins");
+        m_fileServer->addPath("./interfaces/GZSim/models");
+        m_fileServer->addPath("./interfaces/GZSim/plugins");
 
         std::vector<std::string> topics;
         node.TopicList(topics);

@@ -1,6 +1,6 @@
 [gd_scene load_steps=3 format=3 uid="uid://yhwvntpoppyu"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_tqra7"]
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_tqra7"]
 [ext_resource type="PackedScene" uid="uid://dch2yqhdl3qcx" path="res://addons/VRSim/tmp/Models/Bowl.glb" id="2_d2lp1"]
 
 [node name="Bowl" type="CharacterBody3D"]

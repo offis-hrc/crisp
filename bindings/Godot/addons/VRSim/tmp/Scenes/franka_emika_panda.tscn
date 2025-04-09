@@ -1,6 +1,6 @@
-[gd_scene load_steps=193 format=4 uid="uid://dk3rstd5vif1v"]
+[gd_scene load_steps=307 format=4 uid="uid://dk3rstd5vif1v"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_j5fuo"]
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_j5fuo"]
 [ext_resource type="PackedScene" uid="uid://dgciaehmr03u5" path="res://addons/VRSim/tmp/Models/fp3/link0.glb" id="2_cv4cl"]
 [ext_resource type="PackedScene" uid="uid://bm7i5yiwrlhf" path="res://addons/VRSim/tmp/Models/fp3/link1.glb" id="3_8owar"]
 [ext_resource type="PackedScene" uid="uid://cf461domfbdmr" path="res://addons/VRSim/tmp/Models/fp3/link2.glb" id="4_4jh8u"]
@@ -12,8 +12,32 @@
 [ext_resource type="PackedScene" uid="uid://cpq31tp2fsmqq" path="res://addons/VRSim/tmp/Models/fp3/hand.glb" id="10_bvpen"]
 [ext_resource type="PackedScene" uid="uid://bcuj70o1s6602" path="res://addons/VRSim/tmp/Models/fp3/finger.glb" id="11_3bitv"]
 
+[sub_resource type="Shader" id="Shader_qowg6"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_77xig"]
+render_priority = 0
+shader = SubResource("Shader_qowg6")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_0facu"]
 resource_name = "Part__Feature017_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_77xig")
 cull_mode = 2
 roughness = 0.5
 
@@ -50,8 +74,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_65jun")
 
+[sub_resource type="Shader" id="Shader_ucl04"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1gkhm"]
+render_priority = 0
+shader = SubResource("Shader_ucl04")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1oxdq"]
 resource_name = "Part__Feature022_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_1gkhm")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -89,8 +137,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_gockn")
 
+[sub_resource type="Shader" id="Shader_7qgad"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_2kqbl"]
+render_priority = 0
+shader = SubResource("Shader_7qgad")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iluww"]
 resource_name = "Part__Feature023_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_2kqbl")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -126,8 +198,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_hdqph")
 
+[sub_resource type="Shader" id="Shader_n68h5"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wqw2e"]
+render_priority = 0
+shader = SubResource("Shader_n68h5")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3mknw"]
 resource_name = "Part__Feature019_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_wqw2e")
 cull_mode = 2
 roughness = 0.5
 
@@ -164,8 +260,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_3sgw0")
 
+[sub_resource type="Shader" id="Shader_ea4ap"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_s25mv"]
+render_priority = 0
+shader = SubResource("Shader_ea4ap")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ggvrx"]
 resource_name = "Part__Feature018_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_s25mv")
 cull_mode = 2
 roughness = 0.5
 
@@ -202,8 +322,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_c5ssy")
 
+[sub_resource type="Shader" id="Shader_4d7cn"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cjphg"]
+render_priority = 0
+shader = SubResource("Shader_4d7cn")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_fdjtu"]
 resource_name = "Face636_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_cjphg")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -239,8 +383,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_vthp8")
 
+[sub_resource type="Shader" id="Shader_owlq3"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_t752v"]
+render_priority = 0
+shader = SubResource("Shader_owlq3")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ua81l"]
 resource_name = "Shell001_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_t752v")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -276,8 +444,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_qg7hf")
 
+[sub_resource type="Shader" id="Shader_yy2o6"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_me3cv"]
+render_priority = 0
+shader = SubResource("Shader_yy2o6")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_a7n43"]
 resource_name = "Shell002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_me3cv")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -315,8 +507,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_syivf")
 
+[sub_resource type="Shader" id="Shader_2erad"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o62rg"]
+render_priority = 0
+shader = SubResource("Shader_2erad")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3su3t"]
 resource_name = "Shell_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_o62rg")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -352,8 +568,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_0ndbu")
 
+[sub_resource type="Shader" id="Shader_27hdv"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_f12o7"]
+render_priority = 0
+shader = SubResource("Shader_27hdv")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xky3g"]
 resource_name = "Shell003_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_f12o7")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -391,8 +631,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ovsjn")
 
+[sub_resource type="Shader" id="Shader_y10cr"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_wra8s"]
+render_priority = 0
+shader = SubResource("Shader_y10cr")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hj8fr"]
 resource_name = "Shell009_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_wra8s")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -428,8 +692,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_xfrw8")
 
+[sub_resource type="Shader" id="Shader_m5wm8"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_6hlvn"]
+render_priority = 0
+shader = SubResource("Shader_m5wm8")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_j6cu0"]
 resource_name = "Shell010_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_6hlvn")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -467,8 +755,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_vifdn")
 
+[sub_resource type="Shader" id="Shader_dva7g"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8wfju"]
+render_priority = 0
+shader = SubResource("Shader_dva7g")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_epjm7"]
 resource_name = "Part__Feature_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_8wfju")
 cull_mode = 2
 roughness = 0.5
 
@@ -505,8 +817,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_8115e")
 
+[sub_resource type="Shader" id="Shader_id8id"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_y387e"]
+render_priority = 0
+shader = SubResource("Shader_id8id")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k4g0f"]
 resource_name = "Part__Feature024"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_y387e")
 cull_mode = 2
 roughness = 0.5
 
@@ -543,8 +879,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_a3w7i")
 
+[sub_resource type="Shader" id="Shader_s5sy4"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yi3rj"]
+render_priority = 0
+shader = SubResource("Shader_s5sy4")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ek12b"]
 resource_name = "Part__Feature_001_001_001_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_yi3rj")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -582,8 +942,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_x7yju")
 
+[sub_resource type="Shader" id="Shader_t0eir"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_10p7w"]
+render_priority = 0
+shader = SubResource("Shader_t0eir")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_2qui3"]
 resource_name = "Part__Feature001_010_001_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_10p7w")
 cull_mode = 2
 roughness = 0.5
 
@@ -620,8 +1004,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_xhusx")
 
+[sub_resource type="Shader" id="Shader_gbtjg"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ypnho"]
+render_priority = 0
+shader = SubResource("Shader_gbtjg")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hao14"]
 resource_name = "Part__Feature002_007_001_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_ypnho")
 cull_mode = 2
 roughness = 0.5
 
@@ -658,8 +1066,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_tsa7n")
 
+[sub_resource type="Shader" id="Shader_orpfh"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_o1ina"]
+render_priority = 0
+shader = SubResource("Shader_orpfh")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7aso"]
 resource_name = "Part__Feature003_004_001_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_o1ina")
 cull_mode = 2
 roughness = 0.5
 
@@ -696,8 +1128,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_lugpw")
 
+[sub_resource type="Shader" id="Shader_2t6lc"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yxqne"]
+render_priority = 0
+shader = SubResource("Shader_2t6lc")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_wyv53"]
 resource_name = "Part__Feature_002_003_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_yxqne")
 cull_mode = 2
 roughness = 0.5
 
@@ -734,8 +1190,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_yyme2")
 
+[sub_resource type="Shader" id="Shader_s5yfw"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_yv5sr"]
+render_priority = 0
+shader = SubResource("Shader_s5yfw")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ldp01"]
 resource_name = "Part__Feature002_001_003_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_yv5sr")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -773,8 +1253,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_wt7eq")
 
+[sub_resource type="Shader" id="Shader_b3pw4"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gr81k"]
+render_priority = 0
+shader = SubResource("Shader_b3pw4")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5ya8x"]
 resource_name = "Part__Feature003_001_003_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gr81k")
 cull_mode = 2
 roughness = 0.5
 
@@ -811,8 +1315,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_bm6qm")
 
+[sub_resource type="Shader" id="Shader_tuei6"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v76sw"]
+render_priority = 0
+shader = SubResource("Shader_tuei6")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_hvd41"]
 resource_name = "Part__Feature001_001_003_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_v76sw")
 cull_mode = 2
 roughness = 0.5
 
@@ -849,8 +1377,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_js0ss")
 
+[sub_resource type="Shader" id="Shader_56shr"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0ti0j"]
+render_priority = 0
+shader = SubResource("Shader_56shr")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_cpvox"]
 resource_name = "Part__Feature_002_004_003"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_0ti0j")
 cull_mode = 2
 roughness = 0.5
 
@@ -887,8 +1439,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_6w3gj")
 
+[sub_resource type="Shader" id="Shader_76e5q"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v6p2o"]
+render_priority = 0
+shader = SubResource("Shader_76e5q")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_anfic"]
 resource_name = "Shell_001_001_003"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_v6p2o")
 cull_mode = 2
 roughness = 0.5
 
@@ -923,8 +1499,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ti7sw")
 
+[sub_resource type="Shader" id="Shader_8me6p"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gtr5q"]
+render_priority = 0
+shader = SubResource("Shader_8me6p")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_nyt7y"]
 resource_name = "Shell001_001_001_003"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gtr5q")
 cull_mode = 2
 albedo_color = Color(0.537099, 0.537099, 0.537099, 1)
 roughness = 0.5
@@ -962,8 +1562,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_vo7ka")
 
+[sub_resource type="Shader" id="Shader_2r1p0"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_lek2j"]
+render_priority = 0
+shader = SubResource("Shader_2r1p0")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_i7nlk"]
 resource_name = "Shell012_002_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_lek2j")
 cull_mode = 2
 roughness = 0.5
 
@@ -1000,8 +1624,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_8yu55")
 
+[sub_resource type="Shader" id="Shader_5jj0m"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pugsu"]
+render_priority = 0
+shader = SubResource("Shader_5jj0m")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_m6p57"]
 resource_name = "Part__Feature001_009_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_pugsu")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1039,8 +1687,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_e87xb")
 
+[sub_resource type="Shader" id="Shader_ekdpc"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8l2ko"]
+render_priority = 0
+shader = SubResource("Shader_ekdpc")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_67mee"]
 resource_name = "Part__Feature002_006_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_8l2ko")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1078,8 +1750,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_y2f0g")
 
+[sub_resource type="Shader" id="Shader_wddl2"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_53jjw"]
+render_priority = 0
+shader = SubResource("Shader_wddl2")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tws36"]
 resource_name = "Face064_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_53jjw")
 cull_mode = 2
 albedo_color = Color(1, 0, 0, 1)
 roughness = 0.5
@@ -1115,8 +1811,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_e5rk3")
 
+[sub_resource type="Shader" id="Shader_aklee"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gwfen"]
+render_priority = 0
+shader = SubResource("Shader_aklee")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_tqycv"]
 resource_name = "Face065_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gwfen")
 cull_mode = 2
 albedo_color = Color(0, 1, 0, 1)
 roughness = 0.5
@@ -1152,8 +1872,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_52sj1")
 
+[sub_resource type="Shader" id="Shader_lla0n"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_a5038"]
+render_priority = 0
+shader = SubResource("Shader_lla0n")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sr15n"]
 resource_name = "Face374_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_a5038")
 cull_mode = 2
 roughness = 0.5
 
@@ -1188,8 +1932,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_0jwhh")
 
+[sub_resource type="Shader" id="Shader_sa84w"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_8vrbd"]
+render_priority = 0
+shader = SubResource("Shader_sa84w")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_k820g"]
 resource_name = "Shell_003_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_8vrbd")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1227,8 +1995,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_6adqs")
 
+[sub_resource type="Shader" id="Shader_6c51f"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ct6ge"]
+render_priority = 0
+shader = SubResource("Shader_6c51f")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ym60f"]
 resource_name = "Face539_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_ct6ge")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1264,8 +2056,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_kdoe2")
 
+[sub_resource type="Shader" id="Shader_ut16t"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pna0y"]
+render_priority = 0
+shader = SubResource("Shader_ut16t")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b8b3n"]
 resource_name = "Union_001_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_pna0y")
 cull_mode = 2
 albedo_color = Color(0.218649, 0.761853, 0.896443, 1)
 roughness = 0.5
@@ -1301,8 +2117,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_70jtt")
 
+[sub_resource type="Shader" id="Shader_mqc1m"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hobvu"]
+render_priority = 0
+shader = SubResource("Shader_mqc1m")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_jsp06"]
 resource_name = "Union001_001_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_hobvu")
 cull_mode = 2
 albedo_color = Color(0.218649, 0.761853, 0.896443, 1)
 roughness = 0.5
@@ -1338,8 +2178,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_avmwy")
 
+[sub_resource type="Shader" id="Shader_x1hr1"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0n21t"]
+render_priority = 0
+shader = SubResource("Shader_x1hr1")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_l77nn"]
 resource_name = "Shell002_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_0n21t")
 cull_mode = 2
 roughness = 0.5
 
@@ -1376,8 +2240,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_gsqh2")
 
+[sub_resource type="Shader" id="Shader_gcn5p"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_uy4bh"]
+render_priority = 0
+shader = SubResource("Shader_gcn5p")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_30xcm"]
 resource_name = "Shell003_002_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_uy4bh")
 cull_mode = 2
 roughness = 0.5
 
@@ -1414,8 +2302,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_2lbke")
 
+[sub_resource type="Shader" id="Shader_viap2"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_vcg4e"]
+render_priority = 0
+shader = SubResource("Shader_viap2")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_gu0r0"]
 resource_name = "Shell004_001_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_vcg4e")
 cull_mode = 2
 roughness = 0.5
 
@@ -1452,8 +2364,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ys77b")
 
+[sub_resource type="Shader" id="Shader_s4f3q"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_v3hgq"]
+render_priority = 0
+shader = SubResource("Shader_s4f3q")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oe7va"]
 resource_name = "Shell005_001_001_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_v3hgq")
 cull_mode = 2
 roughness = 0.5
 
@@ -1490,8 +2426,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_lyooj")
 
+[sub_resource type="Shader" id="Shader_6euot"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ncqyv"]
+render_priority = 0
+shader = SubResource("Shader_6euot")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_3xhlk"]
 resource_name = "Shell007_002_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_ncqyv")
 cull_mode = 2
 albedo_color = Color(0.537099, 0.537099, 0.537099, 1)
 roughness = 0.5
@@ -1527,8 +2487,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_da0fi")
 
+[sub_resource type="Shader" id="Shader_bbvkm"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sdfmj"]
+render_priority = 0
+shader = SubResource("Shader_bbvkm")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mynog"]
 resource_name = "Shell011_002_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_sdfmj")
 cull_mode = 2
 roughness = 0.5
 
@@ -1563,8 +2547,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_3sgx4")
 
+[sub_resource type="Shader" id="Shader_ygmgu"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_pnmtf"]
+render_priority = 0
+shader = SubResource("Shader_ygmgu")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_o440f"]
 resource_name = "Shell006_003_002_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_pnmtf")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -1602,8 +2610,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_2xgox")
 
+[sub_resource type="Shader" id="Shader_ih78u"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_cpgtv"]
+render_priority = 0
+shader = SubResource("Shader_ih78u")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p05ly"]
 resource_name = "Part__Mirroring_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_cpgtv")
 cull_mode = 2
 albedo_color = Color(0.95377, 0.962889, 0.968307, 1)
 roughness = 0.5
@@ -1641,8 +2673,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_rojax")
 
+[sub_resource type="Shader" id="Shader_sivja"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_eoxco"]
+render_priority = 0
+shader = SubResource("Shader_sivja")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_p1t77"]
 resource_name = "Part__Mirroring002_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_eoxco")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1680,8 +2736,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_62qip")
 
+[sub_resource type="Shader" id="Shader_lusgy"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gqdjf"]
+render_priority = 0
+shader = SubResource("Shader_lusgy")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_e6ynb"]
 resource_name = "Part__Mirroring003_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gqdjf")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1719,8 +2799,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ta20m")
 
+[sub_resource type="Shader" id="Shader_8rhfp"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gvq3r"]
+render_priority = 0
+shader = SubResource("Shader_8rhfp")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sms66"]
 resource_name = "Part__Mirroring005_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gvq3r")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1756,8 +2860,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_5iei5")
 
+[sub_resource type="Shader" id="Shader_76ras"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_xngwl"]
+render_priority = 0
+shader = SubResource("Shader_76ras")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_t7xlh"]
 resource_name = "Part__Mirroring006_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_xngwl")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1795,8 +2923,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_vc710")
 
+[sub_resource type="Shader" id="Shader_m0u6t"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_u07xq"]
+render_priority = 0
+shader = SubResource("Shader_m0u6t")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_1lp7n"]
 resource_name = "Part__Mirroring007_004_001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_u07xq")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1834,8 +2986,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_ekkic")
 
+[sub_resource type="Shader" id="Shader_m8ft2"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_stbqt"]
+render_priority = 0
+shader = SubResource("Shader_m8ft2")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_6gadf"]
 resource_name = "Part__Mirroring001_004_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_stbqt")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -1873,8 +3049,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_xnpx1")
 
+[sub_resource type="Shader" id="Shader_v6qk6"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_psbgc"]
+render_priority = 0
+shader = SubResource("Shader_v6qk6")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_qr0gn"]
 resource_name = "Part__Mirroring004_004_002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_psbgc")
 cull_mode = 2
 roughness = 0.5
 
@@ -1911,8 +3111,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_kapcp")
 
+[sub_resource type="Shader" id="Shader_rooxe"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_gnat7"]
+render_priority = 0
+shader = SubResource("Shader_rooxe")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_b0hnc"]
 resource_name = "Part__Feature002_005_005.001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_gnat7")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -1950,8 +3174,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_sv638")
 
+[sub_resource type="Shader" id="Shader_xyvol"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_dvnmn"]
+render_priority = 0
+shader = SubResource("Shader_xyvol")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_7kqya"]
 resource_name = "Part__Feature005_001_005.001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_dvnmn")
 cull_mode = 2
 roughness = 0.5
 
@@ -1988,8 +3236,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_5jhul")
 
+[sub_resource type="Shader" id="Shader_60tds"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_sjllj"]
+render_priority = 0
+shader = SubResource("Shader_60tds")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_v3rsf"]
 resource_name = "Part__Feature_009_005.001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_sjllj")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -2027,8 +3299,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_03ch5")
 
+[sub_resource type="Shader" id="Shader_j6h5t"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_ptg3w"]
+render_priority = 0
+shader = SubResource("Shader_j6h5t")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_httj5"]
 resource_name = "Part__Feature001_008_005.001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_ptg3w")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -2066,8 +3362,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_vm7nb")
 
+[sub_resource type="Shader" id="Shader_ef7nx"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rkrgf"]
+render_priority = 0
+shader = SubResource("Shader_ef7nx")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_na7sp"]
 resource_name = "Part__Feature005_001_005_001.001"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_rkrgf")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -2103,8 +3423,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_gw5gn")
 
+[sub_resource type="Shader" id="Shader_ijnmb"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_bjhwq"]
+render_priority = 0
+shader = SubResource("Shader_ijnmb")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_sxswi"]
 resource_name = "Part__Feature_007.002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_bjhwq")
 cull_mode = 2
 albedo_color = Color(0.538065, 0.538065, 0.538065, 1)
 roughness = 0.5
@@ -2142,8 +3486,32 @@ _surfaces = [{
 blend_shape_mode = 0
 shadow_mesh = SubResource("ArrayMesh_7qdar")
 
+[sub_resource type="Shader" id="Shader_e3gmr"]
+code = "shader_type spatial;
+render_mode blend_mix, cull_front, unshaded;
+
+uniform vec4 color : source_color = vec4(1,0,0,1);
+uniform float size : hint_range(1.0, 1.5, 0.01) = 1.05;
+
+void vertex() {
+	VERTEX *= size;
+}
+
+void fragment() {
+	ALBEDO = color.rgb;
+	ALPHA = color.a;
+}"
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_rx5bi"]
+render_priority = 0
+shader = SubResource("Shader_e3gmr")
+shader_parameter/color = Color(0.133333, 0.545098, 0.133333, 1)
+shader_parameter/size = 0.1
+
 [sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ofijd"]
 resource_name = "Part__Feature001_006.002"
+render_priority = 1
+next_pass = SubResource("ShaderMaterial_rx5bi")
 cull_mode = 2
 albedo_color = Color(0.955603, 0.9647, 0.968307, 1)
 roughness = 0.5
@@ -2218,335 +3586,335 @@ script = ExtResource("1_j5fuo")
 
 [node name="fp3_link0" type="Node3D" parent="."]
 
-[node name="fp3_link0_geom_0" type="Node3D" parent="fp3_link0"]
+[node name="geom_0" type="Node3D" parent="fp3_link0"]
 
-[node name="fp3_link0_geom_0_visual" parent="fp3_link0/fp3_link0_geom_0" instance=ExtResource("2_cv4cl")]
+[node name="geom_0_visual" parent="fp3_link0/geom_0" instance=ExtResource("2_cv4cl")]
 
-[node name="node12" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node12" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_rawct")
 skeleton = NodePath("")
 
-[node name="node13" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node13" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_6kvny")
 skeleton = NodePath("")
 
-[node name="node14" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node14" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_cspdg")
 skeleton = NodePath("")
 
-[node name="node15" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node15" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_ajwf7")
 skeleton = NodePath("")
 
-[node name="node16" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node16" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_lek44")
 skeleton = NodePath("")
 
-[node name="node17" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node17" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_ralrs")
 skeleton = NodePath("")
 
-[node name="node18" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node18" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_hqst8")
 skeleton = NodePath("")
 
-[node name="node19" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node19" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_23kx2")
 skeleton = NodePath("")
 
-[node name="node20" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node20" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_672aw")
 skeleton = NodePath("")
 
-[node name="node21" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node21" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_f0ov3")
 skeleton = NodePath("")
 
-[node name="node22" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node22" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_s1hb7")
 skeleton = NodePath("")
 
-[node name="node23" type="MeshInstance3D" parent="fp3_link0/fp3_link0_geom_0/fp3_link0_geom_0_visual"]
+[node name="node23" type="MeshInstance3D" parent="fp3_link0/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_khn4w")
 skeleton = NodePath("")
 
 [node name="fp3_link1" type="Node3D" parent="fp3_link0"]
 transform = Transform3D(0.996537, -0.0831477, 0, 0.0831477, 0.996537, 0, 0, 0, 1, 0, 0, 0.333)
 
-[node name="fp3_link1_geom_0" type="Node3D" parent="fp3_link0/fp3_link1"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1"]
 
-[node name="fp3_link1_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link1_geom_0" instance=ExtResource("3_8owar")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/geom_0" instance=ExtResource("3_8owar")]
 
-[node name="node1" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link1_geom_0/fp3_link1_geom_0_visual"]
+[node name="node1" type="MeshInstance3D" parent="fp3_link0/fp3_link1/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.192)
 mesh = SubResource("ArrayMesh_g7t0w")
 skeleton = NodePath("")
 
-[node name="fp3_link1_geom_1" type="Node3D" parent="fp3_link0/fp3_link1"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1"]
 
-[node name="fp3_link1_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link1_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../fp3_link1_geom_1_shape")
 
 [node name="fp3_link2" type="Node3D" parent="fp3_link0/fp3_link1"]
 transform = Transform3D(0.875691, 0.482871, 1.49012e-08, -3.72529e-08, 7.82311e-08, 1, 0.482871, -0.875691, 5.96046e-08, 0, 0, 0)
 
-[node name="fp3_link2_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2"]
 
-[node name="fp3_link2_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link2_geom_0" instance=ExtResource("4_4jh8u")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/geom_0" instance=ExtResource("4_4jh8u")]
 
-[node name="node1" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link2_geom_0/fp3_link2_geom_0_visual"]
+[node name="node1" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_xoio1")
 skeleton = NodePath("")
 
-[node name="fp3_link2_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2"]
 
-[node name="fp3_link2_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link2_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../fp3_link2_geom_1_shape")
 
 [node name="fp3_link3" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2"]
 transform = Transform3D(0.960786, 0.277292, 1.18744e-08, -6.51926e-08, 4.09782e-08, -1, -0.277292, 0.960786, 7.82311e-08, 0, -0.316, 1.19209e-07)
 
-[node name="fp3_link3_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3"]
 
-[node name="fp3_link3_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_0" instance=ExtResource("5_e31ia")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_0" instance=ExtResource("5_e31ia")]
 
-[node name="node0_002" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_0/fp3_link3_geom_0_visual"]
+[node name="node0_002" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.121)
 mesh = SubResource("ArrayMesh_yq4hq")
 skeleton = NodePath("")
 
-[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_0/fp3_link3_geom_0_visual"]
+[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.121)
 mesh = SubResource("ArrayMesh_57aqi")
 skeleton = NodePath("")
 
-[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_0/fp3_link3_geom_0_visual"]
+[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.121)
 mesh = SubResource("ArrayMesh_opdr8")
 skeleton = NodePath("")
 
-[node name="node6" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_0/fp3_link3_geom_0_visual"]
+[node name="node6" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.121)
 mesh = SubResource("ArrayMesh_gmhdn")
 skeleton = NodePath("")
 
-[node name="fp3_link3_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3"]
 
-[node name="fp3_link3_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link3_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../../fp3_link3_geom_1_shape")
 
 [node name="fp3_link4" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3"]
 transform = Transform3D(-0.71143, 0.702757, 0, 4.47035e-08, 6.70552e-08, -1, -0.702757, -0.71143, -9.68575e-08, 0.0825, 1.19209e-07, 1.19209e-07)
 
-[node name="fp3_link4_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4"]
 
-[node name="fp3_link4_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_0" instance=ExtResource("6_pp5yv")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_0" instance=ExtResource("6_pp5yv")]
 
-[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_0/fp3_link4_geom_0_visual"]
+[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
 mesh = SubResource("ArrayMesh_pyqpv")
 skeleton = NodePath("")
 
-[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_0/fp3_link4_geom_0_visual"]
+[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
 mesh = SubResource("ArrayMesh_ko6po")
 skeleton = NodePath("")
 
-[node name="node6" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_0/fp3_link4_geom_0_visual"]
+[node name="node6" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
 mesh = SubResource("ArrayMesh_iuo3b")
 skeleton = NodePath("")
 
-[node name="node7" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_0/fp3_link4_geom_0_visual"]
+[node name="node7" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.003, 0)
 mesh = SubResource("ArrayMesh_xunjx")
 skeleton = NodePath("")
 
-[node name="fp3_link4_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4"]
 
-[node name="fp3_link4_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link4_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../../../fp3_link4_geom_1_shape")
 
 [node name="fp3_link5" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4"]
 transform = Transform3D(0.988986, -0.148012, -6.89179e-08, -1.11759e-08, 2.98023e-08, 1, -0.148012, -0.988986, 7.45058e-08, -0.0824999, 0.384, 1.19209e-07)
 
-[node name="fp3_link5_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5"]
 
-[node name="fp3_link5_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link5_geom_0" instance=ExtResource("7_y12xx")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/geom_0" instance=ExtResource("7_y12xx")]
 transform = Transform3D(1, -1.16415e-10, 1.16029e-09, -1.16415e-10, 1, 2.91038e-11, 1.16026e-09, 0, 1, 0, 0, 0)
 
-[node name="node3" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link5_geom_0/fp3_link5_geom_0_visual"]
+[node name="node3" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.259)
 mesh = SubResource("ArrayMesh_luita")
 skeleton = NodePath("")
 
-[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link5_geom_0/fp3_link5_geom_0_visual"]
+[node name="node4" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.259)
 mesh = SubResource("ArrayMesh_0hxfk")
 skeleton = NodePath("")
 
-[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link5_geom_0/fp3_link5_geom_0_visual"]
+[node name="node5" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.259)
 mesh = SubResource("ArrayMesh_oighw")
 skeleton = NodePath("")
 
-[node name="fp3_link5_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5"]
 
-[node name="fp3_link5_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link5_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../../../../fp3_link5_geom_1_shape")
 
 [node name="fp3_link6" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5"]
 transform = Transform3D(-0.0376879, -0.999289, 2.98023e-08, 1.49012e-08, -2.98023e-08, -1, 0.999289, -0.0376879, -7.45058e-09, 0, 0, -5.96046e-08)
 
-[node name="fp3_link6_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6"]
 
-[node name="fp3_link6_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0" instance=ExtResource("8_2qtg0")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0" instance=ExtResource("8_2qtg0")]
 
-[node name="node14" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node14" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_etqnq")
 skeleton = NodePath("")
 
-[node name="node17" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node17" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_sm82l")
 skeleton = NodePath("")
 
-[node name="node18" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node18" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_mff4n")
 skeleton = NodePath("")
 
-[node name="node19" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node19" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_daa13")
 skeleton = NodePath("")
 
-[node name="node20" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node20" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_7pyn4")
 skeleton = NodePath("")
 
-[node name="node21" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node21" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_pvlka")
 skeleton = NodePath("")
 
-[node name="node22" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node22" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_osgdk")
 skeleton = NodePath("")
 
-[node name="node23" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node23" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_gyeb6")
 skeleton = NodePath("")
 
-[node name="node24" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node24" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_rup8u")
 skeleton = NodePath("")
 
-[node name="node25" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node25" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_kutsy")
 skeleton = NodePath("")
 
-[node name="node26" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node26" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_61sjr")
 skeleton = NodePath("")
 
-[node name="node27" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node27" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_wk0m5")
 skeleton = NodePath("")
 
-[node name="node28" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node28" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_wwtco")
 skeleton = NodePath("")
 
-[node name="node29" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node29" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_c7xwi")
 skeleton = NodePath("")
 
-[node name="node30" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node30" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_x26qp")
 skeleton = NodePath("")
 
-[node name="node31" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node31" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -0.0148)
 mesh = SubResource("ArrayMesh_77rbi")
 skeleton = NodePath("")
 
-[node name="node0_002" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_0/fp3_link6_geom_0_visual"]
+[node name="node0_002" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_0/geom_0_visual"]
 mesh = SubResource("ArrayMesh_361oi")
 skeleton = NodePath("")
 
-[node name="fp3_link6_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6"]
 
-[node name="fp3_link6_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link6_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../../../../../fp3_link6_geom_1_shape")
 
 [node name="fp3_link7" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6"]
 transform = Transform3D(0.923837, -0.382785, -1.86265e-08, 0.000304848, 0.0007357, -1, 0.382785, 0.923837, 0.000796318, 0.088, 0, 1.19209e-07)
 
-[node name="fp3_link7_geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7"]
+[node name="geom_0" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7"]
 
-[node name="fp3_link7_geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0" instance=ExtResource("9_xusw4")]
+[node name="geom_0_visual" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0" instance=ExtResource("9_xusw4")]
 
-[node name="node8" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node8" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_hs7n2")
 skeleton = NodePath("")
 
-[node name="node9" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node9" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_umjsr")
 skeleton = NodePath("")
 
-[node name="node10" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node10" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_hx26h")
 skeleton = NodePath("")
 
-[node name="node11" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node11" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_g0xf1")
 skeleton = NodePath("")
 
-[node name="node12" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node12" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_itab0")
 skeleton = NodePath("")
 
-[node name="node13" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node13" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_gikur")
 skeleton = NodePath("")
 
-[node name="node14" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node14" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_ayuck")
 skeleton = NodePath("")
 
-[node name="node15" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_0/fp3_link7_geom_0_visual"]
+[node name="node15" type="MeshInstance3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_0/geom_0_visual"]
 transform = Transform3D(0.707107, 0.707107, 0, -0.707107, 0.707107, 0, 0, 0, 1, 0, 0, 0.052)
 mesh = SubResource("ArrayMesh_t111w")
 skeleton = NodePath("")
 
-[node name="fp3_link7_geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7"]
+[node name="geom_1" type="Node3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7"]
 
-[node name="fp3_link7_geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/fp3_link7_geom_1"]
+[node name="geom_1_remote" type="RemoteTransform3D" parent="fp3_link0/fp3_link1/fp3_link2/fp3_link3/fp3_link4/fp3_link5/fp3_link6/fp3_link7/geom_1"]
 transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
 remote_path = NodePath("../../../../../../../../../../fp3_link7_geom_1_shape")
 
@@ -2628,41 +3996,41 @@ transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0.0005
 remote_path = NodePath("../../../../../../../../../../../../rightfinger_geom_1_shape")
 
 [node name="fp3_link1_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.996537, 3.00994e-07, -0.0831477, 0.0831477, -3.60745e-06, 0.996537, 0, -1, -3.61999e-06, 0.000728201, -0.0450634, 0.26342)
+transform = Transform3D(0.996537, 3.00994e-07, -0.0831477, 0.0831477, -3.60745e-06, 0.996537, 0, -1, -3.61999e-06, 0, 0, 0.333)
 shape = SubResource("BoxShape3D_stito")
 
 [node name="fp3_link2_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.872658, 0.0831459, 0.481199, 0.0728117, -0.996537, 0.0401461, 0.482871, 3.11039e-06, -0.875691, -0.0315726, 0.0334318, 0.399972)
+transform = Transform3D(0.872658, 0.0831459, 0.481199, 0.0728117, -0.996537, 0.0401461, 0.482871, 3.11039e-06, -0.875691, 0, 0, 0.333)
 shape = SubResource("BoxShape3D_xgy8q")
 
 [node name="fp3_link3_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.861494, 0.481198, 0.162096, -0.206375, 0.0401461, 0.977649, 0.463936, -0.875691, 0.133893, -0.0846255, 0.0150033, 0.607722)
+transform = Transform3D(0.861494, 0.481198, 0.162096, -0.206375, 0.0401461, 0.977649, 0.463936, -0.875691, 0.133893, -0.152059, -0.0126872, 0.609718)
 shape = SubResource("BoxShape3D_4xp2q")
 
 [node name="fp3_link4_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(-0.274727, 0.162091, 0.947761, 0.175037, 0.977649, -0.116464, -0.945456, 0.133897, -0.296958, -0.039535, -0.0636482, 0.671918)
+transform = Transform3D(-0.274727, 0.162091, 0.947761, 0.175037, 0.977649, -0.116464, -0.945456, 0.133897, -0.296958, -0.0809856, -0.029713, 0.647993)
 shape = SubResource("BoxShape3D_8gtdh")
 
 [node name="fp3_link5_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(-0.247709, -0.947761, 0.200968, 0.317813, 0.116465, 0.940974, -0.915224, 0.296958, 0.272361, 0.215594, -0.0389501, 0.661867)
+transform = Transform3D(-0.247709, -0.947761, 0.200968, 0.317813, 0.116465, 0.940974, -0.915224, 0.296958, 0.272361, 0.305619, -0.0888774, 0.611961)
 shape = SubResource("BoxShape3D_ywjvo")
 
 [node name="fp3_link6_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.956422, 0.200971, 0.211815, -0.128363, 0.940975, -0.313194, -0.262255, 0.272357, 0.925766, 0.343687, -0.119718, 0.608851)
+transform = Transform3D(0.956422, 0.200971, 0.211815, -0.128363, 0.940975, -0.313194, -0.262255, 0.272357, 0.925766, 0.305619, -0.0888774, 0.611961)
 shape = SubResource("BoxShape3D_kfh23")
 
 [node name="fp3_link7_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.929791, 0.244136, 0.275472, 0.339977, -0.282775, -0.896913, -0.141072, 0.927597, -0.345923, 0.381529, -0.0936603, 0.510018)
+transform = Transform3D(0.806714, 0.211976, -0.551612, -0.478872, -0.312445, -0.820402, -0.346254, 0.925983, -0.150545, 0.389784, -0.100173, 0.588883)
 shape = SubResource("BoxShape3D_odupp")
 
 [node name="hand_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.960554, 0.211973, 0.180002, 0.241131, -0.312445, -0.918822, -0.138524, 0.925983, -0.351234, 0.366467, -0.0540864, 0.468644)
+transform = Transform3D(0.960554, 0.211973, 0.180002, 0.241131, -0.312445, -0.918822, -0.138524, 0.925983, -0.351234, 0.367103, -0.0667414, 0.489802)
 shape = SubResource("BoxShape3D_xudkv")
 
 [node name="leftfinger_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.960535, 0.212058, 0.180004, 0.24116, -0.31242, -0.918823, -0.138606, 0.925972, -0.351231, 0.353607, -0.0534111, 0.415344)
+transform = Transform3D(0.960535, 0.212058, 0.180004, 0.24116, -0.31242, -0.918823, -0.138606, 0.925972, -0.351231, 0.356856, -0.0507458, 0.442498)
 shape = SubResource("BoxShape3D_852jx")
 
 [node name="rightfinger_geom_1_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(0.960554, 0.211974, 0.180001, 0.241131, -0.312448, -0.918821, -0.138524, 0.925982, -0.351237, 0.351694, -0.0326185, 0.424462)
+transform = Transform3D(0.960554, 0.211974, 0.180001, 0.241131, -0.312448, -0.918821, -0.138524, 0.925982, -0.351237, 0.356818, -0.050549, 0.442574)
 shape = SubResource("BoxShape3D_kxnjt")

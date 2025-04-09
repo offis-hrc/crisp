@@ -25,6 +25,11 @@
 #if defined(PYTHON_INSTALLED)
 #include "PythonInterface.hpp"
 #include <pybind11/embed.h>
+#define PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF
+#endif
+
+#if defined(RECORDER_INSTALLED)
+#include "Recorder.hpp"
 #endif
 
 #include "Websocket/WebSocketWrapper.hpp"
@@ -35,9 +40,13 @@
 #include <stdio.h>
 #include <signal.h>
 
+#include <argparse/argparse.hpp>
+
 struct Settings {
+    std::string url = "0.0.0.0";
     int port = 8000;
-    std::string interface = "mujoco";
+    std::string engine = "mujoco";
+    std::vector<std::string> rootPaths;
     std::vector<std::string> pythonScripts;
 };
 
@@ -53,24 +62,65 @@ int main(int argc, char *argv[])
     // ------------------------
     // Load config
     // ------------------------
+
     Settings settings;
-    for (int i = 0; i < argc; ++i) {
-        std::string argument = argv[i];
-        if (argument.rfind("--interface", 0) == 0){
-            std::string interface = argv[i+1];//argument.substr(12);
-            std::cout << "Interface: " << interface << std::endl;
 
-            transform(interface.begin(), interface.end(), interface.begin(),
-                        ::tolower);
+    argparse::ArgumentParser program("Crisp", "0.6");
 
-            settings.interface = interface;
-        }
-        if (argument.rfind("--port", 0) == 0){
-            int port = std::stoi(argument.substr(6));
-            settings.port = port;
-            std::cout << "Port: " << port << std::endl;
-        }
+    program.add_argument("-e", "--engine")
+        .default_value(std::string("mujoco"))
+        .required()
+        .help("specify the physics engine")    
+        .store_into(settings.engine);
+
+    program.add_argument("-p","--port")
+        .default_value(8000)
+        .required()
+        .help("specify the websocket port")    
+        .store_into(settings.port);
+
+    program.add_argument("-r","--root-path")
+        .default_value<std::vector<std::string>>({})
+        .append()
+        .help("specify the relative (root) paths where files can be found")
+        .store_into(settings.rootPaths);
+
+    program.add_argument("-s","--python-script")
+        .default_value<std::vector<std::string>>({})
+        .append()
+        .help("specify a python backbone")
+        .store_into(settings.pythonScripts);
+
+
+    try {
+        program.parse_args(argc, argv);    // Example: ./main --color orange
     }
+    catch (const std::exception& err) {
+        std::cerr << err.what() << std::endl;
+        std::cerr << program;
+        std::exit(1);
+    }
+
+    // settings.rootPaths = program.get<std::vector<std::string>>("--paths");
+
+// .append().store_into(settings.rootPaths);
+
+
+    std::cout << "== Settings ==" << std::endl;
+
+    std::cout << "Port: " << settings.port << std::endl;
+    std::cout << "Engine: " << settings.engine << std::endl;
+    std::cout << "Paths:" << std::endl;
+    for (auto s : settings.rootPaths){
+        std::cout << "\t> " << s << std::endl;
+    }
+    std::cout << "Python Scripts:" << std::endl;
+    for (auto s : settings.pythonScripts){
+        std::cout << "\t> " << s << std::endl;
+    }                    
+                    
+    
+
 
 
 
@@ -80,15 +130,16 @@ int main(int argc, char *argv[])
     // ------------------------
     std::shared_ptr<WebSocketWrapper> socket = std::make_shared<WebSocketWrapper>(settings.port);
     socket->start();
-
+    
     std::shared_ptr<FileServer> fileServer = std::make_shared<FileServer>(socket);
-
-
+    for (auto s : settings.rootPaths){
+        fileServer->addPath(s);
+    }
     std::shared_ptr<Backbone::BackboneManager> backboneManager = std::make_shared<Backbone::BackboneManager>(socket,fileServer);
 
     // TODO switch backend
     std::shared_ptr<Backbone::Backbone> server;
-    if (settings.interface == "gazeboclassic") {
+    if (settings.engine == "gazeboclassic") {
         #if defined(GAZEBO_INSTALLED)
             server = std::make_shared<Backbone::GazeboClassicInterface>(fileServer);
         #else
@@ -97,7 +148,7 @@ int main(int argc, char *argv[])
         #endif
     }
     
-    if (settings.interface == "mujoco") {
+    if (settings.engine == "mujoco") {
         #if defined(MUJOCO_INSTALLED)
             server = std::make_shared<Backbone::MuJoCoInterface>(fileServer);
         #else
@@ -106,7 +157,7 @@ int main(int argc, char *argv[])
         #endif
     }
 
-    if (settings.interface == "gzsim") {
+    if (settings.engine == "gzsim") {
         #if defined(GZSIM_INSTALLED)
             server = std::make_shared<Backbone::GZSimInterface>(fileServer);
         #else
@@ -115,18 +166,24 @@ int main(int argc, char *argv[])
         #endif 
     }
 
-    settings.pythonScripts = {"example.py"};
+    // settings.pythonScripts = {"example.py"};
 
     #if defined(PYTHON_INSTALLED)
         pybind11::scoped_interpreter guard;
+        // py::gil_scoped_release release;
     #endif
 
     if (!settings.pythonScripts.empty()) {
         #if defined(PYTHON_INSTALLED)
             for (auto script : settings.pythonScripts) {
-                std::cout << "Starting python script "<< script << std::endl;
+                fs::path path = fileServer->findFile(script);
+                if (!path.has_filename()) {
+                    std::cout << "No filename for python path " << path << std::endl;
+                    continue;
+                }
+                std::cout << "Starting python script "<< path << std::endl;
                 std::shared_ptr<Backbone::PythonInterface> pythonInterface = std::make_shared<Backbone::PythonInterface>(fileServer);
-                pythonInterface->setFile(script);
+                pythonInterface->setFile(path);
                 backboneManager->registerBackbone(pythonInterface);
             }    
         
@@ -136,6 +193,23 @@ int main(int argc, char *argv[])
             return EXIT_FAILURE;
         #endif 
     }
+
+    if (true){
+        #if defined(RECORDER_INSTALLED)
+        std::shared_ptr<Backbone::Recorder> recorder = std::make_shared<Backbone::Recorder>(fileServer);
+        
+        fs::path path = fileServer->tryCreatePath("./../senario_recording2.bin");
+        recorder->setFile(path);
+        recorder->setMode(Backbone::Recorder::REPLAY);
+        // recorder->setMode(Backbone::Recorder::RECORD_BOTH);
+        backboneManager->registerBackbone(recorder);
+        
+        #else
+            std::cerr << "Recorder not installed\n";
+            return EXIT_FAILURE;
+        #endif 
+    }
+
 
     if (!server){
         std::cerr << "No Physics Backbone initilized\n";

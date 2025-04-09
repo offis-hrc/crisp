@@ -83,7 +83,9 @@ func _physics_process(delta):
 	_get_input()
 	
 	closest_object = _get_closest()
-	
+	#if trackerHand == 2:
+		#Debugger.log("[Right Hand] closes " + str(closest_object))
+		#
 	#if Input.is_key_pressed(KEY_SPACE):
 		#trigger = 1.0
 	#else:
@@ -180,7 +182,7 @@ func _handle_move():
 	#SignalBus.grab_move.emit(trackerHand, grabPoint)
 
 
-#func _set_interaction_visibility(val :float= 0):
-	#val = clampf(val,0.0,1.0)
-	#var alpha = maxAlpha * val
-	#interactionVisual.get_active_material(0).albedo_color.a = alpha
+func _set_interaction_visibility(val :float= 0):
+	val = clampf(val,0.0,1.0)
+	var alpha = maxAlpha * val
+	interactionVisual.get_active_material(0).albedo_color.a = alpha

@@ -31,6 +31,12 @@
     <body name="Pot">
       <geom material="Material.002" mesh="Pot" class="visual"/>
       <!-- <geom mesh="Pot" class="collision"/> -->
+      <!-- the gap= propertie makes it inactive to collision but still report contacts -->
+      <geom name="In_Pot" type="cylinder" size="0.11 0.07" pos="0 0 -0.03" contype="1" conaffinity="1" condim="1" group="4"
+          solref="0 0" solimp="0 0 0"
+          margin="0" friction="0 0 0" 
+          gap="0.55" 
+      />
 
       <geom type="sdf" name="Pot_collision" mesh="PotColl" material="Material.002" class="collision">
         <plugin instance="sdf"/>

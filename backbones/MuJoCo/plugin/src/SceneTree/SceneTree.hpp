@@ -41,6 +41,7 @@
 #include "../Interactables/Controller.hpp"
 
 #include "HandState.pb.h"
+#include "Collision.pb.h"
 
 class SceneTree {
 public:
@@ -52,42 +53,38 @@ public:
 
     }
 
-    int counter = 0;
-    bool get_once = true;
-
-    // Geometry is Fixed for a mjModel only when it is recompiled, does it
-    // get changed, so this only needs to be done once
     void update(){
         
-        auto now = std::chrono::high_resolution_clock::now();
-        auto t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendFullPose);
         // every 0.5 seconds send all poses regardless of if they have changed.
         // Prevents discrepancies between MuJoCo and VR
-        
+        auto now = std::chrono::high_resolution_clock::now();
+        auto t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendFullPose);
         bool full = false;
         if (t >= periodFullPose){
             lastSendFullPose = now;
             full = true;
         }
 
-        updatePoses(true);
-        for (auto c : controller){
-            // std::cout << "C update" << std::endl;
-            c->update();
+        updatePoses(full);
 
+        updateCollisions();
+
+        for (auto c : controller){
+            c->update();
         }
 
     }
 
     void createTree() {
         std::vector<isControllerInfo> controllerInfos;
+        geomLookup.reserve(m->ngeom);
         for (int bodyid=0; bodyid < m->nbody; ++bodyid){
             
             NodePtr ptr = find(bodyid);
             if (!ptr) {
                 ptr = add(bodyid, mjOBJ_BODY);
             }
-
+            
             isControllerInfo info = Controller::isController(ptr->name);
             if (info.isController){
                 ptr->mocapController = true;
@@ -95,6 +92,7 @@ public:
                 controllerInfos.push_back(info);
                 // std::cout << "Found controller " << ptr->name << std::endl;
             }
+            std::cout << "Body: " << ptr->full_name << std::endl;
             const int geomnum = m->body_geomnum[bodyid]; 
             if (geomnum >= 1) {
                 const int startaddr = m->body_geomadr[bodyid];
@@ -102,7 +100,6 @@ public:
                     this->handleGeom(geomid);
                 }
             }
-            // std::cout << "Body: " << ptr->full_name << std::endl;
         }
         // struct Light {
         //     std::string name;
@@ -206,8 +203,6 @@ public:
 
     }
 
-
-
     void updatePoses(bool full = false) {
         // Ensure kinematic computations are up-to-date
         // mj_forward(m, d);
@@ -266,72 +261,56 @@ public:
         }
     }
 
+    void updateCollisions(){
+        // std::cout << "["<<d->ncon<<"] contacts -> ["<<collisionList.size()<<"]" << std::endl;
+        for (int conID = 0; conID < d->ncon; ++conID){
+            mjContact* contact = d->contact + conID;
+            Contact collision;
+            collision.geom1 = findGeom(contact->geom[0]);
+            collision.geom2 = findGeom(contact->geom[1]);
+            if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
+                continue;
+            }
+            collision.depth = -1 * contact->dist;
 
-    // void updatePoses(bool full = false) {
-
-    //     std::map<int,NodePtr>::iterator it;
-    //     for (it = nodes.begin(); it != nodes.end(); it++){
-
-            
-    //         const int id = it->second->bodyid;
-    //         // std::cout << it->second->name << " : "  << comp(it->second->pos,d->xpos + (id*3),3) << "|" << comp(it->second->quat,d->xquat + (id*4),4) << std::endl;
-    //         if (full || (!(comp(it->second->pos,d->xpos + (id*3),3) && comp(it->second->quat,d->xquat + (id*4),4)))){
-    //             mju_copy3(it->second->pos, d->xpos + (id*3));
-    //             mju_copy4(it->second->quat, d->xquat + (id*4));
+            // naive check for this collision in list
+            int _known = -1;
+            for (int i = 0; i < collisionList.size(); ++i){
+                const Contact& col = collisionList[i];
+                if (collision.geom1 == col.geom1 && collision.geom2 == col.geom2) {
+                    // std::cout << "Not new collision" << std::endl;
+                    _known = i;
+                    break;
+                }
+            }
+            if (_known < 0){
+                // std::cout << "New collosion added" << std::endl;
+                collisionList.push_back(collision);
+            }
+            else {
+                auto& col = collisionList[_known];
+                col._identified = true;
+                col.depth = collision.depth;
                 
-    //             it->second->dirty = true;
-    //         }
+                // depth
+                // if (abs(col.depth - collision.depth) > 0.00001) {
+                    // col.dirty = true;
+                // }
 
+                // if (comp(col.contactPos, collision.contactPos, 3)){
+                //     mju_copy3(col.contactPos, collision.contactPos);
+                //     col.dirty = true;
+                // }
 
-    //         for (auto &geom : it->second->geoms){
-
-    //             mjtNum temp_q[4];
-    //             mjtNum temp_m[9];
-    //             std::copy(
-    //                 d->geom_xmat + (geom.geomid*9),
-    //                 d->geom_xmat + (geom.geomid*9+8), 
-    //                 temp_m
-    //             );
-    //             mjtNum pos[3],quat[4];
-
-    //             mju_mat2Quat(temp_q, temp_m);
-    //             mju_copy3(pos, d->geom_xpos + (geom.geomid * 3));
-    //             mju_copy4(quat, temp_q);
-                
-    //             // If the geom is a mesh (or SDF), remove the mesh offset:
-    //             if (geom.type == GeomType::MESH || geom.type == GeomType::SDF) {
-    //                 int dataid = m->geom_dataid[geom.geomid];
-    //                 mjtNum rel_pos[3],temp_pos[3],rel_quat[4],rel_inv[4];
-    //                 mju_copy3(rel_pos, m->mesh_pos + dataid * 3);
-    //                 mju_copy4(rel_quat, m->mesh_quat + dataid * 4);
-                
-    //                 // Check whether a rotation offset is present.
-    //                 // (If no rotation was applied, we assume mesh_quat is near zero.)
-    //                 if (mju_normalize4(rel_quat) < 1e-6) {
-    //                     // No rotation offset; only subtract the translation offset.
-    //                     mju_sub3(pos, d->geom_xpos + (geom.geomid * 3), rel_pos);
-    //                 }
-    //                 else {
-    //                     // Compute inverse of the mesh rotation:
-    //                     mju_negQuat(rel_inv, rel_quat);  // Inverse: q⁻¹ = -q for unit quaternions
-    //                     // Correct the geom’s orientation:
-    //                     mju_mulQuat(quat, rel_inv, temp_q);
-    //                     // Correct the position: subtract the translation then rotate by the inverse rotation.
-    //                     mju_sub3(temp_pos, d->geom_xpos + (geom.geomid * 3), rel_pos);
-    //                     mju_rotVecQuat(pos, temp_pos, rel_inv);
-    //                 }
-    //                 // std::cout << geom.name << "\n\t" << pos[0] << "|" << pos[1] << "|" << pos[2];
-    //                 // std::cout << "\n\t" << quat[3] << "|" << quat[0] << "|" << quat[1] << "|" << quat[2];
-    //             }
-
-    //             if (!(comp(geom.pos,pos,3) && comp(geom.quat,quat,4))){
-    //                 mju_copy3(geom.pos , pos);
-    //                 mju_copy4(geom.quat, quat);
-    //                 geom.dirty = true;
-    //             }
-    //         }
-    //     }
-    // }
+            }
+        }
+        // for (auto& col : collisionList){
+        //     if (!col._identified) {
+        //         std::cout << "I am not identified" << std::endl;
+        //         std::cout << "\t: " << col.geom1->name << " <-> " << col.geom2->name << std::endl;
+        //     }
+        // }
+    }
 
     bool has(const int id){
         auto it = nodes.find(id);
@@ -379,6 +358,14 @@ public:
             // If the key doesn't exist, return an empty shared pointer (nullptr)
             return nullptr;
         }
+    }
+
+    Geom* findGeom(const int id){
+        if (id >= m->ngeom){
+            // std::cout << "Got id " << id << "but " << m->ngeom << "&" << geomLookup.size() << std::endl;
+            return nullptr;
+        }
+        return geomLookup[id];
     }
 
     NodePtr add(const int id, mjtObj type){
@@ -449,6 +436,38 @@ public:
         return poseArray;
     }
 
+    // creates collison/changed msg
+    vrsim::msgs::CollisionArray collisionMsg() {
+        vrsim::msgs::CollisionArray collisonArray;
+
+        for (Contact& col : collisionList) {
+            // if (!col.dirty) {continue;}
+            vrsim::msgs::Collision* msg = collisonArray.add_collision();
+            geom2pose(msg->mutable_model1(), *col.geom1);
+            geom2pose(msg->mutable_model2(), *col.geom2);
+            msg->set_new_(col._new);
+            msg->set_depth(col.depth);
+            msg->set_ended(!col._identified);
+            // if (!col._identified) {
+            //     std::cout << "===================" << std::endl;
+            //     std::cout << msg->DebugString() << std::endl;
+            // }
+        }
+
+        auto new_end = std::remove_if(collisionList.begin(), collisionList.end(),
+            [](const Contact& col)
+            { return !col._identified;});
+        collisionList.erase(new_end, collisionList.end());
+
+        for (Contact& col : collisionList) {
+            col._identified = false;
+            col._new = false;
+        }
+
+        // std::cout << collisonArray.DebugString() << std::endl;
+        return collisonArray;
+    }
+
 private:
 
     std::string objTypeString(mjtObj type){
@@ -511,14 +530,21 @@ private:
         NodePtr node = find(bodyid);
         if (!node){return;}
         Geom geom;
-        
-        std::string name = node->name + "_geom_" + std::to_string(node->geoms.size());
+
+        // If the Geom has no name it will be geom_x, where x is an index of each geom
+        // we only want an index of the local geoms to make the tree structure more readable 
+        std::string name = "geom_" + getName(id, mjOBJ_GEOM);;
+        if (name.rfind("geom_", 5) == 5){
+            name = "geom_" + std::to_string(node->geoms.size());
+        }
+
+        // std::string name = "geom_" + getName(id, mjOBJ_GEOM);//std::to_string(node->geoms.size());
         geom.name = name;//getName(id, mjOBJ_GEOM);
-
-
-        geom.full_name = getScopedName(node) + "::"+ geom.name;
+        geom.full_name = getScopedName(node) + "::" + geom.name;
         geom.bodyid = bodyid;
         geom.geomid = id;
+        std::cout << " Geom: " << geom.full_name << std::endl;
+        // std::cout << "  But name is " << getName(id, mjOBJ_GEOM) << std::endl;
 
         if (m->geom_matid[geom.geomid] == -1){
             geom.has_rgba = true;
@@ -626,9 +652,10 @@ private:
             mirror_geom.full_name += "_collision";
             mirror_geom.isCollisionOnly = true;
             node->geoms.push_back(mirror_geom);
+            geomLookup[id] = &node->geoms.back();
         }
         node->geoms.push_back(geom);
-
+        geomLookup[id] = &node->geoms.back();
         // =====================================================
         // // Debug Printing
         if (false){
@@ -757,5 +784,9 @@ private:
 
     std::map<int,std::shared_ptr<Node>> nodes;
     std::vector<std::shared_ptr<Controller>> controller;
+    std::vector<Geom*> geomLookup;
 
+    std::vector<Contact> collisionList;
+    
+    // std::vector<> collisionLookup;
 };

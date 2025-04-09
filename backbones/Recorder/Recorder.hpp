@@ -1,0 +1,402 @@
+#pragma once
+
+#include <memory>
+#include <fstream>
+#include <vector>
+#include <chrono>
+#include <thread>
+#include <mutex>
+#include <limits>
+#include <google/protobuf/message.h>
+#include <google/protobuf/io/zero_copy_stream_impl.h>
+#include <google/protobuf/util/delimited_message_util.h>
+
+#include "Websocket/UserConfig.hpp"
+#include "Websocket/WebSocketWrapper.hpp"
+
+#include "Backbone/Backbone.hpp"
+#include "Router.pb.h"
+
+
+
+namespace Backbone {
+
+class Recorder : public Backbone {
+public:
+    Recorder(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer) {};
+    
+    std::string getName() {return "Recorder";}
+
+    void setFile(fs::path file) {this->file = file;}
+    
+    enum Mode {
+        REPLAY,
+        RECORD_ENGINE,
+        RECORD_CLIENT,
+        RECORD_BOTH,
+    };
+    
+    void setMode(Mode mode){this->mode = mode;}
+
+    bool isConnected() override {return true;}
+
+    void initilize() override {
+        // Load File here
+        std::cout << "Sarting Recording with filename " << this->file << "\nand mode " << this->mode << std::endl;
+        m_manager->engineConnectedEvent().connect(std::bind(&Recorder::onEngineConnect, this));
+        m_manager->engineDisconnectedEvent().connect(std::bind(&Recorder::onEngineDisconnect, this));
+
+    }
+
+    void start() override {
+
+        if (mode == Mode::REPLAY) {
+            engineID = m_manager->getPhysicsEngine()->getID();
+            std::cout << "Engine ID: " << engineID << std::endl;;
+            m_input.open(this->file, std::ios::in | std::ios::binary);
+            m_input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&m_input);
+            // this->replayThread = std::thread(&Recorder::replayWorker, this);
+        } else {
+            m_output.open(this->file, std::ios::out | std::ios::binary | std::ios::trunc);
+        }
+
+        if (mode == Mode::RECORD_ENGINE || mode == Mode::RECORD_BOTH){
+            std::cout << "[Recorder] Recoding Engine messages "<< std::endl;
+            InternalModifieCallback cb = [&] (const std::string& endpoint, MsgPtr msg) {
+                try {
+                    if (!msg) {return;}
+                    // std::cout << "Recoding internal message:: " << endpoint << std::endl;
+    
+                    writeLock.lock();
+                    RouterMessagePtr outMsg = std::make_shared<Router>();
+                    std::string data;
+                    msg->SerializeToString(&data);
+                    outMsg->set_data(data);
+                    outMsg->set_endpoint(endpoint);
+                    outMsg->set_clientid(-1);
+                    
+                    auto now = std::chrono::steady_clock::now();
+                    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
+                    outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
+
+                    bool res = google::protobuf::util::SerializeDelimitedToOstream(*outMsg, &m_output);
+                    m_output.flush();
+                    writeLock.unlock();
+    
+                }
+                catch (...) {
+                    return ;
+                }
+            };
+    
+            m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
+            m_manager->connectInternalPhysics(this->getID(),"Collision/Get",cb);
+        }
+
+        m_start_time = std::chrono::steady_clock::now();
+        if (mode == Mode::REPLAY) {
+            std::cout << "[Recorder] start replay" << std::endl;
+            stopReplay = false;
+            this->replayThread = std::thread(&Recorder::replayWorker, this);
+        }
+
+    }
+
+    void deinitilize() override {
+        std::cout << "[Recorder] closing" << std::endl;
+        if (m_input.is_open()) {
+            m_input.close();
+            stopReplay = true;
+            this->replayThread.join();
+        }
+        if (m_output.is_open()) {
+            m_output.flush();
+            m_output.close();
+            std::cout << "[Recorder] Flushed and closed" << std::endl;
+        }
+    }
+
+    // Endpoint [VR/Enter]
+    void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+        this->_route("VR/Enter", msg);
+    };
+    // Endpoint [VR/Exit]
+    void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+        this->_route("VR/Exit", msg);
+    };
+
+    // functions to set Poses of a model in the Simulation
+    // Endpoint [Pose/Set]
+    void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
+        this->_route("Pose/Set", msg);
+    };
+
+    // Endpoint [PoseArray/Set]
+    void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+        this->_route("PoseArray/Set", msg);
+    };
+
+    // (optional) setting of Skeleton Poses in the Simulation
+    // Enpoint [Skeleton/Set]
+    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+        this->_route("Skeleton/Set", msg);
+    };
+
+    // (optional) ability to create a model in the simulation
+    // Endpoint [Factory/Create]
+    void createModelCallback(UserConfigPtr user, std::shared_ptr<Model> msg) override {
+        this->_route("Factory/Create", msg);
+    };
+
+    // Enpoint [Hand/Set]
+    void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
+        this->_route("Hand/Set", msg);
+    };
+
+    // Endpoint [Body/Set] decraped
+    void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+        this->_route("Body/Set", msg);
+    };
+
+    // Endpoint [Physics/Joint/Create]
+    void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+        this->_route("Physics/Joint/Create", msg);
+    };
+
+    // Endpoint [Physics/Joint/Destroy]
+    void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+        this->_route("Physics/Joint/Destroy", msg);
+    };
+
+    void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+        this->_route("Request", msg);
+    };
+
+private:
+    inline void _route(std::string endpoint, MsgPtr msg) {
+
+        if (this->mode < Mode::RECORD_CLIENT){
+            // std::cout << "Not recording client msg" << std::endl;
+            return;
+        }
+        
+        writeLock.lock();
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        msg->SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint(endpoint);
+
+        auto now = std::chrono::steady_clock::now();
+        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
+        if (elapsed <= 0) {
+            std::cout << "Error with timestamp :\n\t" << elapsed << "\n\t" << outMsg->timestamp() << std::endl;
+            elapsed = 0;
+        }
+        outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
+        
+
+        bool res = google::protobuf::util::SerializeDelimitedToOstream(*outMsg, &m_output);
+        m_output.flush();
+        writeLock.unlock();
+    }
+
+    void onEngineConnect(){
+        std::cout << "[Recorder] an engine connected" << std::endl;
+        engineRunning = true;
+        // if (mode == Mode::REPLAY) {
+        //     std::cout << "[Recorder] start replay" << std::endl;
+        //     stopReplay = false;
+        //     this->replayThread = std::thread(&Recorder::replayWorker, this);
+        // }
+    }
+
+    void onEngineDisconnect(){
+        std::cout << "[Recorder] an engine disconnected" << std::endl;
+        engineRunning = false;
+        // if (mode == Mode::REPLAY) {
+        //     stopReplay = true;
+        //     this->replayThread.join();
+        // }
+    }
+
+    void replayWorker(){
+        // std::cout << "In thread" << std::endl;
+
+        bool clean_eof = false;
+        m_start_time = std::chrono::steady_clock::now();
+
+        while (!stopReplay) {
+
+            auto msg = std::make_shared<Router>();
+            bool ok = google::protobuf::util::ParseDelimitedFromZeroCopyStream(
+                msg.get(), m_input_stream.get(), &clean_eof
+            );
+
+
+
+            // std::cout << "[" << msg->clientid() << "] "<< msg->endpoint() << std::endl;
+            if (!ok && !clean_eof) {
+                std::cout << "[ERROR] Failed to parse message. clean_eof: " << clean_eof << std::endl;
+                std::cout << "[INFO] Stream state - EOF: " << m_input.eof()
+                          << ", Fail: " << m_input.fail()
+                          << ", Bad: " << m_input.bad()
+                          << ", Position: " << m_input.tellg()
+                          << std::endl;
+                break;
+            }
+
+            if (clean_eof) {
+                // reached EOF or failed
+                std::cout << "Recording Ended" << std::endl;
+                break;
+                // m_input.clear();
+                // m_input.seekg(0, std::ios::beg);
+                // m_input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&m_input);
+                // m_start_time = std::chrono::steady_clock::now();  // Restart timing
+                // continue;
+            }
+
+            // if (msg->clientid() == -1 && engineRunning){continue;}
+
+            auto now = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
+            uint64_t msg_timestamp = msg->timestamp();
+            uint64_t delay = msg_timestamp - elapsed;
+            
+            if (delay == std::numeric_limits<uint64_t>::max()){
+                // std::cout << "Error with timestamp overflow" << std::endl;
+                delay = 0;
+            }
+
+            // std::cout << "\t" << elapsed <<  " => " << delay << std::endl; 
+            
+            // if (delay < 5) {
+            std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+            // }
+
+            now = std::chrono::steady_clock::now();
+            elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
+            delay = msg_timestamp - elapsed;
+            // std::cout << "\t" << elapsed <<  " => " << delay << std::endl; 
+            
+            if (stopReplay) {break;}
+
+            // clientid -1 signifies that the message was saved as engine -> client
+            // when a physics engine is running we dont want to send double the messages
+            // from the recording
+            if (msg->clientid() == -1 && !engineRunning){
+                MsgPtr genericMsg = this->convertToMsg(msg);
+                // std::cout << "[Recording] E->C "<< msg->endpoint() << std::endl;
+                if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
+                    // this->send(genericMsg,msg->endpoint());
+            }
+            else {
+                if (msg->endpoint() == "Config") {
+                    return;
+                }
+                // std::cout << "[Recording] Message Client -> Engine" << std::endl;
+                UserConfigPtr user = std::make_shared<UserConfig>(
+                    msg->clientid(),
+                    nullptr
+                );
+                m_manager->sendInternal(user,msg);
+            }
+
+
+        }
+    }
+
+    MsgPtr convertToMsg(RouterMessagePtr protobufMsg){
+        std::string endpoint = protobufMsg->endpoint();
+
+        if (endpoint == "Scene/Get") {
+            std::shared_ptr<Scene> msg = std::make_shared<Scene>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+        }
+        else if (endpoint == "Pose/Get") {
+            std::shared_ptr<Pose> msg = std::make_shared<Pose>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }       
+        }
+        else if (endpoint == "PoseArray/Get") {
+            std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+
+        }
+        else if (endpoint == "Collision/Get") {
+            std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+
+        }
+        else if (endpoint == "Hand/Get") {
+            std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+
+        }
+        else if (endpoint == "Hand/Left/Get") {
+            std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+        }
+        else if (endpoint == "Hand/Right/Get") {
+            std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+        }
+        else if (endpoint == "Skeleton/Get") {
+            std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+        }
+        else if (endpoint == "Info") {
+            std::shared_ptr<Response> msg = std::make_shared<Response>();
+            if (msg->ParseFromString(protobufMsg->data())){
+                return msg;
+            }
+        }
+        else {
+            std::cout << "[Recorder]" << endpoint << " cant be turned to MsgPtr" << std::endl;
+            return nullptr;
+        }
+        return nullptr;
+    }
+    
+    bool engineRunning;
+    int engineID;
+
+    std::thread replayThread;
+    std::mutex writeLock;
+
+    fs::path file;
+    Mode mode;
+
+    std::ofstream m_output;
+    std::ifstream m_input;
+    std::atomic_bool stopReplay = false;
+    std::unordered_map<uint32_t, UserConfigPtr> m_mockUsers;
+
+    std::unique_ptr<google::protobuf::io::IstreamInputStream> m_input_stream;
+
+    std::chrono::steady_clock::time_point m_start_time;
+
+};
+}
