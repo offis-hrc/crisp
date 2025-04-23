@@ -5,7 +5,8 @@ var openxr_interface : XRInterface
 var free_camera_script = preload("res://addons/VRSim/editor/free_look_camera.gd")
 
 var LobbyScene = preload("res://addons/VRSim/source/Lobby/Lobby.tscn").instantiate()
-var SimScene :VRSimOrigin= preload("res://addons/VRSim/source/World/VRSimWorld.tscn").instantiate()
+var SimScene : VRSimOrigin = preload("res://addons/VRSim/source/World/VRSimWorld.tscn").instantiate()
+var spectatorScene = preload("res://addons/VRSim/source/Main/spectator.tscn").instantiate()
 @onready var SceneRoot = $Scene
 var activeScene = null
 
@@ -22,7 +23,7 @@ func _ready():
 	
 	_change_to_lobby()
 	
-	VRSimSocket.start()
+	#VRSimSocket.start()
 	
 	openxr_interface = XRServer.find_interface("OpenXR")
 	if openxr_interface and openxr_interface.is_initialized():
@@ -36,15 +37,30 @@ func _ready():
 	
 
 
-	if not Engine.is_editor_hint():
-		var msg = {"id" : 77}
-		VRSimSocket.send("VR/Enter", msg)
+
 
 	SignalBus.changeScene.connect(_request_scene_change)
 
 	if not (openxr_interface and openxr_interface.is_initialized()):
+		#var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		#settings.participant = false
+		#ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
+		VRSimSocket.start()
 		_change_to_sim()
+	else:
+		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		settings.participant = true
+		ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
 
+
+
+	if not Engine.is_editor_hint() and not (openxr_interface and openxr_interface.is_initialized()):
+		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		var type = "spectator" 
+		if settings.participant:
+			type = "participant" 
+		var msg = {"id" : 77, "type" : "VR/Enter", "ask" : type}
+		VRSimSocket.send("VR/Enter", msg)
 	#if OS.is_sandboxed()
 	
 
@@ -66,6 +82,9 @@ func _change_to_lobby():
 	if SimScene.is_inside_tree():
 		SceneRoot.remove_child(SimScene)
 
+	if spectatorScene.is_inside_tree():
+		SceneRoot.remove_child(spectatorScene)
+
 	SceneRoot.add_child(LobbyScene)
 
 func _on_sim_start_loading():
@@ -83,17 +102,16 @@ func _on_sim_finish_loading():
 
 	SimScene.visible = true
 
-	#_recursive_set_owner(self,SimScene)
-	
-
-	#LobbyScene.visible = false
-	#LobbyScene.process_mode = Node.PROCESS_MODE_DISABLED
-	#SimScene.visible = true
-	#SimScene.process_mode = Node.PROCESS_MODE_INHERIT
+	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+	#if settings.participant:
 	SimHandModels[0].visible = true
 	SimHandModels[0].process_mode = Node.PROCESS_MODE_INHERIT
 	SimHandModels[1].visible = true
 	SimHandModels[1].process_mode = Node.PROCESS_MODE_INHERIT
+#else:
+		#SceneRoot.add_child(spectatorScene)
+	
+	
 	Debugger.log("Finished synchronization")
 
 func _change_to_sim():

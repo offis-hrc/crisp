@@ -15,6 +15,9 @@
     <model name="Carrot" file="models/Carrot/Carrot.xml"/>
     <model name="Bowl" file="models/Bowl/Bowl.xml"/>
 
+    <model name="Mushroom" file="models/Mushroom/mushroomHalf/MushroomHalf.xml"/>
+    <model name="Pan" file="models/Pan/pan/pan.xml"/>
+
     <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
     <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/>
 
@@ -65,27 +68,49 @@
       <attach model="Pot" body="Pot" prefix="Kitchen_Pot_"/>
     </body>
 
-    <body name="Carrot1" pos="0.5 0.55 1.35">
+    <body name="Carrot1" pos="0.33 0.79 1.13">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot1_"/>
     </body>
 
-    <body name="Carrot2" pos="0.5 0.55 1.35" euler="0 0 14">
+    <body name="Carrot2" pos="0.26 0.82 1.13" euler="0 0 0">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot2_"/>
     </body>
 
-    <body name="Carrot3" pos="0.5 0.6 1.35" euler="0 0 55">
+    <body name="Carrot3" pos="0.33 0.75 1.18" euler="0 0 1.57">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot3_"/>
     </body>
 
-    <body name="Carrot4" pos="0.55 0.55 1.4" euler="0 0 -14">
+    <body name="Carrot4" pos="0.35 0.78 1.2" euler="0 0 -1.57">
       <freejoint/>
       <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot4_"/>
     </body>
 
-    <body name="Bowl" pos="0.5 0.6 1.15">
+    <body name="Mushroom1" pos="0.5 0.5 1.2" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom1_"/>
+    </body>
+
+    <body name="Mushroom2" pos="0.5 0.4 1.25" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom2_"/>
+    </body>
+
+    <body name="Mushroom3" pos="0.4 0.5 1.15" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom3_"/>
+    </body>
+
+<!-- 0.2 0.1 -->
+
+    <body name="Pan" pos="0.5 0.5 1.08" euler="0 0 0.14">
+      <freejoint/>
+      <attach model="Pan" body="pan" prefix="Pan_"/>
+    </body>
+
+    <body name="Bowl" pos="0.3 0.8 1.08">
       <freejoint/>
       <attach model="Bowl" body="Bowl" prefix="Bowl_"/>
     </body>

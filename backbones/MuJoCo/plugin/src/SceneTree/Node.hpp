@@ -87,7 +87,8 @@ struct Geom {
     float rgba[4];
 
     bool has_material = false;
-    std::string material;
+    int matid = -1;
+    // std::string material;
     
     std::string mesh;
 };

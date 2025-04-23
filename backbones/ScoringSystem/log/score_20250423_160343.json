@@ -1,0 +1,55 @@
+{
+  "score": 35.0,
+  "history": [
+    {
+      "event": "InPot [Carrot4]",
+      "value": 5,
+      "time": 22.215
+    },
+    {
+      "event": "InPot [Carrot1]",
+      "value": 5,
+      "time": 25.893
+    },
+    {
+      "event": "InPot [Carrot3]",
+      "value": 5,
+      "time": 30.637
+    },
+    {
+      "event": "InPot [Carrot2]",
+      "value": 5,
+      "time": 36.247
+    },
+    {
+      "event": "Mushrooms cooked",
+      "value": 5,
+      "time": 38.992
+    },
+    {
+      "event": "InPot [Mushroom1]",
+      "value": 5,
+      "time": 48.117
+    },
+    {
+      "event": "InPot [Mushroom2]",
+      "value": 5,
+      "time": 48.901
+    },
+    {
+      "event": "InPot [Mushroom3]",
+      "value": 5,
+      "time": 49.785
+    },
+    {
+      "event": "Stew cooked",
+      "value": 7,
+      "time": 67.787
+    },
+    {
+      "event": "Stew Burned",
+      "value": -12,
+      "time": 86.756
+    }
+  ]
+}

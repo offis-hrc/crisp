@@ -1,0 +1,55 @@
+[gd_scene load_steps=6 format=3 uid="uid://ffp4dekjo71d"]
+
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_nfq85"]
+[ext_resource type="ArrayMesh" uid="uid://dcntxrapyaios" path="res://addons/VRSim/tmp/Models/Mushroom/mushroomHalf/mushroomHalf_0.obj" id="2_785si"]
+[ext_resource type="ArrayMesh" uid="uid://bgfkgyehsrjq8" path="res://addons/VRSim/tmp/Models/Mushroom/mushroomHalf.obj" id="3_785si"]
+[ext_resource type="ArrayMesh" uid="uid://8yy4jd7smaw1" path="res://addons/VRSim/tmp/Models/Mushroom/mushroomHalf/mushroomHalf_1.obj" id="3_f0no6"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_785si"]
+height = 0.0711426
+radius = 0.0185547
+
+[node name="Mushroom2" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+collision_mask = 0
+script = ExtResource("1_nfq85")
+
+[node name="Vegtable_mushroom2_mushroomHalf" type="Node3D" parent="."]
+transform = Transform3D(1, -3.72529e-09, 3.72529e-09, 3.72529e-09, 1, 0, 3.72529e-09, 0, 1, 0, 0, 0)
+
+[node name="geom_0" type="Node3D" parent="Vegtable_mushroom2_mushroomHalf"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="Vegtable_mushroom2_mushroomHalf/geom_0"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+visible = false
+mesh = ExtResource("2_785si")
+
+[node name="MushroomHalf" type="MeshInstance3D" parent="Vegtable_mushroom2_mushroomHalf/geom_0"]
+mesh = ExtResource("3_785si")
+skeleton = NodePath("../../..")
+
+[node name="geom_1" type="Node3D" parent="Vegtable_mushroom2_mushroomHalf"]
+
+[node name="geom_1_visual" type="MeshInstance3D" parent="Vegtable_mushroom2_mushroomHalf/geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+visible = false
+mesh = ExtResource("3_f0no6")
+
+[node name="geom_2" type="Node3D" parent="Vegtable_mushroom2_mushroomHalf"]
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="Vegtable_mushroom2_mushroomHalf/geom_2"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.011, 0.0368482, 2.29704e-09)
+remote_path = NodePath("../../../Vegtable_mushroom2_mushroomHalf_geom_2_shape")
+
+[node name="geom_3" type="Node3D" parent="Vegtable_mushroom2_mushroomHalf"]
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="Vegtable_mushroom2_mushroomHalf/geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../Vegtable_mushroom2_mushroomHalf_geom_3_shape")
+
+[node name="Vegtable_mushroom2_mushroomHalf_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, -3.72529e-09, 3.72529e-09, 3.72529e-09, 1, 0, 3.72529e-09, 0, 1, -0.011, 0.0368482, 2.25606e-09)
+shape = SubResource("CylinderShape3D_785si")
+
+[node name="Vegtable_mushroom2_mushroomHalf_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, -3.72528e-09, -3.7253e-09, 3.72529e-09, -3.61999e-06, 1, 3.72529e-09, -1, -3.61999e-06, 0, 0, 0)

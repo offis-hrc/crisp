@@ -215,7 +215,7 @@ int main(int argc, char *argv[])
         #if defined(RECORDER_INSTALLED)
         std::shared_ptr<Backbone::Recorder> recorder = std::make_shared<Backbone::Recorder>(fileServer);
         
-        fs::path path = fileServer->tryCreatePath("./../senario_recording2.bin");
+        fs::path path = fileServer->tryCreatePath("./../new_recording.bin");
         recorder->setFile(path);
         recorder->setMode(Backbone::Recorder::REPLAY);
         // recorder->setMode(Backbone::Recorder::RECORD_BOTH);
@@ -233,7 +233,7 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    std::cout << "== Registering Physics server == " << std::endl;
+    // std::cout << "== Registering Physics server == " << std::endl;
 
     backboneManager->registerBackbone(server);
     backboneManager->start();

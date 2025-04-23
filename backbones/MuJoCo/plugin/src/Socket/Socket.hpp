@@ -2,6 +2,7 @@
 
 #include <tiny_websockets/client.hpp>
 #include <tiny_websockets/server.hpp>
+#include <mujoco/mjdata.h>
 
 #include <string>
 #include <deque>
@@ -19,7 +20,7 @@ namespace websockets {
 
 class Websocket {
 public:
-    Websocket() {
+    Websocket(mjData* d) : d(d) {
         socket.onMessage([this](WebsocketsClient&, WebsocketsMessage msg){
             this->onMessage(msg);
         });
@@ -67,6 +68,9 @@ public:
 
 
     void send(RouterMessagePtr message){
+
+        mjtNum time = d->time;
+        message->set_timestamp((uint64_t)(time * 1e+6));
         std::string data;
         message->SerializeToString(&data);
         queue.emplace_back(std::move(data));
@@ -91,6 +95,8 @@ public:
 
 private:
 
+    mjData* d;
+
     WebsocketsClient socket;
     int port;
     std::string url;
@@ -102,8 +108,9 @@ private:
     void onMessage(WebsocketsMessage message) {
         RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
         if (!protobufMsg->ParseFromString(message.data())) {
-            // std::cerr << "Error"
+            // std::cerr << "Error" << std::endl;
         }
+        // std::cout << "Message on " << protobufMsg->endpoint() << std::endl;
         this->generalEvent(protobufMsg);
         auto iter = this->endpointEvents.find(protobufMsg->endpoint());
         if (iter != this->endpointEvents.end()){

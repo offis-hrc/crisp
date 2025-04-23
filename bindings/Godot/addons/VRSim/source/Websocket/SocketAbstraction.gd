@@ -83,6 +83,11 @@ func _connect():
 		"Encoding: Json",
 		"Interaction: Spectator"
 	]
+	
+	# FIXME currently forcing participation shouild be from settings but sometinhgs
+	# not working there 
+	participant = true
+	
 	if participant:
 		handshake_headers = [ 
 			"Encoding: Json",
@@ -96,6 +101,7 @@ func _connect():
 	var t = "Spectator"
 	if participant:
 		t = "Participant"
+		
 	Debugger.log("Connecting to ["+socket_addr+"] as " + t)
 	
 	#if err == OK:

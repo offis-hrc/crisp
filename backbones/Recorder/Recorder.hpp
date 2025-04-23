@@ -16,6 +16,7 @@
 
 #include "Backbone/Backbone.hpp"
 #include "Router.pb.h"
+#include "Time.pb.h"
 
 
 
@@ -75,9 +76,15 @@ public:
                     outMsg->set_endpoint(endpoint);
                     outMsg->set_clientid(-1);
                     
-                    auto now = std::chrono::steady_clock::now();
-                    auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
-                    outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
+                    uint64_t elapsed = lastSimTime - startSimTime;
+                    if (elapsed == std::numeric_limits<uint64_t>::max()){
+                        elapsed = 0;
+                    }
+                    outMsg->set_timestamp(elapsed);
+
+                    // auto now = std::chrono::steady_clock::now();
+                    // auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
+                    // outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
 
                     bool res = google::protobuf::util::SerializeDelimitedToOstream(*outMsg, &m_output);
                     m_output.flush();
@@ -88,7 +95,6 @@ public:
                     return ;
                 }
             };
-    
             m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
             m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
             m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
@@ -98,6 +104,16 @@ public:
             m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
             m_manager->connectInternalPhysics(this->getID(),"Collision/Get",cb);
         }
+
+        InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
+            std::shared_ptr<Time> timeMsg = std::static_pointer_cast<Time>(msg);
+            this->lastSimTime = timeMsg->time();
+            if (this->startSimTime == 0) {
+                this->startSimTime = this->lastSimTime;
+            }
+            // std::cout << "elapsed " << (lastSimTime - startSimTime) << std::endl;
+        };
+        m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
 
         m_start_time = std::chrono::steady_clock::now();
         if (mode == Mode::REPLAY) {
@@ -186,6 +202,9 @@ private:
             return;
         }
         
+
+        // 
+
         writeLock.lock();
         RouterMessagePtr outMsg = std::make_shared<Router>();
         std::string data;
@@ -193,13 +212,24 @@ private:
         outMsg->set_data(data);
         outMsg->set_endpoint(endpoint);
 
-        auto now = std::chrono::steady_clock::now();
-        auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
-        if (elapsed <= 0) {
-            std::cout << "Error with timestamp :\n\t" << elapsed << "\n\t" << outMsg->timestamp() << std::endl;
-            elapsed = 0;
+        // TODO use lastTime uint64_t instead of now if it was set
+        if (!engineRunning){
+            auto now = std::chrono::steady_clock::now();
+            auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - m_start_time).count();
+            
+            if (elapsed <= 0) {
+                std::cout << "Error with timestamp :\n\t" << elapsed << "\n\t" << outMsg->timestamp() << std::endl;
+                elapsed = 0;
+            }
+            outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
         }
-        outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
+        else {
+            uint64_t elapsed = lastSimTime - startSimTime;
+            if (elapsed == std::numeric_limits<uint64_t>::max()){
+                elapsed = 0;
+            }
+            outMsg->set_timestamp(elapsed);
+        }
         
 
         bool res = google::protobuf::util::SerializeDelimitedToOstream(*outMsg, &m_output);
@@ -229,6 +259,8 @@ private:
     void replayWorker(){
         // std::cout << "In thread" << std::endl;
 
+        bool SKIP_TO_VR_ENTER = true;
+
         bool clean_eof = false;
         m_start_time = std::chrono::steady_clock::now();
 
@@ -253,39 +285,61 @@ private:
             }
 
             if (clean_eof) {
-                // reached EOF or failed
                 std::cout << "Recording Ended" << std::endl;
                 break;
-                // m_input.clear();
-                // m_input.seekg(0, std::ios::beg);
-                // m_input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&m_input);
-                // m_start_time = std::chrono::steady_clock::now();  // Restart timing
+            }
+
+            if (SKIP_TO_VR_ENTER){
+                if (msg->endpoint() == "VR/Enter"){
+                    std::cout << "First VR Enter" << std::endl;
+                    startSimTime = lastSimTime;
+                    vrEnterOffset = msg->timestamp();
+                    m_start_time = std::chrono::steady_clock::now();
+                    uint64_t elapsed = lastSimTime - startSimTime;
+                    uint64_t msg_timestamp = msg->timestamp();
+                    uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
+                    std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl; 
+                    SKIP_TO_VR_ENTER = false;
+                }
                 // continue;
             }
 
+
             // if (msg->clientid() == -1 && engineRunning){continue;}
 
-            auto now = std::chrono::steady_clock::now();
-            auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
-            uint64_t msg_timestamp = msg->timestamp();
-            uint64_t delay = msg_timestamp - elapsed;
-            
-            if (delay == std::numeric_limits<uint64_t>::max()){
-                // std::cout << "Error with timestamp overflow" << std::endl;
-                delay = 0;
+            if (!engineRunning){
+                auto now = std::chrono::steady_clock::now();
+                auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - m_start_time).count();
+                uint64_t msg_timestamp = msg->timestamp();
+                uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
+                
+                // std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl;
+
+                if (delay == std::numeric_limits<uint64_t>::max()){
+                    // std::cout << "Error with timestamp overflow" << std::endl;
+                    delay = 0;
+                }
+                if (!SKIP_TO_VR_ENTER){
+                    std::this_thread::sleep_for(std::chrono::microseconds(delay));
+                }
+            }
+            else {
+                uint64_t elapsed = lastSimTime - startSimTime;
+                uint64_t msg_timestamp = msg->timestamp();
+                uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
+
+                // std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl;
+
+                if (delay == std::numeric_limits<uint64_t>::max()){
+                    delay = 0;
+                }
+
+                if (!SKIP_TO_VR_ENTER){
+                    std::this_thread::sleep_for(std::chrono::microseconds(delay));
+                }
             }
 
-            // std::cout << "\t" << elapsed <<  " => " << delay << std::endl; 
-            
-            // if (delay < 5) {
-            std::this_thread::sleep_for(std::chrono::milliseconds(delay));
-            // }
 
-            now = std::chrono::steady_clock::now();
-            elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
-            delay = msg_timestamp - elapsed;
-            // std::cout << "\t" << elapsed <<  " => " << delay << std::endl; 
-            
             if (stopReplay) {break;}
 
             // clientid -1 signifies that the message was saved as engine -> client
@@ -293,15 +347,12 @@ private:
             // from the recording
             if (msg->clientid() == -1 && !engineRunning){
                 MsgPtr genericMsg = this->convertToMsg(msg);
-                // std::cout << "[Recording] E->C "<< msg->endpoint() << std::endl;
                 if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
-                    // this->send(genericMsg,msg->endpoint());
             }
             else {
                 if (msg->endpoint() == "Config") {
                     return;
                 }
-                // std::cout << "[Recording] Message Client -> Engine" << std::endl;
                 UserConfigPtr user = std::make_shared<UserConfig>(
                     msg->clientid(),
                     nullptr
@@ -380,6 +431,12 @@ private:
         return nullptr;
     }
     
+
+    uint64_t vrEnterOffset = 0;
+
+    uint64_t startSimTime = 0;
+    uint64_t lastSimTime = 0;
+
     bool engineRunning;
     int engineID;
 

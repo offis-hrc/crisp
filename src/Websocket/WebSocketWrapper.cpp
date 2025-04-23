@@ -91,6 +91,13 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
         options.always_print_primitive_fields = true;
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
+    else if (endpoint == "Scene/Change") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
     else if (endpoint == "Pose/Get") {
         std::shared_ptr<Pose> msg = std::make_shared<Pose>();
         msg->ParseFromString(protobufMsg->data());
@@ -181,6 +188,11 @@ RouterMessagePtr WebSocketWrapper::JsonToMessage(std::string msg) {
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         msg->SerializeToString(&data);
     }
+    if (endpoint == "Scene/Change") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
     else if (endpoint == "Pose/Set") {
         std::shared_ptr<Pose> msg = std::make_shared<Pose>();
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
@@ -234,6 +246,87 @@ RouterMessagePtr WebSocketWrapper::JsonToMessage(std::string msg) {
     return outMsg;
 }
 
+MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
+    
+    google::protobuf::util::JsonParseOptions options;
+    options.ignore_unknown_fields = true;
+
+    json j = json::parse(msg);
+
+    // std::cout << j["data"].dump() << std::endl;
+    // if (!j.contains("data")) {
+    //     throw std::invalid_argument("JSON does not contain a valid 'data' object.");
+    // }
+    // std::string endpoint = j["endpoint"];
+    std::string dataMsg = j.dump();
+
+    if (endpoint == "Scene/Set") {
+        std::shared_ptr<Scene> msg = std::make_shared<Scene>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    if (endpoint == "Scene/Change") {
+        // std::cout << "Scene/Change" << std::endl;
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        // std::cout << msg->DebugString() << std::endl;
+        return msg;
+    }
+    else if (endpoint == "Pose/Set") {
+        std::shared_ptr<Pose> msg = std::make_shared<Pose>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "PoseArray/Set") {
+        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Body/Set") {
+        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Collision/Get") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Hand/Set") {
+        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Skeleton/Set") {
+        std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Request") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        
+        return msg;
+    }
+    else if (endpoint == "Physics/Joint/Create") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Physics/Joint/Destroy") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+
+    else { }
+    return nullptr;
+    // outMsg->set_data(data);
+    // outMsg->set_endpoint(endpoint);
+    // return outMsg;
+}
+
+
 void WebSocketWrapper::send(RouterMessagePtr message){
     if (!message) {
         std::cout << "got nullptr message to send" << std::endl;
@@ -280,7 +373,7 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
             websocket->second.sendBinary(data);
         }
         else {
-            const std::string data = MessageToJson(message);
+            const std::string data = WebSocketWrapper::MessageToJson(message);
             websocket->second.sendText(data);
         }
         return true;
@@ -338,7 +431,7 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
 
     RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
     if (!protobufMsg->ParseFromString(msg->str)) {
-        protobufMsg = this->JsonToMessage(msg->str);
+        protobufMsg = WebSocketWrapper::JsonToMessage(msg->str);
     }
 
     UserConfigPtr user = clientConfig.at(std::stoi(connectionState->getId()));
@@ -363,11 +456,21 @@ void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
             this->onConfig(user,outMsg);
     }
     else if (msg->endpoint() == "VR/Enter"){
-        user->inVR = true;
+        std::shared_ptr<Request> outMsg = std::make_shared<Request>();
+        outMsg->ParseFromString(msg->data());
+        if (outMsg->ask() == "participant") {
+            std::cout << "user entered as participant " << std::endl;
+            user->inVR = true;
+        }
+        else {
+            std::cout << "user entered but as spectator " << std::endl;
+            user->inVR = false;
+        }
         user->active = true;
     }
     else if (msg->endpoint() == "VR/Exit"){
         user->inVR = false;
+        user->active = false;
     }    
 
 }
@@ -409,7 +512,7 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
     
     std::shared_ptr<Response> respMsg = std::make_shared<Response>();
     respMsg->set_id(-30);
-    respMsg->set_type("new_user");
+    respMsg->set_type("userEntered");
     respMsg->set_answer(std::to_string(config->ID));
 
     
@@ -451,6 +554,19 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
         this->HandleUnsubscription(config,topic);
     }
 
+    std::shared_ptr<Response> respMsg = std::make_shared<Response>();
+    respMsg->set_id(-30);
+    respMsg->set_type("userExited");
+    respMsg->set_answer(std::to_string(config->ID));
+
+    
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    std::string data;
+    respMsg->SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Info");
+    this->send(config, outMsg);
+
 }
 
 void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> msg){
@@ -465,17 +581,57 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
     else if (msg->type() == "Info")
     {
         std::shared_ptr<Response> respMsg = std::make_shared<Response>();
-        respMsg->set_id(-30);
-        respMsg->set_type("info");
-        respMsg->set_answer(std::to_string(user->ID));
-
         
+        std::cout << "INFO REQUEST: " << msg->ask() << std::endl;
+
+        if (msg->ask() == "userID") {
+            respMsg->set_id(-30);
+            respMsg->set_type("userID");
+            respMsg->set_answer(std::to_string(user->ID));
+    
+            
+            RouterMessagePtr outMsg = std::make_shared<Router>();
+            std::string data;
+            respMsg->SerializeToString(&data);
+            outMsg->set_data(data);
+            outMsg->set_endpoint("Info");
+            this->send(user, outMsg);        
+        }
+        else if (msg->ask() == "userList") {
+            std::cout << "user List request" << std::endl;
+            std::string answer = "";
+            for (auto& iter : clientConfig) {
+                answer += std::to_string(iter.second->ID) + ";";
+            }
+            std::cout << "answer: " << answer << std::endl;
+            respMsg->set_id(-30);
+            respMsg->set_type("userList");
+            respMsg->set_answer(answer);
+        }
+
+        else if (msg->ask() == "activeUserList") {
+            std::cout << "active user List request\n" ;
+            std::string answer = "";
+            for (auto& iter : clientConfig) {
+                std::cout << "Possible -> " << iter.second->ID << iter.second->inVR << std::endl;
+                if (!iter.second->inVR) {continue;}
+                answer += std::to_string(iter.second->ID) + ";";
+            }
+            std::cout << "\tanswer: " << answer << std::endl;
+            respMsg->set_id(-30);
+            respMsg->set_type("activeUserList");
+            respMsg->set_answer(answer);
+        }
+        else {
+            std::cout << "Unknown Msg ask " << msg->ask();
+        }
+
         RouterMessagePtr outMsg = std::make_shared<Router>();
         std::string data;
         respMsg->SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("Info");
-        this->send(user, outMsg);        
+        this->send(user, outMsg);      
     }
 }
 

@@ -112,8 +112,8 @@ inline Model geom2model(const Geom &geom, bool setCollision){
     // collision and visual models are the same, so maybe make two of each ?
     // FIXME maybe there is a different way, look at sdf to xml converter
 
-    // Color or Material here
-    if (geom.has_rgba) {
+    // Material is treated as only diffuse for now
+    if (geom.has_rgba || geom.has_material) {
         model.mutable_material()->mutable_diffuse()->set_r(geom.rgba[0]);
         model.mutable_material()->mutable_diffuse()->set_g(geom.rgba[1]);
         model.mutable_material()->mutable_diffuse()->set_b(geom.rgba[2]);

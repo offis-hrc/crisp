@@ -1,0 +1,48 @@
+<mujoco model="pan">
+  <default>
+    <default class="visual">
+      <geom group="2" type="mesh" contype="0" conaffinity="0"/>
+    </default>
+    <default class="collision">
+      <geom group="3" type="mesh"/>
+    </default>
+  </default>
+
+  <extension>
+    <plugin plugin="mujoco.sdf.sdflib">
+      <instance name="sdf">
+        <config key="aabb" value="0"/>
+      </instance>
+    </plugin>
+  </extension>
+
+  <asset>
+    <material name="Material.001" specular="0.5" shininess="0.25" rgba="0.037212 0.037212 0.037212 1.000000"/>
+    <material name="Material.002" specular="0.5" shininess="0.0" rgba="0.495375 0.143644 0.066458 1.000000"/>
+    <material name="Material.003" specular="0.5" shininess="0.25" rgba="0.800000 0.800000 0.800000 1.000000"/>
+    <mesh file="pan_0.obj"/>
+    <mesh file="pan_1.obj"/>
+    <mesh file="pan_2.obj"/>
+
+    <mesh name="pan_collision" file="pan_0.obj">
+      <plugin instance="sdf"/>
+    </mesh>
+
+  </asset>
+  <worldbody>
+    <body name="pan">
+      <!-- <geom mesh="pan_0" material="Material.001" class="visual"/> -->
+      <!-- <geom mesh="pan_0" class="collision" pos="0 0 -0.0065"/> -->
+      
+        <geom type="sdf" material="Material.001" mesh="pan_0">
+        <plugin instance="sdf"/>
+      </geom>
+      
+      <geom mesh="pan_1" material="Material.003" class="visual"/>
+      <geom mesh="pan_2" material="Material.002" class="visual"/>
+      
+      <geom mesh="pan_1" class="collision"/>
+      <geom mesh="pan_2" class="collision"/>
+    </body>
+  </worldbody>
+</mujoco>

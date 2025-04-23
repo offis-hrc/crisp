@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://r4qa3aspedg2"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/World/VRSimOrigin.gd" id="1_6qg4m"]
+[ext_resource type="Script" uid="uid://byqqv42srgjcl" path="res://addons/VRSim/source/World/VRSimOrigin.gd" id="1_6qg4m"]
 
 [node name="VRSimOrigin" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)

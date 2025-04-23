@@ -7,11 +7,24 @@ import vrsim
 # start = time()
 # once = True
 
-def echo(msg):
-    print("==== I am in Python ====")
-    pprint(msg)
+val = True
 
-vrsim.subscribe("Collision/Get", echo)
+def echo(msg):
+    global val
+    print("==== I am in Python ====")
+    # pprint(msg)
+
+    outmsg = {
+        "id" : 1,
+        "type" : "Mushroom1",
+        "ask" : "-0.05,-0.05,-0.05,0"
+    }
+
+    val = not val
+
+    vrsim.send("Scene/Change", outmsg)
+
+vrsim.subscribe("Scene/Get", echo)
 
 # def _cb(msgs):
 

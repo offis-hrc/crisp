@@ -51,6 +51,7 @@ FetchContent_MakeAvailable(IXWebSocket json argparse)
 # -------------------------
 
 set (msgs
+    ${CMAKE_SOURCE_DIR}/messages/Time.proto
     ${CMAKE_SOURCE_DIR}/messages/Collision.proto
     ${CMAKE_SOURCE_DIR}/messages/Model.proto
     ${CMAKE_SOURCE_DIR}/messages/Pose.proto

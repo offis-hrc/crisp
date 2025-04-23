@@ -81,6 +81,7 @@ public:
         };
 
         m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
+        m_manager->connectInternalPhysics(this->getID(),"Scene/Change",cb);
         m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
         m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
         m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
@@ -197,6 +198,10 @@ public:
                 return this->handleSubscription(endpoint, callable);
             });
 
+            m.def("send", [this](std::string endpoint,  py::dict message) {
+                return this->handleSend(endpoint, message);
+            });
+
             py::module_::import("sys").attr("modules")["vrsim"] = m;
 
         } 
@@ -217,10 +222,10 @@ public:
                 std::string moduleName = interface->file.stem();
                 script = py::module::import(moduleName.c_str());
                 json_module = py::module::import("json");
+                
+
+                script.attr("__file__") = path;
     
-    
-                std::string json_str = R"({"name": "Alice", "age": 25})";
-                py::object py_dict = json_module.attr("loads")(json_str);
                 
             } catch (const py::error_already_set &e) {
                 std::cerr << "Python Error: " << e.what() << std::endl;
@@ -229,6 +234,18 @@ public:
 
         void handleSubscription(std::string endpoint, py::function callable){
             m_subs[endpoint].push_back(callable);
+        }
+
+        void handleSend(std::string endpoint, py::dict message){
+            // m_subs[endpoint].push_back(callable);
+            // std::cout << "Sending ...\n";
+
+            // py::print(message);
+            std::string sdata = json_module.attr("dumps")(message).cast<std::string>();
+            MsgPtr outMsg = WebSocketWrapper::JsonToMessage(endpoint, sdata);
+            // std::cout << "As Msg \n" << outMsg->DebugString() << std::endl;
+            interface->send(outMsg, endpoint);
+
         }
 
         void handleBuffer() {

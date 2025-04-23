@@ -12,7 +12,7 @@ namespace Backbone {
 class Backbone;
 
 // allows for modifications to the message by internal 
-using MsgPtr = std::shared_ptr<google::protobuf::Message>;
+// using MsgPtr = std::shared_ptr<google::protobuf::Message>;
 using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
 typedef rocket::signal<void()> EngineConnectionSignal;
  
@@ -34,6 +34,7 @@ public:
     // void connectInternal(const Backbone*, std::string endpoint, EventCallback cb);
     // void connectInternal(const Backbone*, std::string sender,std::string endpoint, EventCallback cb);
     void connectInternalPhysics(int recipient,std::string endpoint, InternalModifieCallback cb);
+    void connectInternal(int recipient, std::string endpoint, InternalModifieCallback cb);
 
     void start();
 
@@ -85,6 +86,9 @@ public:
 
         // message was blocked by internal callback
         if (!message){return;}
+
+        // std::cout << "From ["<<sender<<"] "<< endpoint << std::endl;
+        // std::cout << message->DebugString() << std::endl;
 
         RouterMessagePtr outMsg = std::make_shared<Router>();
         std::string data;

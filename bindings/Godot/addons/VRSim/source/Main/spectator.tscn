@@ -1,0 +1,8 @@
+[gd_scene load_steps=2 format=3 uid="uid://dh5lb4uas5om5"]
+
+[ext_resource type="Script" uid="uid://df5q8we4uq3gc" path="res://addons/VRSim/source/Main/spectator.gd" id="1_ep7oh"]
+
+[node name="Spectator" type="Node3D"]
+script = ExtResource("1_ep7oh")
+
+[node name="requestTimer" type="Timer" parent="."]

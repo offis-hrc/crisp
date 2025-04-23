@@ -50,7 +50,7 @@ func _ready():
 
 
 func _on_info(msg : Dictionary):
-	if msg["type"] == "new_user" or msg["type"] == "info":
+	if msg["type"] == "new_user" or msg["type"] == "userID":
 		clientID = int(msg["answer"])
 		connected.emit()
 
@@ -61,8 +61,9 @@ func start():
 	_socket.url = settings.url
 	_socket.port = settings.port
 	_socket.participant = settings.participant
-	if Engine.is_editor_hint():
-		_socket.participant = true
+	Debugger.log("CONNECTING WITH " + str(settings.participant))
+	#if Engine.is_editor_hint():
+		#_socket.participant = true
 	#var socket_addr = "{tls}://{url}{port}".format({
 		#"tls" : "wss" if _socket.tls else "ws",
 		#"url" : _socket.url,
@@ -102,6 +103,9 @@ func subscribe(endpoint : String, callback : Callable):
 # ======================
 var last_t = Time.get_ticks_msec()
 
+func isConnected():
+	return _socket.isConnected()
+
 func _process(delta):
 	if not _socket.isConnected():
 		if last_connected:
@@ -115,7 +119,7 @@ func _process(delta):
 		var msg = {
 			"id" : "77",
 			"type" : "Info",
-			"ask" : ""
+			"ask" : "userID"
 		}
 		send("Request",msg)
 	

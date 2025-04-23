@@ -92,7 +92,7 @@ public:
                 controllerInfos.push_back(info);
                 // std::cout << "Found controller " << ptr->name << std::endl;
             }
-            std::cout << "Body: " << ptr->full_name << std::endl;
+            // std::cout << "Body: " << ptr->full_name << std::endl;
             const int geomnum = m->body_geomnum[bodyid]; 
             if (geomnum >= 1) {
                 const int startaddr = m->body_geomadr[bodyid];
@@ -320,6 +320,8 @@ public:
     NodePtr find(const std::string name){
         std::map<int,NodePtr>::iterator it; 
         for (it = nodes.begin(); it != nodes.end(); it++){
+            if (!it->second) {continue;}
+            // std::cout << name << " == " << it->second->full_name << std::endl;
             if (it->second->name == name || it->second->full_name == name){
                 return it->second;
                 break;
@@ -543,15 +545,22 @@ private:
         geom.full_name = getScopedName(node) + "::" + geom.name;
         geom.bodyid = bodyid;
         geom.geomid = id;
-        std::cout << " Geom: " << geom.full_name << std::endl;
+        // std::cout << " Geom: " << geom.full_name << std::endl;
         // std::cout << "  But name is " << getName(id, mjOBJ_GEOM) << std::endl;
-
-        if (m->geom_matid[geom.geomid] == -1){
+        geom.matid = m->geom_matid[geom.geomid];
+        if (geom.matid == -1){
             geom.has_rgba = true;
             geom.rgba[0] =  m->geom_rgba[geom.geomid*4 + 0];
             geom.rgba[1] =  m->geom_rgba[geom.geomid*4 + 1];
             geom.rgba[2] =  m->geom_rgba[geom.geomid*4 + 2];
             geom.rgba[3] =  m->geom_rgba[geom.geomid*4 + 3];
+        }
+        else {
+            geom.has_material = true;
+            geom.rgba[0] =  m->mat_rgba[geom.matid*4 + 0];
+            geom.rgba[1] =  m->mat_rgba[geom.matid*4 + 1];
+            geom.rgba[2] =  m->mat_rgba[geom.matid*4 + 2];
+            geom.rgba[3] =  m->mat_rgba[geom.matid*4 + 3];
         }
 
         geom.size[0] = static_cast<float>(m->geom_size[id*3]);
@@ -690,7 +699,7 @@ private:
             oss << "Name:       " << geom.full_name << std::endl;
             oss << "Type:       " << t << std::endl;
             oss << "Size:       [" << geom.size[0] << ", " << geom.size[1] << ", " << geom.size[2] << "]" << std::endl;
-            oss << "Material:   " << geom.material << std::endl;
+            // oss << "Material:   " << geom.material << std::endl;
             oss << "----------------------" << std::endl;
             std::cout << oss.str() << std::endl;
             // socket->log(oss.str());

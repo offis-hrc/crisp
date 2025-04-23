@@ -37,7 +37,7 @@ func _ready():
 	
 	join_btn.button_up.connect(_on_join_btn)
 	join_btn.text = "Join"
-	
+	join_btn.disabled = false
 	spectate_btn.button_up.connect(_on_spectate_btn)
 	# Debug test
 	# on_connect_btn()
@@ -49,6 +49,10 @@ var port_active = false
 func _on_spectate_btn(toggle):
 	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 	settings.participant = not toggle
+	var t = "Spectator"
+	if settings.participant:
+		t = "Participant"
+	Debugger.log("Changing type to ", t)
 	ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
 
 func _on_url_btn():
@@ -84,9 +88,13 @@ func _on_port_btn():
 var connecting = false
 func _on_connect_btn():
 	if not connecting:
-		connecting = true
-		VRSimSocket.start()
-		connect_btn.text = "Connecting ..."
+		if VRSimSocket.isConnected():
+			Debugger.log("Already connected")
+			_on_connect()
+		else:
+			connecting = true
+			VRSimSocket.start()
+			connect_btn.text = "Connecting ..."
 	else:
 		connecting = false
 		VRSimSocket.stop()
@@ -102,7 +110,7 @@ func _on_disconnect():
 	connect_btn.text = "Connect"
 	connect_valid.color = Color.RED
 	user_text.text = "User [ ]"
-	join_btn.disabled = true
+	#join_btn.disabled = true
 
 func _on_keybord(key):
 	#print("Keyboard key, ", key)
@@ -147,4 +155,11 @@ func _port_key(key):
 
 func _on_join_btn():
 	join_btn.text = "loading..."
+	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+	var type = "participant" 
+	if not settings.participant:
+		type = "spectator" 
+	var msg = {"id" : 77, "type" : "VR/Enter", "ask" : type}
+	VRSimSocket.send("VR/Enter", msg)
+	Debugger.log("entering as " + type)
 	SignalBus.changeScene.emit("sim")

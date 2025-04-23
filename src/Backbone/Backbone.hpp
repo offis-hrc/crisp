@@ -35,6 +35,10 @@ public:
             &Backbone::userExitVRCallback, this
         ));
 
+        m_manager->namedEndpoints()["Scene/Change"].connect(Backbone::createMessageSerializer<Request>(
+            &Backbone::onChangeScene, this
+        ));
+
         m_manager->namedEndpoints()["Pose/Set"].connect(Backbone::createMessageSerializer<Pose>(
             &Backbone::setPose, this
         ));
@@ -127,6 +131,8 @@ public:
     
     // custom signal user changed
     virtual void userConfigChangeCallback(UserConfigPtr oldConfig, UserConfigPtr newConfig){};
+
+    virtual void onChangeScene(UserConfigPtr user, std::shared_ptr<Request> msg) {}
 
     // functions to set Poses of a model in the Simulation
     // Endpoint [Pose/Set]

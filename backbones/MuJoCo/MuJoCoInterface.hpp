@@ -10,6 +10,7 @@
 #include "Pose.pb.h"
 #include "Router.pb.h"
 #include "Collision.pb.h"
+#include "Time.pb.h"
 
 namespace Backbone {
 
@@ -48,12 +49,22 @@ public:
         }
 
         this->endpointEvents["Scene/Get"].connect([this](RouterMessagePtr msg){this->onSceneMsg(msg);});
-        
+        this->endpointEvents["Scene/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<Request>(msg);});
         this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<PoseArray>(msg);});
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
         this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
         this->endpointEvents["Collision/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["Time"].connect([this](RouterMessagePtr msg){this->forwardMessage<Time>(msg);});
+
+        
+        InternalModifieCallback sceneChange = [&] (const std::string& endpoint, MsgPtr msg) {
+            if (!msg) {return;}
+            this->onChangeScene(nullptr, std::static_pointer_cast<Request>(msg));
+            return;
+        };
+        m_manager->connectInternal(this->getID(),"Scene/Change",sceneChange);
+
         // this->endpointEvents["Collision/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
         // this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
@@ -252,12 +263,30 @@ private:
 
     }
 
+    void onChangeScene(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
+        RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();
+        std::string msgData;
+        msg->SerializeToString(&msgData);
+        outMsg->set_endpoint("Scene/Change");
+        outMsg->set_data(msgData);
+
+        std::string outData;
+        outMsg->SerializeToString(&outData);
+
+
+        for (auto s : socket->getClients()){
+            s->sendBinary(outData);
+        }        
+    }
+
     void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
         
         // doesnt have hands
-        if (client2repr[user->ID] < 0){return;}
+        // std::cout << "Hand" << user->ID << "  " << client2repr.size() << std::endl;
+        if (user->ID >= client2repr.size() || !user || !msg) {return;}
+        if (client2repr.at(user->ID) < 0){return;}
 
-        msg->set_userid(client2repr[user->ID]);
+        msg->set_userid(client2repr.at(user->ID) );
         std::string msgData;
         msg->SerializeToString(&msgData);
         
@@ -276,8 +305,12 @@ private:
 
     void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
         // vrsim as mopdel name signifies that it is from a controller or body representation
+        // std::cout << "Skel" << user->ID << "  " << client2repr.size() << (user->ID > client2repr.size()) << std::endl;
+        if (user->ID >= client2repr.size() || !user || !msg) {return;}
+        if (client2repr.at(user->ID) < 0){return;}
+
         if (msg->model() == "vrsim"){
-            std::string prefix =  "vrsim_" + std::to_string(client2repr[user->ID]) + "_";
+            std::string prefix =  "vrsim_" + std::to_string(client2repr.at(user->ID)) + "_";
             for (int i=0;i<msg->bones_size(); i++){
                 msg->mutable_bones(i)->set_name(prefix + msg->bones(i).name());
             }

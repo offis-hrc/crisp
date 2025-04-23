@@ -9,7 +9,7 @@ extends Node3D
 var is_right := false
 var side_name = "Left"
 var origin : Node3D
-
+var id  : int = -1
 #@onready var ghostHandRoot := $"../GhostModel"
 #@onready var ghostHandMesh : MeshInstance3D = $"../GhostModel/Armature/Skeleton3D/mesh_Hand_Nails_low_R"
 
@@ -39,18 +39,25 @@ func _onInfo(msg : Dictionary):
 	pass
 
 # TODO create Hand message
-var c = 0
-var t = Time.get_ticks_msec()
+#var c = 0
+#var t = Time.get_ticks_msec()
 func _onHandMsg(msg : VRSimMessages.HandState):
+	
+	#FIXME use clientID to get the correct hand msg
+	#This seems currently broken as the mujoc interface 
+	#doesnt handle back transfer of repr id to client id
+	if self.id == -1 and VRSimSocket.clientID != -1 :
+		self.id = VRSimSocket.clientID
+	
 	# TODO reanable when proper hand spawning is implemented in mujoco
-	#if msg.id != VRSimSocket.clientID:
+	#if msg.id != self.id or msg.right != is_right:
 		#return
 	
-	c += 1
+	#c += 1
 	
 	#print(msg)
-	if msg.right != is_right:
-		return
+	#if msg.right != is_right:
+		#return
 		
 	var quat :Quaternion= msg.pose.basis.get_rotation_quaternion()
 

@@ -41,6 +41,8 @@ var _offset_rotation := Transform3D.IDENTITY
 
 var bones : Array[BoneAttachment3D]
 
+@export var id : int = -1
+
 #@export var debug_do : bool: 
 	#set(value): debug_spawn()
 #
@@ -267,8 +269,11 @@ func _send_hand_state():
 	# TODO change interaction to signals, so that a interactable object could implement
 	# custom middleware logic
 	
+	if self.id == -1 and VRSimSocket.clientID != -1 :
+		self.id = VRSimSocket.clientID
+	
 	var msg = {
-		"userID" : VRSimSocket.clientID,
+		"userID" : self.id,
 		"right" : is_right,
 		"pose" : VRSimMessages.TransformToMsg(pose_t, "hand"),
 		"anchor" : VRSimMessages.TransformToMsg(interaction.grabPoint.global_transform,"grabPoint")

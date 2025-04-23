@@ -28,6 +28,25 @@ void BackboneManager::start() {
 //     m_socket->enpointEvents[endpoint].connect(cb);
 // }
 
+void BackboneManager::connectInternal(int recipient, std::string endpoint, InternalModifieCallback cb) {
+    if (recipient >= m_backbones.size()) {
+        std::cerr << "No backbone with ID ["<<recipient<<"]"<< std::endl; 
+        return;
+    }
+
+    std::shared_ptr<Backbone> recipient_bb = m_backbones[recipient];
+    
+    // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
+
+    InternalSubscriber sub;
+    sub.endpoint = endpoint;
+    sub.sender = nullptr;
+    sub.recipient = recipient_bb;
+    sub.cb = cb;
+
+    m_interalSubs[endpoint].push_back(std::move(sub));
+}
+
 void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint, InternalModifieCallback cb) {
     std::shared_ptr<Backbone> sender_bb = getPhysicsEngine();
     if (!sender_bb) {
@@ -81,6 +100,7 @@ MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, Msg
     
 
     // std::cout << "internal routing callback " << endpoint << std::endl;
+
 
     auto subs = m_interalSubs.find(endpoint);
     if (subs == m_interalSubs.end()){return msg;}

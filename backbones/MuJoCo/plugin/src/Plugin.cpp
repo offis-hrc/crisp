@@ -8,6 +8,7 @@
 #include <mujoco/mjvisualize.h>
 #include <mujoco/mujoco.h>
 
+#include "Time.pb.h"
 
 #include  <iostream>
 #include <fstream>
@@ -83,7 +84,7 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
         int port =  std::stoi(mj_getPluginConfig(m, instance, "port"));
         std::string url = mj_getPluginConfig(m, instance, "url");
 
-        socket = std::make_shared<websockets::Websocket>();
+        socket = std::make_shared<websockets::Websocket>(d);
         // socket->setURL("192.168.2.34");
         socket->setPort(port);
         socket->setURL(url);
@@ -94,7 +95,7 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
         editor = std::make_shared<SceneEditor>(m,d,socket,tree);
         is_running = true;
         instant_count = 0;
-        // std::cout << "Init done" << std::endl;
+        std::cout << "Init done" << std::endl;
     }
     instant_count += 1;
 }
@@ -150,6 +151,17 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
     
     auto now = std::chrono::high_resolution_clock::now();
     
+    mjtNum time = d->time;
+    vrsim::msgs::Time msg;
+    msg.set_time((uint64_t)(time * 1e+6));
+    std::string data;
+    // std::cout << "simtime: " << msg.time() << std::endl;
+    msg.SerializeToString(&data);
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Time");
+    socket->send(outMsg);
+
     auto t = std::chrono::duration_cast<std::chrono::microseconds>(now - lasthighFreqUpdate);
     if (t >= periodHighFreq){
         socket->update();
@@ -162,6 +174,9 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
         lastSendScene = now;
         this->sendSceneMsg(m,d);
         
+        // // for some reason crashes when i remove it?    
+        // editor->debug();
+    
     }
     t = std::chrono::duration_cast<std::chrono::microseconds>(now - lastSendPose);
     if (t >= periodPose){

@@ -36,6 +36,8 @@ using EventCallback = std::function<void(UserConfigPtr, RouterMessagePtr)>;
 typedef rocket::signal<void(UserConfigPtr,RouterMessagePtr)> EventSignal;
 typedef rocket::signal<void(UserConfigPtr,const std::string)> EventSignalJson;
 
+using MsgPtr = std::shared_ptr<google::protobuf::Message>;
+
 using namespace vrsim::msgs;
 
 class WebSocketWrapper {
@@ -66,8 +68,10 @@ public:
     EventSignal generalEvent;
     std::map<std::string,EventSignal> enpointEvents;
 
-    std::string MessageToJson(RouterMessagePtr msg);
-    RouterMessagePtr JsonToMessage(std::string msg);
+    static std::string MessageToJson(RouterMessagePtr msg);
+    static RouterMessagePtr JsonToMessage(std::string msg);
+    static MsgPtr JsonToMessage(std::string endpoint, std::string msg);
+
 
     void sendInternal(UserConfigPtr user, RouterMessagePtr msg);
 
