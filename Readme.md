@@ -44,6 +44,9 @@ cd ../..
 python3 run.py
 ```
 
+# Documentation
+
+More detailed documentation can be found in [documentation/Documentation.md](documentation/Documentation.md)
 
 # Interfaces
 
