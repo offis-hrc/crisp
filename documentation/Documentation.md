@@ -266,7 +266,7 @@ class FellOnFloor(CollisionCheck):
 
 The history of the scores can later be plotted with the \`\`timeline.py\`\` script in the ScoringSystem folder. An example history can look like this:
 
-![ScoringPlot (2).png](.attachments.13096518/ScoringPlot%20%282%29.png)
+![Scoring Plot](.attachments.13096518/ScoringPlot.png)
 
 # Messages
 
