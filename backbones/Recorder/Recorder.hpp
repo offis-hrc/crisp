@@ -1,5 +1,7 @@
 #pragma once
 
+#define NOMINMAX
+
 #include <memory>
 #include <fstream>
 #include <vector>
@@ -11,10 +13,10 @@
 #include <google/protobuf/io/zero_copy_stream_impl.h>
 #include <google/protobuf/util/delimited_message_util.h>
 
-#include "Websocket/UserConfig.hpp"
-#include "Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Websocket/UserConfig.hpp"
+#include "Crisp/Websocket/WebSocketWrapper.hpp"
 
-#include "Backbone/Backbone.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 #include "Router.pb.h"
 #include "Time.pb.h"
 
@@ -22,21 +24,73 @@
 
 namespace Backbone {
 
-class Recorder : public Backbone {
+class Recorder : public BaseBackbone {
 public:
-    Recorder(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer) {};
+    Recorder(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer) {};
     
     std::string getName() {return "Recorder";}
 
     void setFile(fs::path file) {this->file = file;}
     
     enum Mode {
-        REPLAY,
-        RECORD_ENGINE,
-        RECORD_CLIENT,
-        RECORD_BOTH,
+        REPLAY,         //=0
+        RECORD_ENGINE,  //=1
+        RECORD_CLIENT,  //=2
+        RECORD_BOTH,    //=3
     };
     
+    static void dumpInfo(fs::path path) {
+        std::ifstream input;
+        input.open(path, std::ios::in | std::ios::binary);
+        std::unique_ptr<google::protobuf::io::IstreamInputStream> input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&input);
+
+        bool done = false;
+        bool clean_eof;
+
+        // INFOS
+        // Length in seconds
+        // number messages
+
+        size_t count = 0;
+        
+        bool has_start_time = false;
+        uint64_t start_time = 0;
+        uint64_t end_time = 0;
+
+        while(!done){
+            auto msg = std::make_shared<Router>();
+            bool ok = google::protobuf::util::ParseDelimitedFromZeroCopyStream(
+                msg.get(), input_stream.get(), &clean_eof
+            );
+            if (!ok && !clean_eof) {
+                std::cout << "[ERROR] Failed to parse message. clean_eof: " << clean_eof << std::endl;
+                std::cout << "[INFO] Stream state - EOF: " << input.eof()
+                << ", Fail: " << input.fail()
+                << ", Bad: " << input.bad()
+                << ", Position: " << input.tellg()
+                << std::endl;
+                break;
+            }
+            if (clean_eof) {
+                break;
+            }
+
+            if (!has_start_time){
+                has_start_time = true;
+                start_time = msg->timestamp();
+            }
+            else {
+                end_time = msg->timestamp();
+            }
+            count++;
+            // std::cout << msg->endpoint() << std::endl;
+        }
+        std::cout << "== ["<<path.filename()<<"] =="<< std::endl;
+        std::cout << "\t Message count: " << count << std::endl;
+        double elapsed = ((double)end_time - (double)start_time)*1e-6;
+        std::cout << "\t Recording length: " << elapsed << " s" << std::endl;
+    }
+
     void setMode(Mode mode){this->mode = mode;}
 
     bool isConnected() override {return true;}

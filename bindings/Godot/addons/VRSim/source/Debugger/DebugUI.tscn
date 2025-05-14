@@ -1,8 +1,8 @@
 [gd_scene load_steps=4 format=3 uid="uid://de4sc3wxr0nry"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/Debugger/DebugUI.gd" id="1_5xrwg"]
-[ext_resource type="Script" path="res://addons/VRSim/source/Debugger/DebugSettings.gd" id="2_28sr3"]
-[ext_resource type="Script" path="res://addons/VRSim/source/Debugger/StatisticsUI.gd" id="3_hubtu"]
+[ext_resource type="Script" uid="uid://f83oudg4lov" path="res://addons/VRSim/source/Debugger/DebugUI.gd" id="1_5xrwg"]
+[ext_resource type="Script" uid="uid://cgtdpyndoh5qf" path="res://addons/VRSim/source/Debugger/DebugSettings.gd" id="2_28sr3"]
+[ext_resource type="Script" uid="uid://bylr7b18wl4wh" path="res://addons/VRSim/source/Debugger/StatisticsUI.gd" id="3_hubtu"]
 
 [node name="DebugUi" type="CanvasLayer"]
 
@@ -67,16 +67,24 @@ visible = false
 layout_mode = 2
 script = ExtResource("2_28sr3")
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Container/MarginContainer/VBoxContainer/Settings"]
+[node name="GridContainer" type="GridContainer" parent="Container/MarginContainer/VBoxContainer/Settings"]
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0
+columns = 2
 
-[node name="Label" type="Label" parent="Container/MarginContainer/VBoxContainer/Settings/HBoxContainer"]
+[node name="FingerTrackingLabel" type="Label" parent="Container/MarginContainer/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+text = "Use Finger-Tracking"
+
+[node name="FingerTrackingSetting" type="CheckButton" parent="Container/MarginContainer/VBoxContainer/Settings/GridContainer"]
+layout_mode = 2
+
+[node name="CollisionLabel" type="Label" parent="Container/MarginContainer/VBoxContainer/Settings/GridContainer"]
 layout_mode = 2
 text = "Show Collision Shapes"
 
-[node name="CheckButton" type="CheckButton" parent="Container/MarginContainer/VBoxContainer/Settings/HBoxContainer"]
+[node name="CollisionSetting" type="CheckButton" parent="Container/MarginContainer/VBoxContainer/Settings/GridContainer"]
 layout_mode = 2
 
 [node name="Statistics" type="Control" parent="Container/MarginContainer/VBoxContainer"]

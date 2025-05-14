@@ -42,10 +42,10 @@
 
 namespace Backbone {
 
-class GazeboClassicInterface : public Backbone {
+class GazeboClassicInterface : public BaseBackbone {
 public:
 
-    GazeboClassicInterface(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer){};
+    GazeboClassicInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
 
     std::string getName() {return "Gazebo-Classic";}
 
@@ -96,7 +96,7 @@ public:
         this->node.reset(new gazebo::transport::Node());
         this->node->Init();
 
-        std::cout  << "Connected to Gazebo Classic Backend" << std::endl;
+        std::cout  << "Connected to Gazebo Classic Backbone" << std::endl;
     
         this->responseSub = this->node->Subscribe("~/response", &GazeboClassicInterface::ResponseCallback, this);
         this->poseUpdateSub = this->node->Subscribe("~/pose/info", &GazeboClassicInterface::PoseInfoCallback, this);

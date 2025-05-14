@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
 
-project(VRSim-GazeboClassic)
+project(Crisp-GazeboClassic)
 
 include(FetchContent)
 

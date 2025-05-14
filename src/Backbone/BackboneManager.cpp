@@ -1,9 +1,9 @@
-#include "BackboneManager.hpp"
-#include "Backbone.hpp"
+#include "Crisp/Backbone/BackboneManager.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 
 using namespace Backbone;
 
-void BackboneManager::registerBackbone(std::shared_ptr<Backbone> bb){
+void BackboneManager::registerBackbone(std::shared_ptr<BaseBackbone> bb){
     if (bb->isPhysicsEngine() && getPhysicsEngine()){
         std::cerr << "Cant run two physics Interfaces" << std::endl;
         exit(EXIT_FAILURE);
@@ -19,14 +19,10 @@ void BackboneManager::registerBackbone(std::shared_ptr<Backbone> bb){
 
 void BackboneManager::start() {
     for (auto bb : m_backbones){
+        bb->pre_start();
         bb->start();
     }
 }
-
-// void BackboneManager::connect(std::string endpoint, EventCallback cb){
-//     std::cout << "connecting to " << endpoint << std::endl;
-//     m_socket->enpointEvents[endpoint].connect(cb);
-// }
 
 void BackboneManager::connectInternal(int recipient, std::string endpoint, InternalModifieCallback cb) {
     if (recipient >= m_backbones.size()) {
@@ -34,7 +30,7 @@ void BackboneManager::connectInternal(int recipient, std::string endpoint, Inter
         return;
     }
 
-    std::shared_ptr<Backbone> recipient_bb = m_backbones[recipient];
+    std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
     
     // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
 
@@ -48,7 +44,7 @@ void BackboneManager::connectInternal(int recipient, std::string endpoint, Inter
 }
 
 void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint, InternalModifieCallback cb) {
-    std::shared_ptr<Backbone> sender_bb = getPhysicsEngine();
+    std::shared_ptr<BaseBackbone> sender_bb = getPhysicsEngine();
     if (!sender_bb) {
         std::cerr << "No Physics Engine Found found" << std::endl;
         return;
@@ -59,7 +55,7 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
         return;
     }
 
-    std::shared_ptr<Backbone> recipient_bb = m_backbones[recipient];
+    std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
     
     // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
 
@@ -73,8 +69,8 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
 }
 
 // void BackboneManager::connectInternal(std::string recipient, std::string sender,std::string endpoint, EventCallback cb) {
-//     std::shared_ptr<Backbone> sender_bb = getByName(sender);
-//     std::shared_ptr<Backbone> recipient_bb = getByName(recipient);
+//     std::shared_ptr<BaseBackbone> sender_bb = getByName(sender);
+//     std::shared_ptr<BaseBackbone> recipient_bb = getByName(recipient);
 //     if (!sender_bb) {
 //         std::cerr << "Sender ["<<sender<<"] not found" << std::endl;
 //         return;
@@ -115,7 +111,7 @@ MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, Msg
     return msg;
 }
 
-std::shared_ptr<Backbone::Backbone> BackboneManager::getPhysicsEngine(){
+std::shared_ptr<BaseBackbone> BackboneManager::getPhysicsEngine(){
     for (auto bb : m_backbones) {
         if (bb->isPhysicsEngine()) {
             return bb;
@@ -124,7 +120,7 @@ std::shared_ptr<Backbone::Backbone> BackboneManager::getPhysicsEngine(){
     return nullptr;
 }
 
-std::shared_ptr<Backbone::Backbone> BackboneManager::getByName(std::string name) {
+std::shared_ptr<BaseBackbone> BackboneManager::getByName(std::string name) {
     for (auto bb : m_backbones) {
         if (bb->getName() == name) {
             return bb;

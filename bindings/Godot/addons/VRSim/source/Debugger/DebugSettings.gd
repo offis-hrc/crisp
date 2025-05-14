@@ -1,9 +1,22 @@
 extends Control
 
-@onready var collisionShapeBtn : CheckButton = $HBoxContainer/CheckButton
+@onready var fingerTrackingBtn : CheckButton = $GridContainer/FingerTrackingSetting
+@onready var collisionShapeBtn : CheckButton = $GridContainer/CollisionSetting
 
 func _ready():
 	collisionShapeBtn.toggled.connect(_on_show_collisionShapes)
+	call_deferred("do_setup")
+
+func do_setup():
+	var main = null
+	for c in get_tree().root.get_children():
+		if c is Node3D and c.name == "Main":
+			main = c
+	if not main:
+		return
+
+	print("Found main: ", main)
+	print(main.openxr_interface)
 	
 func _on_show_collisionShapes(value):
 	var tree = get_tree()
@@ -21,5 +34,3 @@ func _on_show_collisionShapes(value):
 					parent.add_child(node)
 			node_stack.append_array(node.get_children())
 	
-	#if value:
-		#EngineDebugger.

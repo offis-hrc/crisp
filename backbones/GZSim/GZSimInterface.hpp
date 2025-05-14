@@ -50,10 +50,10 @@ void cb(const google::protobuf::Message &_msg,
   std::cout << _msg.DebugString() << std::endl;
 }
 
-class GZSimInterface : public Backbone {
+class GZSimInterface : public BaseBackbone {
 public:
 
-    GZSimInterface(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer){};
+    GZSimInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
 
     std::string getName() {return "GZSim";}
 

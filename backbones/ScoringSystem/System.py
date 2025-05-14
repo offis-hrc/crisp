@@ -1,6 +1,6 @@
 import time
 import threading
-import vrsim
+import crisp
 import numpy as np
 import json
 import os
@@ -50,9 +50,9 @@ class CollisionCheck():
         self.model2 = model2
 
         if self.model2 == None:
-            vrsim.subscribe("Collision/Get", self._cbNone)
+            crisp.subscribe("Collision/Get", self._cbNone)
         else:
-            vrsim.subscribe("Collision/Get", self._cb)
+            crisp.subscribe("Collision/Get", self._cb)
 
     def _cb(self,msg):
         for collision in msg["collision"]:
@@ -98,9 +98,9 @@ class PositionCheck():
         self.model2 = model2
 
         if self.model2 == None:
-            vrsim.subscribe("PoseArray/Get", self._cbNone)
+            crisp.subscribe("PoseArray/Get", self._cbNone)
         else:
-            vrsim.subscribe("PoseArray/Get", self._cb)
+            crisp.subscribe("PoseArray/Get", self._cb)
 
     last_pos1 = np.array([0,0,0])
     last_pos2 = np.array([0,0,0])

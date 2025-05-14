@@ -1,0 +1,52 @@
+[gd_scene load_steps=19 format=3 uid="uid://c04elfq8rijx8"]
+
+[ext_resource type="Script" uid="uid://bx3occss1voli" path="res://addons/VRSim/source/Controller/HandTracking.gd" id="1_r0fl8"]
+[ext_resource type="PackedScene" uid="uid://dabmoo0spa6vg" path="res://addons/VRSim/addons/hand_pose_detector/hands/RightHandHumanoid.gltf" id="2_4kval"]
+[ext_resource type="PackedScene" uid="uid://bh8isvqs258cp" path="res://addons/VRSim/addons/hand_pose_detector/hand_pose_controller.tscn" id="3_r0fl8"]
+[ext_resource type="Script" uid="uid://kke328b2vkeg" path="res://addons/VRSim/addons/hand_pose_detector/hand_pose_action.gd" id="4_ckml8"]
+[ext_resource type="Script" uid="uid://chy6k7n1fdwgu" path="res://addons/VRSim/addons/hand_pose_detector/hand_pose_action_map.gd" id="5_0dhy6"]
+[ext_resource type="Script" uid="uid://c0cugtep1ffft" path="res://addons/VRSim/addons/hand_pose_detector/hand_pose.gd" id="6_bgxfs"]
+[ext_resource type="Resource" uid="uid://sy66yqr1xila" path="res://addons/VRSim/addons/hand_pose_detector/poses/thumbs_up.tres" id="7_r1qfq"]
+[ext_resource type="Resource" uid="uid://ra50ueubhepa" path="res://addons/VRSim/addons/hand_pose_detector/poses/point_thumb_up.tres" id="8_bdh85"]
+[ext_resource type="Resource" uid="uid://ceofxcl7q122" path="res://addons/VRSim/addons/hand_pose_detector/poses/point.tres" id="9_71fuw"]
+[ext_resource type="Resource" uid="uid://dgl2b6ftbpnrx" path="res://addons/VRSim/addons/hand_pose_detector/poses/peace_sign.tres" id="10_8evro"]
+[ext_resource type="Resource" uid="uid://dhbqusuodrl3r" path="res://addons/VRSim/addons/hand_pose_detector/poses/fist.tres" id="11_3r0rd"]
+[ext_resource type="Resource" uid="uid://xghyj4mh4av2" path="res://addons/VRSim/addons/hand_pose_detector/poses/spock.tres" id="12_p41dw"]
+[ext_resource type="Resource" uid="uid://c5pg3bqcsep5y" path="res://addons/VRSim/addons/hand_pose_detector/poses/metal.tres" id="13_x37be"]
+[ext_resource type="Resource" uid="uid://n6qmsq57l1g4" path="res://addons/VRSim/addons/hand_pose_detector/poses/index_pinch.tres" id="14_drcl2"]
+[ext_resource type="Script" uid="uid://csjgq8ss5o3ut" path="res://addons/VRSim/addons/hand_pose_detector/hand_pose_set.gd" id="15_dmrts"]
+
+[sub_resource type="Resource" id="Resource_bgxfs"]
+script = ExtResource("4_ckml8")
+pose = ExtResource("11_3r0rd")
+action_type = 0
+action_name = "fist"
+metadata/_custom_type_script = "uid://kke328b2vkeg"
+
+[sub_resource type="Resource" id="Resource_r1qfq"]
+script = ExtResource("5_0dhy6")
+actions = Array[ExtResource("4_ckml8")]([SubResource("Resource_bgxfs")])
+metadata/_custom_type_script = "uid://chy6k7n1fdwgu"
+
+[sub_resource type="Resource" id="Resource_ujwou"]
+script = ExtResource("15_dmrts")
+poses = Array[ExtResource("6_bgxfs")]([ExtResource("7_r1qfq"), ExtResource("8_bdh85"), ExtResource("9_71fuw"), ExtResource("10_8evro"), ExtResource("11_3r0rd"), ExtResource("12_p41dw"), ExtResource("13_x37be"), ExtResource("14_drcl2")])
+
+[node name="RightHand" type="XRNode3D" node_paths=PackedStringArray("handPoseController")]
+tracker = &"/user/hand_tracker/right"
+script = ExtResource("1_r0fl8")
+is_right = true
+handPoseController = NodePath("HandPoseController")
+
+[node name="RightHandHumanoid2" parent="." instance=ExtResource("2_4kval")]
+
+[node name="XRHandModifier3D" type="XRHandModifier3D" parent="RightHandHumanoid2/RightHandHumanoid/Skeleton3D" index="1"]
+hand_tracker = &"/user/hand_tracker/right"
+
+[node name="HandPoseController" parent="." instance=ExtResource("3_r0fl8")]
+controller_tracker_name = "/user/hand_pose_controller/right"
+controller_action_map = SubResource("Resource_r1qfq")
+hand_tracker_name = "/user/hand_tracker/right"
+hand_pose_set = SubResource("Resource_ujwou")
+
+[editable path="RightHandHumanoid2"]

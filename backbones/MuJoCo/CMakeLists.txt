@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.11 FATAL_ERROR)
 
-project(VRSim-MuJoCo)
+project(Crisp-MuJoCo)
 
 FetchContent_Declare(
     IXWebSocket

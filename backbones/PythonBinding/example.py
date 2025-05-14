@@ -1,5 +1,5 @@
 from pprint import pprint
-import vrsim
+import crisp
 # import numpy as np
 # from EventManager import *
 # from time import time
@@ -22,16 +22,16 @@ def echo(msg):
 
     val = not val
 
-    vrsim.send("Scene/Change", outmsg)
+    crisp.send("Scene/Change", outmsg)
 
-vrsim.subscribe("Scene/Get", echo)
+crisp.subscribe("Scene/Get", echo)
 
 # def _cb(msgs):
 
 #     for collision in msgs["collision"]:
 #         n1 :str= collision["model1"]["name"]
 #         n2 :str= collision["model2"]["name"]
-#         if n1.startswith("vrsim") or n2.startswith("vrsim"):
+#         if n1.startswith("crisp") or n2.startswith("crisp"):
 #             continue
 #         if n1.startswith("floor"):
 #             print(n1," => ",n2)

@@ -4,10 +4,10 @@
 #include <chrono>
 #include <iostream>
 #include <mutex>
-#include "Websocket/UserConfig.hpp"
-#include "Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Websocket/UserConfig.hpp"
+#include "Crisp/Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 #include "SubInterpreter.hpp"
-#include "Backbone/Backbone.hpp"
 
 #include <pybind11/embed.h>
 
@@ -17,9 +17,9 @@ namespace py = pybind11;
 
 namespace Backbone {
 
-class PythonInterface : public Backbone {
+class PythonInterface : public BaseBackbone {
 public:
-    PythonInterface(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer) {};
+    PythonInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer) {};
 
     std::string getName() {return "Python ("+ this->file.string() +")";}
 
@@ -192,7 +192,7 @@ public:
         PythonWorker(PythonInterface* interface) : interface(interface) {
 
             py::module_ m = py::module_::create_extension_module(
-                "vrsim", nullptr, new py::module_::module_def());
+                "crisp", nullptr, new py::module_::module_def());
                 
             m.def("subscribe", [this](std::string endpoint,  py::function callable) {
                 return this->handleSubscription(endpoint, callable);
@@ -220,8 +220,8 @@ public:
                 py::dict globals = py::globals();
                 py::exec(ss.str(), globals, globals);
                 std::string moduleName = interface->file.stem();
-                script = py::module::import(moduleName.c_str());
-                json_module = py::module::import("json");
+                script = py::module_::import(moduleName.c_str());
+                json_module = py::module_::import("json");
                 
 
                 script.attr("__file__") = path;

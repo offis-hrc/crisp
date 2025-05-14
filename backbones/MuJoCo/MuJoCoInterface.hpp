@@ -1,11 +1,11 @@
 #pragma once
 
-#include "Websocket/UserConfig.hpp"
-#include "Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Websocket/UserConfig.hpp"
+#include "Crisp/Websocket/WebSocketWrapper.hpp"
 
 #include <map>
 
-#include "Backbone/Backbone.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 
 #include "Pose.pb.h"
 #include "Router.pb.h"
@@ -17,10 +17,10 @@ namespace Backbone {
 typedef rocket::signal<void(RouterMessagePtr)> MujocoEventSignal;
 
 
-class MuJoCoInterface : public Backbone {
+class MuJoCoInterface : public BaseBackbone {
 public:
 
-    MuJoCoInterface(std::shared_ptr<FileServer> fileServer) : Backbone(fileServer){};
+    MuJoCoInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
 
     std::string getName() override {return "MuJoCo";}
 
@@ -309,6 +309,7 @@ private:
         if (user->ID >= client2repr.size() || !user || !msg) {return;}
         if (client2repr.at(user->ID) < 0){return;}
 
+        // append the user representation id to the message
         if (msg->model() == "vrsim"){
             std::string prefix =  "vrsim_" + std::to_string(client2repr.at(user->ID)) + "_";
             for (int i=0;i<msg->bones_size(); i++){

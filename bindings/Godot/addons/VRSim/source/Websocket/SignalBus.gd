@@ -17,3 +17,5 @@ signal grab_stop
 signal grab_move
 signal grab_hover
 signal anchor_change
+
+signal switch_hand

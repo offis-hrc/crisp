@@ -1,14 +1,16 @@
+#define NOMINMAX
+
 #include <ixwebsocket/IXNetSystem.h>
 #include <ixwebsocket/IXWebSocket.h>
 #include <iostream>
 #include <atomic>
-#include <bits/stdc++.h>
+// #include <bits/stdc++.h>
 
 // #include <nlohmann/json.hpp>
 #include <memory>
 #include <chrono>
 
-#include "Backbone/Backbone.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 
 #if defined(GAZEBO_INSTALLED)
 #include "GazeboClassicInterface.hpp"
@@ -32,22 +34,31 @@
 #include "Recorder.hpp"
 #endif
 
-#include "Websocket/WebSocketWrapper.hpp"
-#include "Backbone/BackboneManager.hpp"
-#include "FileServer/FileServer.hpp"
+#include "Crisp/Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Backbone/BackboneManager.hpp"
+#include "Crisp/FileServer/FileServer.hpp"
 
-#include <unistd.h>
+// #include <unistd.h>
 #include <stdio.h>
 #include <signal.h>
 
 #include <argparse/argparse.hpp>
 
 struct Settings {
+    // This can be set to false if the program is started in a special way
+    // for example with --replay-info it only dumps info for a replay file but does
+    // not start
+    bool shouldStart = true;
+    
     std::string url = "0.0.0.0";
     int port = 8000;
     std::string engine = "mujoco";
     std::vector<std::string> rootPaths;
     std::vector<std::string> pythonScripts;
+    int recorderMode = -1;
+    std::string recorderFile = "";
+    std::string replay_info = "";
+    
 };
 
 volatile sig_atomic_t stop;
@@ -91,6 +102,21 @@ int main(int argc, char *argv[])
         .help("specify a python backbone")
         .store_into(settings.pythonScripts);
 
+    auto &group = program.add_mutually_exclusive_group();
+    group.add_argument("--record")
+        .help("start recording all messages to the file --record 'file_to_record_to.bin'");
+    group.add_argument("--record-engine")
+        .help("start recording only engine messages to the file --record-engine 'file_to_record_to.bin'");    
+    group.add_argument("--record-client")
+        .help("start recording only client messages to the file --record-client 'file_to_record_to.bin'");    
+
+    group.add_argument("--replay")
+        .help("start replaying message file --replay 'file_to_record_to.bin'");    
+
+    program.add_argument("--replay-info")
+        .default_value(std::string(""))
+        .help("dump information on a recorded message file")
+        .store_into(settings.replay_info);
 
     try {
         program.parse_args(argc, argv);    // Example: ./main --color orange
@@ -101,32 +127,88 @@ int main(int argc, char *argv[])
         std::exit(1);
     }
 
-    // settings.rootPaths = program.get<std::vector<std::string>>("--paths");
+    if (!settings.replay_info.empty()) {
+        settings.shouldStart = false;
+    }
 
-// .append().store_into(settings.rootPaths);
+    // Parse the Recorder mode based on the --record-... argument
+        // REPLAY,         //=0
+        // RECORD_ENGINE,  //=1
+        // RECORD_CLIENT,  //=2
+        // RECORD_BOTH,    //=3
 
+    if (auto fn = program.present("--record")) {
+        settings.recorderFile = *fn;
+        settings.recorderMode = 3;
+    }
+    else if (auto fn = program.present("--record-engine")) {
+        settings.recorderFile = *fn;
+        settings.recorderMode = 1;
+    }
+    else if (auto fn = program.present("--record-client")) {
+        settings.recorderFile = *fn;
+        settings.recorderMode = 2;
+    }
+    else if (auto fn = program.present("--replay")) {
+        settings.recorderFile = *fn;
+        settings.recorderMode = 0;
 
-    std::cout << "== Settings ==" << std::endl;
+    }
 
+    if (!settings.shouldStart) {
+        // std::cout << "Shouldnt start exit early" << std::endl;
+        // std::cout << "\t" << settings.replay_info<< std::endl; 
+        if (!settings.replay_info.empty()) {
+
+            std::shared_ptr<FileServer> fileServer = std::make_shared<FileServer>(nullptr);
+
+            fs::path path = fileServer->findFile(settings.replay_info);
+            if (path.empty()){
+                std::cerr << "[WARNING] file " << settings.replay_info << " cant be found" << std::endl;
+                exit(1);
+            }
+            #if defined(RECORDER_INSTALLED)            
+                Backbone::Recorder::dumpInfo(settings.replay_info);
+            #endif
+            exit(0);
+        }
+        exit(0);
+    }
+
+    std::cout << "==== Settings ====" << std::endl;
     std::cout << "Port: " << settings.port << std::endl;
     std::cout << "Engine: " << settings.engine << std::endl;
-    std::cout << "Paths:" << std::endl;
-    for (auto s : settings.rootPaths){
-        std::cout << "\t> " << s << std::endl;
+    if (!settings.rootPaths.empty()) {
+        std::cout << "Paths:" << std::endl;
+        for (auto s : settings.rootPaths){
+            std::cout << "\t> " << s << std::endl;
+        }
     }
-    std::cout << "Python Scripts:" << std::endl;
-    for (auto s : settings.pythonScripts){
-        std::cout << "\t> " << s << std::endl;
-    }                    
-                    
-    
+    if (!settings.pythonScripts.empty()) {
+        std::cout << "Python Scripts:" << std::endl;
+        for (auto s : settings.pythonScripts){
+            std::cout << "\t> " << s << std::endl;
+        }    
+    }
 
-
+    if (settings.recorderMode == -1) {
+        std::cout << "Recoding: /" << std::endl;
+    }
+    else if (settings.recorderMode == 0){
+        std::cout << "Replaying: " << settings.recorderFile << std::endl;
+    }
+    else {
+        std::string mode = "BOTH";
+        if (settings.recorderMode == 1) {mode = "ENGINE";}
+        if (settings.recorderMode == 2) {mode = "CLIENT";}
+        std::cout << "Recording ["<<mode<<"]: " << settings.recorderFile << std::endl;
+    }
+    std::cout << "==================" << std::endl;
 
 
 
     // ------------------------
-    // Initilize Components
+    // Initilize Main Components 
     // ------------------------
     std::shared_ptr<WebSocketWrapper> socket = std::make_shared<WebSocketWrapper>(settings.port);
     socket->start();
@@ -137,8 +219,7 @@ int main(int argc, char *argv[])
     }
     std::shared_ptr<Backbone::BackboneManager> backboneManager = std::make_shared<Backbone::BackboneManager>(socket,fileServer);
 
-    // TODO switch backend
-    std::shared_ptr<Backbone::Backbone> server;
+    std::shared_ptr<Backbone::BaseBackbone> server;
     if (settings.engine == "gazeboclassic") {
         #if defined(GAZEBO_INSTALLED)
             server = std::make_shared<Backbone::GazeboClassicInterface>(fileServer);
@@ -166,7 +247,6 @@ int main(int argc, char *argv[])
         #endif 
     }
 
-    // settings.pythonScripts = {"example.py"};
 
     #if defined(PYTHON_INSTALLED)
         pybind11::scoped_interpreter guard;
@@ -211,14 +291,29 @@ int main(int argc, char *argv[])
         enable_threads_scope t;
     #endif
 
-    if (true){
+    if (settings.recorderMode >= 0){
         #if defined(RECORDER_INSTALLED)
         std::shared_ptr<Backbone::Recorder> recorder = std::make_shared<Backbone::Recorder>(fileServer);
         
-        fs::path path = fileServer->tryCreatePath("./../new_recording.bin");
-        recorder->setFile(path);
-        recorder->setMode(Backbone::Recorder::REPLAY);
+        // fs::path path = fileServer->tryCreatePath(settings.recorderFile);
         // recorder->setMode(Backbone::Recorder::RECORD_BOTH);
+
+        fs::path path;
+        if (settings.recorderMode == 0) {
+            path = fileServer->findFile(settings.recorderFile);
+            if (path.empty()){
+                std::cerr << "[WARNING] replay file " << settings.recorderFile << " cant be found" << std::endl;
+                exit(1);
+            }
+        }
+        else {
+            path = fileServer->tryCreatePath(settings.recorderFile);
+        }
+
+        recorder->setFile(settings.recorderFile);
+        recorder->setMode(
+            static_cast<Backbone::Recorder::Mode>(settings.recorderMode)
+        );
         backboneManager->registerBackbone(recorder);
         
         #else

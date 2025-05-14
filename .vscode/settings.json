@@ -99,6 +99,10 @@
         "xtree": "cpp",
         "xutility": "cpp",
         "*.inc": "cpp",
-        "alignedvector3": "cpp"
+        "alignedvector3": "cpp",
+        "*.evaluator": "cpp",
+        "*.traits": "cpp",
+        "fft": "cpp",
+        "mprealsupport": "cpp"
     }
 }

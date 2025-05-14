@@ -1,10 +1,12 @@
-[gd_scene load_steps=6 format=3 uid="uid://duswlqtlv3re2"]
+[gd_scene load_steps=8 format=3 uid="uid://duswlqtlv3re2"]
 
 [ext_resource type="PackedScene" uid="uid://c5bwddd52q26b" path="res://addons/VRSim/source/BodyIK/BodyIK.tscn" id="1_tw734"]
 [ext_resource type="PackedScene" uid="uid://ctu87003t2gm" path="res://addons/VRSim/source/Controller/LeftController.tscn" id="2_lpq01"]
 [ext_resource type="PackedScene" uid="uid://63j14a8tx1vg" path="res://addons/VRSim/source/Controller/RightController.tscn" id="3_18tc7"]
 [ext_resource type="PackedScene" uid="uid://cqhw276realc" path="res://addons/godot-xr-tools/functions/function_pointer.tscn" id="4_u1vkk"]
 [ext_resource type="Material" path="res://addons/godot-xr-tools/materials/pointer.tres" id="5_krjuc"]
+[ext_resource type="PackedScene" uid="uid://c31ssci7l3xfi" path="res://addons/VRSim/source/Controller/LeftHand.tscn" id="6_50hsu"]
+[ext_resource type="PackedScene" uid="uid://c04elfq8rijx8" path="res://addons/VRSim/source/Controller/RightHand.tscn" id="7_2kfj1"]
 
 [node name="FullXR" type="XROrigin3D"]
 
@@ -44,6 +46,34 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.35, 0.88, 0)
 tracker = &"right_hand"
 
 [node name="FunctionPointer" parent="XRRightController" instance=ExtResource("4_u1vkk")]
+show_laser = 2
+laser_length = 1
+laser_material = ExtResource("5_krjuc")
+
+[node name="LeftHand" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("6_50hsu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.375, 0)
+controller = NodePath("../XRLeftHand")
+
+[node name="RightHand" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("7_2kfj1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.375, 0)
+controller = NodePath("../XRRightHand")
+
+[node name="XRLeftHand" type="XRController3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.375, 0)
+tracker = &"/user/hand_tracker/left"
+
+[node name="FunctionPointer" parent="XRLeftHand" instance=ExtResource("4_u1vkk")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, -0.01, 0.03, 0)
+show_laser = 2
+laser_length = 1
+laser_material = ExtResource("5_krjuc")
+
+[node name="XRRightHand" type="XRController3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.375, 0)
+tracker = &"/user/hand_tracker/right"
+
+[node name="FunctionPointer" parent="XRRightHand" instance=ExtResource("4_u1vkk")]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, -1, 0, 1, -4.37114e-08, 0.01, 0.03, 0)
 show_laser = 2
 laser_length = 1
 laser_material = ExtResource("5_krjuc")

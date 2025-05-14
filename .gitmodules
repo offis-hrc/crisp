@@ -10,3 +10,9 @@
 [submodule "third-party/rocket"]
 	path = third-party/rocket
 	url = https://github.com/tripleslash/rocket.git
+[submodule "bindings/Godot/addons/VRSim/addons/GodotXRHandPoseDetector"]
+	path = bindings/Godot/addons/VRSim/addons/GodotXRHandPoseDetector
+	url = https://github.com/Malcolmnixon/GodotXRHandPoseDetector.git
+[submodule "bindings/Godot/addons/GodotXRHandPoseDetector"]
+	path = bindings/Godot/addons/GodotXRHandPoseDetector
+	url = https://github.com/Malcolmnixon/GodotXRHandPoseDetector.git

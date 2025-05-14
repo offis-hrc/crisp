@@ -1,6 +1,6 @@
 cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
 
-project(VRSim)
+project(Crisp)
 
 # include to get IXWeboscket
 include(FetchContent)
@@ -12,6 +12,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_BUILD_TYPE Debug)
 
 # set(USE_TLS 1)
+
+# add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/FS>")
 
 # ------------------------
 # Check if build with catkin
@@ -98,12 +100,12 @@ else()
     GIT_TAG        v25.1
     )
 
-    FetchContent_MakeAvailable(Protobuf)
+    FetchContent_MakeAvailable(protobuf)
     FetchContent_GetProperties(Protobuf SOURCE_DIR Protobuf_SOURCE_DIR)
     FetchContent_GetProperties(Protobuf INCLUDE_DIRS Protobuf_INCLUDE_DIRS)
     include(${Protobuf_SOURCE_DIR}/cmake/protobuf-generate.cmake)
 
-
+    message("PROTOBUF FETCH CONTENT DONE: \n${Protobuf_LIBRARIES}\n${Protobuf_INCLUDE_DIRS}")
 
     set(PROTOC "protoc")
     set(PROTO_DIR "${CMAKE_SOURCE_DIR}/messages")
@@ -125,13 +127,24 @@ else()
     include_directories(${Protobuf_SOURCE_DIR}/third_party/abseil-cpp)
     include_directories(${Protobuf_SOURCE_DIR}/src)
 
+    include_directories(${GENERATED_DIR})
+
+    set(PROTOBUF_LIBRARY protobuf::libprotobuf)
+
 endif()
 
 # -------------------------
 # Build Executable
 # -------------------------
 
-file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/src/*.cpp")
+# file(GLOB_RECURSE PROJECT_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_LIST_DIR}/src/*/*.cpp")
+
+file(GLOB PROJECT_SOURCES
+    ${CMAKE_SOURCE_DIR}/src/Backbone/Backbone.cpp
+    ${CMAKE_SOURCE_DIR}/src/Backbone/BackboneManager.cpp
+    ${CMAKE_SOURCE_DIR}/src/Websocket/WebSocketWrapper.cpp
+    ${CMAKE_SOURCE_DIR}/src/main.cpp
+)
 
 file(COPY        ${CMAKE_SOURCE_DIR}/models
      DESTINATION ${CMAKE_BINARY_DIR}
@@ -139,14 +152,15 @@ file(COPY        ${CMAKE_SOURCE_DIR}/models
 
 
 set(PROJECT_INCLUDE 
-    ${CMAKE_SOURCE_DIR}/src
+    # ${CMAKE_SOURCE_DIR}/src
+    ${CMAKE_SOURCE_DIR}/include
     ${CMAKE_SOURCE_DIR}/third-party/rocket
     )
 
 include_directories(${PROJECT_INCLUDE})
 
 add_executable(${PROJECT_NAME}
-    src/main.cpp
+    ${CMAKE_SOURCE_DIR}/src/main.cpp
     
     ${PROJECT_SOURCES}
     ${PROTO_SRCS} 
@@ -187,7 +201,7 @@ if(gazebo_FOUND AND (BUILD_GAZEBO_CLASSIC OR BUILD_ALL))
     add_definitions(-DGAZEBO_INSTALLED)
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
-        VRSim-GazeboClassic
+        Crisp-GazeboClassic
     )
     
     add_subdirectory(${CMAKE_SOURCE_DIR}/backbones/GazeboClassic/plugins/ActorSkeletonPlugin)
@@ -206,7 +220,7 @@ if (BUILD_MUJOCO OR BUILD_ALL)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
-        VRSim-MuJoCo
+        Crisp-MuJoCo
     )
 
 endif()
@@ -220,7 +234,7 @@ if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
-        VRSim-GZSim
+        Crisp-GZSim
         )
     
     # Problem with this approach. Build manualy and add its build path to 
@@ -240,14 +254,12 @@ if (pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
     add_definitions(-DPYTHON_INSTALLED)
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
-    # target_compile_definitions(VRSim-Python PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
+    # target_compile_definitions(Crisp-Python PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
-        VRSim-Python
+        Crisp-Python
     )
-
-
 endif()
 
 
@@ -258,7 +270,7 @@ if (BUILD_RECORDER OR BUILD_ALL)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
-        VRSim-Recorder
+        Crisp-Recorder
     )
 
 endif()

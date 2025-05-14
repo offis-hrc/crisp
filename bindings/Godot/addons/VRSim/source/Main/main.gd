@@ -1,5 +1,7 @@
 extends Node3D
- 
+
+class_name MainScene
+
 var openxr_interface : XRInterface
 
 var free_camera_script = preload("res://addons/VRSim/editor/free_look_camera.gd")
