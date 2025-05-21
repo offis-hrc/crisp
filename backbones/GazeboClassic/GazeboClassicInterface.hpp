@@ -273,7 +273,7 @@ public:
         
 
         std::string output;
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
         gazebo::msgs::GzString out_msg;

@@ -87,72 +87,72 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
     if (endpoint == "Scene/Get") {
         std::shared_ptr<Scene> msg = std::make_shared<Scene>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Scene/Change") {
         std::shared_ptr<Request> msg = std::make_shared<Request>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Pose/Get") {
         std::shared_ptr<Pose> msg = std::make_shared<Pose>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "PoseArray/Get") {
         std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Collision/Get") {
         std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Hand/Get") {
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Hand/Left/Get") {
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Hand/Right/Get") {
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Skeleton/Get") {
         std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Info") {
         std::shared_ptr<Response> msg = std::make_shared<Response>();
         msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
-        bool res = google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else {
         std::cout << endpoint << " cant be turned to json" << std::endl;

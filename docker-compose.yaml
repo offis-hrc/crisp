@@ -36,56 +36,56 @@ services:
     depends_on:
       - crisp
 
-  ros-mujoco-franka:
-    build:
-      dockerfile: demos/Ros2-MuJoCo-Docker/franka/Dockerfile
-      context: ./
-    # networks:
-    #   - ros
+  # ros-mujoco-franka:
+  #   build:
+  #     dockerfile: demos/Ros2-MuJoCo-Docker/franka/Dockerfile
+  #     context: ./
+  #   # networks:
+  #   #   - ros
     
-    container_name: ros-mujoco-franka
-    stdin_open: true # docker run -i
-    tty: true # docker run -t 
-    privileged: true
+  #   container_name: ros-mujoco-franka
+  #   stdin_open: true # docker run -i
+  #   tty: true # docker run -t 
+  #   privileged: true
 
-    environment:
-      - 'DISPLAY=:0'
-      - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
+  #   environment:
+  #     - 'DISPLAY=:0'
+  #     - 'QT_X11_NO_MITSHM=1'
+  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+  #     - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+  #   volumes:
+  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-      - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/src/mujoco_ros2_control'
-      - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
-      - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
-      - './backbones/MuJoCo/plugin:/root/workdir/plugin'
+  #     - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/src/mujoco_ros2_control'
+  #     - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
+  #     - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
+  #     - './backbones/MuJoCo/plugin:/root/workdir/plugin'
 
-  ros-controller:
-    image: ros:humble
-    # networks:
-    #   - ros
+  # ros-controller:
+  #   image: ros:humble
+  #   # networks:
+  #   #   - ros
     
-    container_name: ros-controller
-    stdin_open: true # docker run -i
-    tty: true # docker run -t 
-    privileged: true
+  #   container_name: ros-controller
+  #   stdin_open: true # docker run -i
+  #   tty: true # docker run -t 
+  #   privileged: true
 
-    environment:
-      - 'DISPLAY=:0'
-      - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
+  #   environment:
+  #     - 'DISPLAY=:0'
+  #     - 'QT_X11_NO_MITSHM=1'
+  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+  #     - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+  #   volumes:
+  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-      - './demos/Ros2-Controller/src:/root/workdir/src'
+  #     - './demos/Ros2-Controller/src:/root/workdir/src'
 
   mujoco-container:
     build:

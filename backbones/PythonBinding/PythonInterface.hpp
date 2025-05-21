@@ -10,6 +10,7 @@
 #include "SubInterpreter.hpp"
 
 #include <pybind11/embed.h>
+#include <queue>
 
 #define PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF
 
@@ -67,7 +68,7 @@ public:
         InternalModifieCallback cb = [&] (const std::string& endpoint, MsgPtr msg) {
             if (!msg) {return;}
 
-            google::protobuf::util::JsonOptions options;
+            google::protobuf::util::JsonPrintOptions options;
             options.always_print_primitive_fields = true;
             options.preserve_proto_field_names = true;
             std::string output;
@@ -169,7 +170,7 @@ public:
     inline void _route(std::string endpoint, MsgPtr msg) {
         if (!msg) {return;}
 
-        google::protobuf::util::JsonOptions options;
+        google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
         options.preserve_proto_field_names = true;
         std::string output;
@@ -208,7 +209,7 @@ public:
         
         void init() {
             try {
-                std::string path = interface->file.parent_path();
+                std::string path = interface->file.parent_path().string();
                 std::stringstream ss;
                 ss << "import sys" << std::endl;
                 ss << "module_path = r\'" << path << "\'" << std::endl;
@@ -218,8 +219,12 @@ public:
                 // std::cout << ss.str() << std::endl;
     
                 py::dict globals = py::globals();
-                py::exec(ss.str(), globals, globals);
-                std::string moduleName = interface->file.stem();
+                py::exec(
+                    ss.str(), 
+                    globals, 
+                    globals);
+                
+                std::string moduleName = interface->file.stem().string();
                 script = py::module_::import(moduleName.c_str());
                 json_module = py::module_::import("json");
                 

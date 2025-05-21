@@ -11,6 +11,8 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_BUILD_TYPE Debug)
 
+set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>" CACHE STRING "" FORCE)
+
 # set(USE_TLS 1)
 
 # add_compile_options("$<$<CXX_COMPILER_ID:MSVC>:/FS>")
@@ -33,6 +35,7 @@ FetchContent_Declare(
     IXWebSocket
     GIT_REPOSITORY https://github.com/machinezone/IXWebSocket.git
     GIT_TAG        v11.4.4
+    # DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
 FetchContent_Declare(
@@ -44,6 +47,7 @@ FetchContent_Declare(
 FetchContent_Declare(
     argparse
     GIT_REPOSITORY https://github.com/p-ranav/argparse.git
+    # DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 
 FetchContent_MakeAvailable(IXWebSocket json argparse)
@@ -68,70 +72,121 @@ set (msgs
     ${CMAKE_SOURCE_DIR}/messages/HandState.proto
 )
 
+
 include(FindProtobuf)
 
 find_package(Protobuf QUIET)
 
-if (Protobuf_FOUND)
-    message("Protobuf library found")
+if (NOT Protobuf_FOUND)
 
-    protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${msgs})
-    include_directories(${Protobuf_INCLUDE_DIRS})
-    include_directories(${CMAKE_CURRENT_BINARY_DIR})
+    message("Building PROTOBUF from source")
 
-else()
+    set(protobuf_USE_ABSL OFF CACHE BOOL "")
+    # set(protobuf_ABSL_PROVIDER "package" CACHE STRING "" FORCE)
+    set(protobuf_INSTALL OFF CACHE BOOL "" FORCE)
 
-    set(protobuf_BUILD_TESTS OFF CACHE INTERNAL "Doc String")
-    set(protobuf_BUILD_EXAMPLES OFF CACHE INTERNAL "Doc String")
-    set(protobuf_BUILD_PROTOC_BINARIES ON CACHE INTERNAL "Doc String")
-    set(protobuf_DISABLE_RTTI ON CACHE INTERNAL "Doc String")
+    add_subdirectory("third-party/protobuf")
+    set(Protobuf_INCLUDE_DIR "${protobuf_SOURCE_DIR}/src" CACHE INTERNAL "")
+    set(Protobuf_LIBRARY protobuf::libprotobuf CACHE INTERNAL "")
 
-    message("Protobuf library not found")
-    FetchContent_Declare(
-        zlib
-        GIT_REPOSITORY https://github.com/madler/zlib.git
-    )
+    # find_package(absl CONFIG)
+    find_package(Protobuf REQUIRED)
 
-    FetchContent_MakeAvailable(zlib)
+    # include_directories(${absl_INCLUDE_DIRS})
 
-    FetchContent_Declare(
-    protobuf
-    GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
-    GIT_TAG        v25.1
-    )
+endif()    
+    
+protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${msgs})
+include_directories(${Protobuf_INCLUDE_DIRS})
+include_directories(${CMAKE_CURRENT_BINARY_DIR})
 
-    FetchContent_MakeAvailable(protobuf)
-    FetchContent_GetProperties(Protobuf SOURCE_DIR Protobuf_SOURCE_DIR)
-    FetchContent_GetProperties(Protobuf INCLUDE_DIRS Protobuf_INCLUDE_DIRS)
-    include(${Protobuf_SOURCE_DIR}/cmake/protobuf-generate.cmake)
+# set(PROTOC "protoc")
+# set(PROTO_DIR "${CMAKE_SOURCE_DIR}/messages")
+# set(GENERATED_DIR "${CMAKE_BINARY_DIR}")
 
-    message("PROTOBUF FETCH CONTENT DONE: \n${Protobuf_LIBRARIES}\n${Protobuf_INCLUDE_DIRS}")
+# file(MAKE_DIRECTORY ${GENERATED_DIR})
+# # execute_process(COMMAND "${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto")
+# execute_process(
+#     COMMAND ${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto
+#     WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+#     RESULT_VARIABLE PROTOC_RESULT
+#     OUTPUT_VARIABLE PROTOC_OUTPUT
+#     ERROR_VARIABLE PROTOC_ERROR
+# )
 
-    set(PROTOC "protoc")
-    set(PROTO_DIR "${CMAKE_SOURCE_DIR}/messages")
-    set(GENERATED_DIR "${CMAKE_BINARY_DIR}")
+# file(GLOB PROTO_HDRS "${GENERATED_DIR}/*.pb.h")
+# file(GLOB PROTO_SRCS "${GENERATED_DIR}/*.pb.cc")
 
-    file(MAKE_DIRECTORY ${GENERATED_DIR})
-    # execute_process(COMMAND "${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto")
-    execute_process(
-        COMMAND ${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto
-        WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
-        RESULT_VARIABLE PROTOC_RESULT
-        OUTPUT_VARIABLE PROTOC_OUTPUT
-        ERROR_VARIABLE PROTOC_ERROR
-    )
+# include_directories(${GENERATED_DIR})
 
-    file(GLOB PROTO_HDRS "${GENERATED_DIR}/*.pb.h")
-    file(GLOB PROTO_SRCS "${GENERATED_DIR}/*.pb.cc")
+# message("=================")
 
-    include_directories(${Protobuf_SOURCE_DIR}/third_party/abseil-cpp)
-    include_directories(${Protobuf_SOURCE_DIR}/src)
+# set(${PROTOBUF_LIBRARY} libprotobuf)
 
-    include_directories(${GENERATED_DIR})
+# include(FindProtobuf)
 
-    set(PROTOBUF_LIBRARY protobuf::libprotobuf)
+# find_package(Protobuf QUIET)
 
-endif()
+# if (Protobuf_FOUND)
+#     message("Protobuf library found")
+
+#     protobuf_generate_cpp(PROTO_SRCS PROTO_HDRS ${msgs})
+#     include_directories(${Protobuf_INCLUDE_DIRS})
+#     include_directories(${CMAKE_CURRENT_BINARY_DIR})
+
+# else()
+
+#     set(protobuf_BUILD_TESTS OFF CACHE INTERNAL "Doc String")
+#     set(protobuf_BUILD_EXAMPLES OFF CACHE INTERNAL "Doc String")
+#     set(protobuf_BUILD_PROTOC_BINARIES ON CACHE INTERNAL "Doc String")
+#     set(protobuf_DISABLE_RTTI ON CACHE INTERNAL "Doc String")
+
+#     message("Protobuf library not found")
+#     FetchContent_Declare(
+#         zlib
+#         GIT_REPOSITORY https://github.com/madler/zlib.git
+#     )
+
+#     FetchContent_MakeAvailable(zlib)
+
+#     FetchContent_Declare(
+#         protobuf
+#         GIT_REPOSITORY https://github.com/protocolbuffers/protobuf.git
+#         GIT_TAG        v25.1
+#     )
+
+#     FetchContent_MakeAvailable(protobuf)
+#     FetchContent_GetProperties(Protobuf SOURCE_DIR Protobuf_SOURCE_DIR)
+#     FetchContent_GetProperties(Protobuf INCLUDE_DIRS Protobuf_INCLUDE_DIRS)
+#     include(${Protobuf_SOURCE_DIR}/cmake/protobuf-generate.cmake)
+
+#     message("PROTOBUF FETCH CONTENT DONE: \n${Protobuf_LIBRARIES}\n${Protobuf_INCLUDE_DIRS}")
+
+#     set(PROTOC "protoc")
+#     set(PROTO_DIR "${CMAKE_SOURCE_DIR}/messages")
+#     set(GENERATED_DIR "${CMAKE_BINARY_DIR}")
+
+#     file(MAKE_DIRECTORY ${GENERATED_DIR})
+#     # execute_process(COMMAND "${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto")
+#     execute_process(
+#         COMMAND ${PROTOC} --proto_path=${PROTO_DIR} --cpp_out=${GENERATED_DIR} ${PROTO_DIR}/*.proto
+#         WORKING_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR}
+#         RESULT_VARIABLE PROTOC_RESULT
+#         OUTPUT_VARIABLE PROTOC_OUTPUT
+#         ERROR_VARIABLE PROTOC_ERROR
+#     )
+
+#     file(GLOB PROTO_HDRS "${GENERATED_DIR}/*.pb.h")
+#     file(GLOB PROTO_SRCS "${GENERATED_DIR}/*.pb.cc")
+
+#     include_directories(${Protobuf_SOURCE_DIR}/third_party/abseil-cpp)
+#     include_directories(${Protobuf_SOURCE_DIR}/src)
+
+#     include_directories(${GENERATED_DIR})
+
+#     set(PROTOBUF_LIBRARY protobuf::libprotobuf)
+
+# endif()
 
 # -------------------------
 # Build Executable
@@ -143,6 +198,7 @@ file(GLOB PROJECT_SOURCES
     ${CMAKE_SOURCE_DIR}/src/Backbone/Backbone.cpp
     ${CMAKE_SOURCE_DIR}/src/Backbone/BackboneManager.cpp
     ${CMAKE_SOURCE_DIR}/src/Websocket/WebSocketWrapper.cpp
+    ${CMAKE_SOURCE_DIR}/src/FileServer/FileServer.cpp
     ${CMAKE_SOURCE_DIR}/src/main.cpp
 )
 

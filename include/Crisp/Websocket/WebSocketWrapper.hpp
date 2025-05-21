@@ -12,6 +12,8 @@
 #include <iomanip>
 // #include <boost/signals2.hpp>
 
+// #include "third-party/protobuf/message.h"
+
 #include <google/protobuf/message.h>
 #include "Pose.pb.h"
 #include "Router.pb.h"

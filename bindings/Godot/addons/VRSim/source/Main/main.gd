@@ -16,12 +16,30 @@ var activeScene = null
 
 var active_scene = "lobby"
 
+func _setSimHandsVisibility(vis = false):
+	SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
+	if SimHandModels[0] == null or SimHandModels[1]:
+		return 
+	if vis:
+		SimHandModels[0].visible = true
+		SimHandModels[0].process_mode = Node.PROCESS_MODE_INHERIT
+		SimHandModels[1].visible = true
+		SimHandModels[1].process_mode = Node.PROCESS_MODE_INHERIT
+	else:
+		SimHandModels[0].visible = false
+		SimHandModels[0].process_mode = Node.PROCESS_MODE_DISABLED
+		SimHandModels[1].visible = false
+		SimHandModels[1].process_mode = Node.PROCESS_MODE_DISABLED
+	
+
 func _ready():
 
-	SimHandModels[0].visible = false
-	SimHandModels[0].process_mode = Node.PROCESS_MODE_DISABLED
-	SimHandModels[1].visible = false
-	SimHandModels[1].process_mode = Node.PROCESS_MODE_DISABLED
+	_setSimHandsVisibility(false)
+
+	#SimHandModels[0].visible = false
+	#SimHandModels[0].process_mode = Node.PROCESS_MODE_DISABLED
+	#SimHandModels[1].visible = false
+	#SimHandModels[1].process_mode = Node.PROCESS_MODE_DISABLED
 	
 	_change_to_lobby()
 	
@@ -106,10 +124,11 @@ func _on_sim_finish_loading():
 
 	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 	#if settings.participant:
-	SimHandModels[0].visible = true
-	SimHandModels[0].process_mode = Node.PROCESS_MODE_INHERIT
-	SimHandModels[1].visible = true
-	SimHandModels[1].process_mode = Node.PROCESS_MODE_INHERIT
+	_setSimHandsVisibility(true)
+	#SimHandModels[0].visible = true
+	#SimHandModels[0].process_mode = Node.PROCESS_MODE_INHERIT
+	#SimHandModels[1].visible = true
+	#SimHandModels[1].process_mode = Node.PROCESS_MODE_INHERIT
 #else:
 		#SceneRoot.add_child(spectatorScene)
 	

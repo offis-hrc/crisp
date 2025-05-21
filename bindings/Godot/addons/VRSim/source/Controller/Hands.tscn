@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://b1d8x4mqdox1g"]
+
+[ext_resource type="PackedScene" uid="uid://c31ssci7l3xfi" path="res://addons/VRSim/source/Controller/LeftHand.tscn" id="1_nnqa1"]
+[ext_resource type="PackedScene" uid="uid://c04elfq8rijx8" path="res://addons/VRSim/source/Controller/RightHand.tscn" id="2_kdje3"]
+
+[node name="Hands" type="Node3D"]
+
+[node name="LeftHand" parent="." instance=ExtResource("1_nnqa1")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.75, 1.375, 0)
+
+[node name="RightHand" parent="." instance=ExtResource("2_kdje3")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.75, 1.375, 0)

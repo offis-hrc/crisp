@@ -115,11 +115,11 @@ func set_from_camera():
 		#HeadTarget.transform = camera.transform
 	
 func _onHandMsg(msg : VRSimMessages.HandState):
-	print(msg["userID"])
-	if msg["userID"] != VRSimSocket.clientID:
+	#print(msg["userID"])
+	if msg.id != VRSimSocket.clientID:
 		return
 		 
-	if msg["right"]:
+	if msg.right:
 		BoneHand_Right.set_global_transform(msg.pose)
 	else:
 		BoneHand_Left.set_global_transform(msg.pose)

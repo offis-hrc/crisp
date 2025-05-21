@@ -1,0 +1,229 @@
+#include "Crisp/FileServer/FileServer.hpp"
+
+#include <filesystem>
+#include <thread>
+#include <atomic>
+#include <chrono>
+#include <fstream>
+#include <stdlib.h>
+#include <iostream>
+#include <cmath>
+#include <vector>
+#include <sstream>
+#include <fstream>
+#include <algorithm>
+
+#include "Crisp/Websocket/UserConfig.hpp"
+#include "Crisp/Websocket/WebSocketWrapper.hpp"
+
+#include "File.pb.h"
+
+using namespace vrsim::msgs;
+namespace fs = std::filesystem;
+
+FileServer::FileServer(std::shared_ptr<WebSocketWrapper> socket) : socket_(socket){
+    this->root = fs::current_path();
+    const fs::path vrsim_root_path =  fs::canonical("/proc/self/exe"); //std::getenv("VRSIM_EXECUTABLE_PATH");
+    if (!vrsim_root_path.empty()) {
+        this->root = vrsim_root_path.parent_path();
+    } 
+
+    // std::cout << "Executable root path " << this->root << std::endl;
+    if (socket_){
+        socket_->enpointEvents["Request"].connect(FileServer::createMessageSerializer<Request>(
+            &FileServer::requestMsgCallback, this
+        ));
+    }   
+}
+
+void FileServer::addPath(std::string paths) {
+    std::stringstream tmp(paths);
+    std::vector<std::string> spaths;
+    std::string segment;
+    while(std::getline(tmp, segment, ':'))
+    {
+        spaths.push_back(segment);
+    }
+    for (auto spath : spaths) {
+        fs::path path = fs::weakly_canonical(spath);
+        if (path.empty() || !this->exists(path)){
+            std::cout << "Path ["<< path <<"] does not exist" << std::endl;
+            continue;
+        }
+        searchPaths.push_back(path);
+    }
+}
+
+fs::path FileServer::tryCreatePath(const std::string& filename){
+    return fs::weakly_canonical(filename);
+}
+
+fs::path FileServer::findFile(const std::string& filename) {
+
+    auto relativePath = fs::weakly_canonical(filename);
+    if (fs::exists(relativePath)){
+        return relativePath;
+    }
+
+    for (const auto& entry : fs::recursive_directory_iterator(this->root)) {
+        if (fs::is_regular_file(entry) && 
+                (entry.path().filename() == filename || entry.path().filename().string() == filename)
+            ) {
+            return entry.path();
+        }
+    }
+    for (const auto& path : searchPaths) {
+        for (const auto& entry : fs::recursive_directory_iterator(path)) {
+            if (fs::is_regular_file(entry) && 
+                    (entry.path().filename() == filename || entry.path().filename().string() == filename)
+                ) {
+                return entry.path();
+            }
+        }
+    }
+    return ""; // Return an empty path if file not found
+}
+
+bool FileServer::exists(const char* path){
+    fs::path fspath = path;
+    return fs::is_directory(fspath) || fs::exists(fspath);
+}
+
+bool FileServer::exists(const std::string& path){
+    fs::path fspath = path;
+    return fs::is_directory(fspath) || fs::exists(fspath);
+}
+
+bool FileServer::exists(fs::path path){
+    return fs::is_directory(path) || fs::exists(path);
+}
+
+fs::path FileServer::findDirectory(const std::string& dirname) {
+    for (const auto& entry : fs::recursive_directory_iterator(this->root)) {
+        if (fs::is_directory(entry) && entry.path().filename() == dirname) {
+            return entry.path();
+        }
+    }
+    for (const auto& path : this->searchPaths) {
+        for (const auto& entry : fs::recursive_directory_iterator(path)) {
+            if (fs::is_directory(entry) && entry.path().filename() == dirname) {
+                return entry.path();
+            }
+        }
+    }
+    return ""; // Return an empty path if directory not found
+}
+
+fs::path FileServer::findDirectory(const fs::path base_dir, const std::string& dirname) {
+    for (const auto& entry : fs::recursive_directory_iterator(base_dir)) {
+        if (fs::is_directory(entry) && entry.path().filename() == dirname) {
+            return entry.path();
+        }
+    }       
+    
+    for (const auto& entry : fs::recursive_directory_iterator(this->root)) {
+        if (fs::is_directory(entry) && entry.path().filename() == dirname) {
+            return entry.path();
+        }
+    }
+    for (const auto& path : this->searchPaths) {
+        for (const auto& entry : fs::recursive_directory_iterator(path)) {
+            if (fs::is_directory(entry) && entry.path().filename() == dirname) {
+                return entry.path();
+            }
+        }
+    }
+    return ""; // Return an empty path if directory not found
+}
+
+std::string FileServer::read(const fs::path path) {
+    std::string content;
+    if (!this->exists(path)) {return content;}
+
+    std::ifstream fileStream(path, std::ios::in | std::ios::binary);
+
+    if (fileStream) {
+        fileStream.seekg(0, std::ios::end);
+        content.resize(fileStream.tellg());
+        fileStream.seekg(0, std::ios::beg);
+        fileStream.read(&content[0], content.size());
+    }
+
+    return content;        
+}
+
+void FileServer::requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg){
+    if (msg->type() == "File"){
+        std::cout << msg->DebugString() << std::endl;
+        if (this->threadRunning == false){
+            if (this->sendThread.joinable()) {
+                this->sendThread.join();
+            }
+            this->threadRunning = true;
+            const std::string filePath = msg->ask();
+            this->sendThread = std::thread(&FileServer::sendFile, this, user, filePath);
+        }
+        else {
+            std::cout << "File sending process already happening";
+            // TODO mutex and append to queue
+        }
+    }
+
+}
+
+void FileServer::sendFile(UserConfigPtr user, const std::string path){
+    
+    // chunk size of 0.1 MB 
+    long long chunkSize = static_cast<long long>(0.2 * 1024 * 1024);
+
+    std::ifstream fileStream;
+    fileStream.open(path, std::ios::binary);
+    if (!fileStream.is_open()) {
+        File fileMsg;
+        fileMsg.set_name("404");
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        fileMsg.SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint("File/Get");
+        socket_->send(outMsg);
+        this->threadRunning = false;
+        return;
+    }
+
+    long long fileSize = fs::file_size(path);
+    unsigned int fragment_count = 0;
+    int total_fragment_count = static_cast<int>(std::ceil(fileSize/chunkSize));
+    std::cout << "Sending File " << path << "(Size "<< (fileSize/1024.0/1024.0) << " MB) over " << total_fragment_count << " fragments" << std::endl;
+
+
+    // TODO why are more chunks send than needed ?
+    for (long long i = 0; i < fileSize; i += chunkSize) {
+        long long remainingBytes = fileSize - i;
+        long long bytesToRead = std::min<long long>(chunkSize, remainingBytes);
+
+        std::vector<char> buffer(bytesToRead);
+        fileStream.read(buffer.data(), bytesToRead);
+        std::string byteString(buffer.begin(), buffer.end());
+
+        File fileMsg;
+        fileMsg.set_name(path);
+        fileMsg.set_total_fragments(total_fragment_count);
+        fileMsg.set_current_fragment(fragment_count);
+        fileMsg.set_chunk_size(bytesToRead);
+        fileMsg.set_chunk(byteString);
+
+        RouterMessagePtr outMsg = std::make_shared<Router>();
+        std::string data;
+        fileMsg.SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint("File/Get");
+        socket_->send(outMsg);
+        fragment_count++;
+    }
+    // TODO mutex and check queue length
+    // if something in queue, recursivly call this method
+    // _sending = true;
+    this->threadRunning = false;
+    return;
+}

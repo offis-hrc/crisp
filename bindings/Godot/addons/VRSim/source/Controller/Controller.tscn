@@ -1,0 +1,13 @@
+[gd_scene load_steps=3 format=3 uid="uid://cr25goac6wdf6"]
+
+[ext_resource type="PackedScene" uid="uid://ctu87003t2gm" path="res://addons/VRSim/source/Controller/LeftController.tscn" id="1_apfrh"]
+[ext_resource type="PackedScene" uid="uid://63j14a8tx1vg" path="res://addons/VRSim/source/Controller/RightController.tscn" id="2_4xjnh"]
+
+[node name="Controller" type="Node3D"]
+
+[node name="LeftController" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("1_apfrh")]
+controller = NodePath("")
+is_right = null
+
+[node name="RightController" parent="." instance=ExtResource("2_4xjnh")]
+is_right = true

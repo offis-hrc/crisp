@@ -98,7 +98,7 @@ RUN apt-get update && apt-get install -y \
     libxi-dev \
     python3 python3-dev python3-pip
 
-RUN pip install "pybind11[global]"==2.13.6
+RUN pip install "pybind11[global]==2.13.6"
 
 RUN apt-get update && apt-get upgrade -y
 

@@ -26,7 +26,7 @@
   <extension>
     <plugin plugin="mujoco.vrsim.websocket">
       <instance name="websocket">
-        <config key="url" value="vr2gazebo"/>
+        <config key="url" value="crisp"/>
         <config key="port" value="11532"/>
       </instance>
     </plugin>

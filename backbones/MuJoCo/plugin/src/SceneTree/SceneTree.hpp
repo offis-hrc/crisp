@@ -46,11 +46,13 @@
 class SceneTree {
 public:
     SceneTree(const mjModel* m, mjData* d, std::shared_ptr<websockets::Websocket> socket) : m(m), d(d), socket(socket){
+        // std::cout << "\tCreating Tree" << std::endl;
         this->createTree();
-        this->update();
+        // std::cout << "\tDone creating updating" << std::endl;
+        // this->update();
         this->socket->endpointEvents["Hand/Set"].connect<&SceneTree::onHandMsg>(this);
         this->socket->endpointEvents["Skeleton/Set"].connect<&SceneTree::onSkeletonMsg>(this);
-
+        // std::cout << "Connected" << std::endl;
     }
 
     void update(){

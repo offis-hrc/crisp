@@ -90,12 +90,16 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
         socket->setURL(url);
         socket->connect();
 
+        // std::cout << "Scene Tree started" << std::endl;
+
         tree = std::make_shared<SceneTree>(m,d,socket);
+        // std::cout << "Scene Tree done" << std::endl;
 
         editor = std::make_shared<SceneEditor>(m,d,socket,tree);
+
         is_running = true;
         instant_count = 0;
-        std::cout << "Init done" << std::endl;
+        // std::cout << "Init done" << std::endl;
     }
     instant_count += 1;
 }
