@@ -103,6 +103,7 @@ func _init():
 	is_sub = true
 	
 func _sceneMsgCallback(msg : Dictionary):
+		
 	for model in msg["models"]:
 		# filter models here
 		if model["name"].begins_with("vrsim_"):

@@ -15,7 +15,7 @@
     <model name="Carrot" file="models/Carrot/Carrot.xml"/>
     <model name="Bowl" file="models/Bowl/Bowl.xml"/>
 
-    <model name="Mushroom" file="models/Mushroom/mushroomHalf/MushroomHalf.xml"/>
+    <model name="Mushroom" file="models/Mushroom/mushroomHalf/mushroomHalf.xml"/>
     <model name="Pan" file="models/Pan/pan/pan.xml"/>
 
     <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>

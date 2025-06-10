@@ -1,5 +1,6 @@
 #include "Crisp/Backbone/BackboneManager.hpp"
 #include "Crisp/Backbone/Backbone.hpp"
+#include "Crisp/Common/Logging.hpp"
 
 using namespace Backbone;
 
@@ -14,7 +15,7 @@ void BackboneManager::registerBackbone(std::shared_ptr<BaseBackbone> bb){
     m_backbones.push_back(bb);
     bb->initilize();
     bb->connect();
-    std::cout << "Registerd Backbone: " << bb->getName() << std::endl;
+    LOG_INFO("Registerd Backbone: " + bb->getName());
 }
 
 void BackboneManager::start() {

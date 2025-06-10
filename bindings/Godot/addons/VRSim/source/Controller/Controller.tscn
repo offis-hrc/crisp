@@ -5,8 +5,7 @@
 
 [node name="Controller" type="Node3D"]
 
-[node name="LeftController" parent="." node_paths=PackedStringArray("controller") instance=ExtResource("1_apfrh")]
-controller = NodePath("")
+[node name="LeftController" parent="." instance=ExtResource("1_apfrh")]
 is_right = null
 
 [node name="RightController" parent="." instance=ExtResource("2_4xjnh")]

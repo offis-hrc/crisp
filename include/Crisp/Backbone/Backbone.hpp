@@ -16,13 +16,19 @@
 
 #include "Crisp/Backbone/BackboneManager.hpp"
 
+#include "Crisp/Common/Logging.hpp"
+
+
+
 #include <chrono>
 
 using namespace vrsim::msgs;
 
 namespace Backbone {
+    
+    
 class BaseBackbone {
-public:
+    public:
 
     /** 
      * \internal
@@ -243,6 +249,12 @@ public:
 protected:
     // === Publish helpers ===
     // Used internally by Backbone implementations to emit messages via routed websocket.
+
+    void info(const std::string_view& message) {Log::info(this->getName(), message);}
+
+    void warn(const std::string_view& message) {Log::warn(this->getName(), message);}
+
+    void error(const std::string_view& message) {Log::error(this->getName(), message);}
 
     /**
      * \brief Endpoint [Scene/Get]

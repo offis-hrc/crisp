@@ -15,6 +15,7 @@
 
 #include "Crisp/Websocket/UserConfig.hpp"
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
+#include "Crisp/Common/Logging.hpp"
 
 #include "File.pb.h"
 
@@ -47,7 +48,7 @@ void FileServer::addPath(std::string paths) {
     for (auto spath : spaths) {
         fs::path path = fs::weakly_canonical(spath);
         if (path.empty() || !this->exists(path)){
-            std::cout << "Path ["<< path <<"] does not exist" << std::endl;
+            LOG_WARN("Path ["+ path.string() +"] does not exist");
             continue;
         }
         searchPaths.push_back(path);
@@ -154,7 +155,6 @@ std::string FileServer::read(const fs::path path) {
 
 void FileServer::requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg){
     if (msg->type() == "File"){
-        std::cout << msg->DebugString() << std::endl;
         if (this->threadRunning == false){
             if (this->sendThread.joinable()) {
                 this->sendThread.join();
@@ -164,7 +164,6 @@ void FileServer::requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request>
             this->sendThread = std::thread(&FileServer::sendFile, this, user, filePath);
         }
         else {
-            std::cout << "File sending process already happening";
             // TODO mutex and append to queue
         }
     }
@@ -194,7 +193,7 @@ void FileServer::sendFile(UserConfigPtr user, const std::string path){
     long long fileSize = fs::file_size(path);
     unsigned int fragment_count = 0;
     int total_fragment_count = static_cast<int>(std::ceil(fileSize/chunkSize));
-    std::cout << "Sending File " << path << "(Size "<< (fileSize/1024.0/1024.0) << " MB) over " << total_fragment_count << " fragments" << std::endl;
+    LOG_INFO("Sending File " + path + "(Size "+ std::to_string(fileSize/1024.0/1024.0) + " MB) over " + std::to_string(total_fragment_count) + " fragments");
 
 
     // TODO why are more chunks send than needed ?

@@ -13,6 +13,8 @@
 #include "HandState.pb.h"
 #include "Collision.pb.h"
 
+#include "Crisp/Common/Logging.hpp"
+
 using json = nlohmann::json;
 
 unsigned constexpr const_hash(char const *input) {
@@ -24,17 +26,41 @@ unsigned constexpr const_hash(char const *input) {
 using namespace vrsim::msgs;
 
 WebSocketWrapper::WebSocketWrapper(int port) : socket(port, "0.0.0.0") {
-    std::cout << "Websocket Server hosted on " << "0.0.0.0" << ":" << std::to_string(port) << std::endl;
-    socket.setOnClientMessageCallback([this](std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
-        // Route the message to the appropriate function based on its type
-        if (msg->type == ix::WebSocketMessageType::Open) {
-            onOpenMessage(connectionState, webSocket, msg);
-        } else if (msg->type == ix::WebSocketMessageType::Message) {
-            onTextMessage(connectionState, webSocket, msg);
-        } else if (msg->type == ix::WebSocketMessageType::Close) {
-            onCloseMessage(connectionState, webSocket, msg);
-        }
+    LOG_INFO("Websocket Server hosted on 0.0.0.0:" + std::to_string(port));
+    // socket.setOnClientMessageCallback([this](std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
+    //     // Route the message to the appropriate function based on its type
+    //     if (msg->type == ix::WebSocketMessageType::Open) {
+    //         onOpenMessage(connectionState, webSocket, msg);
+    //     } else if (msg->type == ix::WebSocketMessageType::Message) {
+    //         onTextMessage(connectionState, webSocket, msg);
+    //     } else if (msg->type == ix::WebSocketMessageType::Close) {
+    //         onCloseMessage(connectionState, webSocket, msg);
+    //     }
+    //     else if (msg->type == ix::WebSocketMessageType::Error) {
+    //         std::cerr << "[ERROR] " << msg->str << std::endl;
+    //     }
+    // });
+
+    socket.setOnConnectionCallback([this](std::weak_ptr<ix::WebSocket> webSocket, std::shared_ptr<ix::ConnectionState> c) {
+        LOG_INFO("Connection event <" + c->getRemoteIp() + ">" + " ID " + c->getId());
+
+        ix::WebSocket* webSocketRawPtr = webSocket.lock().get();
+        webSocket.lock()->setOnMessageCallback([this, webSocketRawPtr, c](const ix::WebSocketMessagePtr& msg) {
+            // Route the message to the appropriate function based on its type
+            if (msg->type == ix::WebSocketMessageType::Open) {
+                onOpenMessage(c, *(webSocketRawPtr), msg);
+            } else if (msg->type == ix::WebSocketMessageType::Message) {
+                onTextMessage(c, *(webSocketRawPtr), msg);
+            } else if (msg->type == ix::WebSocketMessageType::Close) {
+                onCloseMessage(c, *(webSocketRawPtr), msg);
+            }
+            else if (msg->type == ix::WebSocketMessageType::Error) {
+                std::cerr << "[ERROR] " << msg->str << std::endl;
+            }
+        });
+
     });
+
     // connect the subscriber event
     // registerEventCallback("subscribe", &WebSocketWrapper::onSubscribe, this);
 }
@@ -60,7 +86,7 @@ void WebSocketWrapper::update(){
 
 void WebSocketWrapper::send(UserConfigPtr user, RouterMessagePtr message){
     if (!message) {
-        std::cout << "got nullptr message to send" << std::endl;
+        LOG_ERROR("got nullptr message");
         return;
     };
     if (!try_send(user, message)){
@@ -70,7 +96,7 @@ void WebSocketWrapper::send(UserConfigPtr user, RouterMessagePtr message){
 
 void WebSocketWrapper::send(const int userId, RouterMessagePtr message){
     if (!message) {
-        std::cout << "got nullptr message to send" << std::endl;
+        LOG_ERROR("got nullptr message");
         return;
     };
     if (!try_send(userId, message)){
@@ -155,7 +181,7 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else {
-        std::cout << endpoint << " cant be turned to json" << std::endl;
+        LOG_ERROR(endpoint + " cant be turned to json");
         return "";
 
     }
@@ -528,10 +554,15 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
 
 void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
     
+    if (connectionState->isTerminated()){
+        return;
+    }
+
     UserConfigPtr config = this->clientConfig.at(std::stoi(connectionState->getId()));
     connectionState->setTerminated();
-    closeConnectionEvent(config);
+    // closeConnectionEvent(config);
     std::cout << "Closed connection from client ID: " << config->ID << std::endl;
+
 
     if (config->inVR) {
         std::shared_ptr<Request> respMsg = std::make_shared<Request>();
@@ -548,17 +579,18 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
         this->enpointEvents["VR/Exit"](config,outMsg);
     }
 
+
     closeConnectionEvent(config);
 
     for (auto topic : config->subscribedTopics){
         this->HandleUnsubscription(config,topic);
     }
 
+
     std::shared_ptr<Response> respMsg = std::make_shared<Response>();
     respMsg->set_id(-30);
     respMsg->set_type("userExited");
     respMsg->set_answer(std::to_string(config->ID));
-
     
     RouterMessagePtr outMsg = std::make_shared<Router>();
     std::string data;

@@ -33,6 +33,7 @@ func buildWorld():
 		return
 
 	for n in _graph.getNewNodes():
+		print("New node: ", n)
 		_buildModel(n, _graph.getLink(n))
 
 	for n in _graph.getDeltedNodes():

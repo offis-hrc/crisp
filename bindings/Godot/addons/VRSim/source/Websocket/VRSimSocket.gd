@@ -61,15 +61,7 @@ func start():
 	_socket.url = settings.url
 	_socket.port = settings.port
 	_socket.participant = settings.participant
-	Debugger.log("CONNECTING WITH " + str(settings.participant))
-	#if Engine.is_editor_hint():
-		#_socket.participant = true
-	#var socket_addr = "{tls}://{url}{port}".format({
-		#"tls" : "wss" if _socket.tls else "ws",
-		#"url" : _socket.url,
-		#"port" : ":" + str(_socket.port)
-	#})
-	#print(socket_addr)
+	
 	_socket.forceTryConnect()
 
 func stop():

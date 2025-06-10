@@ -3,10 +3,10 @@ extends XROrigin3D
 var ControllerScene := preload("res://addons/VRSim/source/Controller/Controller.tscn").instantiate()
 var HandScene := preload("res://addons/VRSim/source/Controller/Hands.tscn").instantiate()
 
-@export var leftC := $XRLeftController
-@export var rightC := $XRRightController
-@export var fp_left :Node3D= $XRLeftController/FunctionPointer
-@export var fp_right :Node3D= $XRRightController/FunctionPointer
+@export var leftC : XRController3D
+@export var rightC : XRController3D
+@export var fp_left :Node3D
+@export var fp_right :Node3D
 
 var _handTracker = []
 

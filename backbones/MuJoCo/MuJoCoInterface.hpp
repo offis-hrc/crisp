@@ -40,11 +40,11 @@ public:
             }
         });
 
-        std::cout << "Starting Mujoco on 11532" << std::endl;
+        info("Starting server on 11532");
         auto res = socket->listen();
         if (!res.first) {
             // Error handling
-            std::cout << "Error listening " << res.second << std::endl;
+            error("Error listening ");
             return;
         }
 
@@ -83,10 +83,9 @@ private:
 
 
     void onTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
-        // std::cout << "Log [" << msg->str<<  "]"<<std::endl;
         RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
         if (!protobufMsg->ParseFromString(msg->str)) {
-            std::cout << "Error reading message" << std::endl;
+            warn("Error reading message");
         }
         if (protobufMsg->endpoint() == "Log"){
             this->onLogMessage(protobufMsg);
@@ -101,20 +100,20 @@ private:
     }
     
     void onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
-        std::cout << "[MuJoCo] connection established" << std::endl;
+        info("connection established");
         m_manager->engineConnectedEvent()();
     }
     
 
     void onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
-        std::cout << "[MuJoCo] connection closed" << std::endl;
+        info("connection closed");
         m_manager->engineDisconnectedEvent()();
     }
 
     void onLogMessage(RouterMessagePtr msg){
         std::shared_ptr<Request> data = std::make_shared<Request>();
         data->ParseFromString(msg->data());
-        std::cout << "[Mujoco Log] "<< data->ask() << std::endl;
+        info(data->ask());
     }
 
     // =========================
@@ -127,13 +126,12 @@ private:
 
     template <typename Msg>
     void forwardMessage(RouterMessagePtr msg) {
-        // std::cout << "Msg: " << msg->endpoint() << std::endl;
         std::shared_ptr<Msg> data = std::make_shared<Msg>();
         if (data->ParseFromString(msg->data())){
             this->send(data,msg->endpoint());
         }
         else {
-            std::cerr << "Cant convert message on endpoint [" << msg->endpoint() << "] to [" << typeid(Msg).name() << "]" << std::endl;
+            warn("Cant convert message on endpoint [" + msg->endpoint() +"] to [" + typeid(Msg).name() + "]");
         }
     }
 
@@ -185,36 +183,21 @@ private:
         outMsg->SerializeToString(&outData);
 
         if (user->ID >= client2repr.size()){
-            std::cout << "resize client2repr" << std::endl;
             client2repr.reserve(user->ID);
             while (client2repr.size() < (user->ID + 1)){
                 client2repr.push_back(-1);
             }
         }
 
-        std::cout << client2repr.size() << " - " << user->ID << std::endl;
-
         if (openReprs.empty()){
             std::cerr << "no controller representations open in simulation" << std::endl;
         }
         else if (user->interactionType == PARTICIPANT) {
             int repr = openReprs.back();
-            std::cout << "joined as Participant " << repr << std::endl;
+            info("User joined as Participant");
             client2repr.at(user->ID) = repr;
             openReprs.pop_back();
         }
-
-        std::cout << "Client2Rep\n\t";
-        for (auto i : client2repr){
-            std::cout << i << ", ";
-        }
-        std::cout << std::endl;
-
-        std::cout << "openReprs\n\t";
-        for (auto i : openReprs){
-            std::cout << i << ", ";
-        }
-        std::cout << std::endl;
 
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
@@ -241,18 +224,6 @@ private:
             openReprs.push_back(client2repr[user->ID]);
             client2repr[user->ID] = -1;
         }
-
-        std::cout << "Client2Rep\n\t";
-        for (auto i : client2repr){
-            std::cout << i << ", ";
-        }
-        std::cout << std::endl;
-
-        std::cout << "openReprs\n\t";
-        for (auto i : openReprs){
-            std::cout << i << ", ";
-        }
-        std::cout << std::endl;
 
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
@@ -282,7 +253,6 @@ private:
     void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
         
         // doesnt have hands
-        // std::cout << "Hand" << user->ID << "  " << client2repr.size() << std::endl;
         if (user->ID >= client2repr.size() || !user || !msg) {return;}
         if (client2repr.at(user->ID) < 0){return;}
 
@@ -305,7 +275,6 @@ private:
 
     void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
         // vrsim as mopdel name signifies that it is from a controller or body representation
-        // std::cout << "Skel" << user->ID << "  " << client2repr.size() << (user->ID > client2repr.size()) << std::endl;
         if (user->ID >= client2repr.size() || !user || !msg) {return;}
         if (client2repr.at(user->ID) < 0){return;}
 
@@ -329,7 +298,6 @@ private:
         for (auto s : socket->getClients()){
             s->sendBinary(outData);
         }
-        // std::cout << msg->DebugString() << std::endl;
     }
 
     // encodes the client id to the representing body

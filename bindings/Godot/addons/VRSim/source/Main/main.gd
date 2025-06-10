@@ -12,12 +12,12 @@ var spectatorScene = preload("res://addons/VRSim/source/Main/spectator.tscn").in
 @onready var SceneRoot = $Scene
 var activeScene = null
 
-@onready var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
+#@onready var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
 
 var active_scene = "lobby"
 
 func _setSimHandsVisibility(vis = false):
-	SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
+	var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
 	if SimHandModels[0] == null or SimHandModels[1]:
 		return 
 	if vis:

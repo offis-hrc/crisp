@@ -38,6 +38,8 @@
 #include "Crisp/Backbone/BackboneManager.hpp"
 #include "Crisp/FileServer/FileServer.hpp"
 
+#include "Crisp/Common/Logging.hpp"
+
 // #include <unistd.h>
 #include <stdio.h>
 #include <signal.h>
@@ -63,7 +65,7 @@ struct Settings {
 
 volatile sig_atomic_t stop;
 void inthand(int signum) {
-    std::cout << "stoping" << std::endl;
+    LOG_INFO("Stopping");
     stop = 1;
 }
 
@@ -175,35 +177,72 @@ int main(int argc, char *argv[])
         exit(0);
     }
 
-    std::cout << "==== Settings ====" << std::endl;
-    std::cout << "Port: " << settings.port << std::endl;
-    std::cout << "Engine: " << settings.engine << std::endl;
+    std::stringstream ss;
+
+    ss << "\n==== Settings ====\n";
+    ss << "Port: " << settings.port << "\n";
+    ss << "Engine: " << settings.engine << "\n";
+
     if (!settings.rootPaths.empty()) {
-        std::cout << "Paths:" << std::endl;
-        for (auto s : settings.rootPaths){
-            std::cout << "\t> " << s << std::endl;
+        ss << "Paths:\n";
+        for (const auto& s : settings.rootPaths) {
+            ss << "\t> " << s << "\n";
         }
     }
+
     if (!settings.pythonScripts.empty()) {
-        std::cout << "Python Scripts:" << std::endl;
-        for (auto s : settings.pythonScripts){
-            std::cout << "\t> " << s << std::endl;
-        }    
+        ss << "Python Scripts:\n";
+        for (const auto& s : settings.pythonScripts) {
+            ss << "\t> " << s << "\n";
+        }
     }
 
     if (settings.recorderMode == -1) {
-        std::cout << "Recoding: /" << std::endl;
+        ss << "Recoding: /\n";
     }
-    else if (settings.recorderMode == 0){
-        std::cout << "Replaying: " << settings.recorderFile << std::endl;
+    else if (settings.recorderMode == 0) {
+        ss << "Replaying: " << settings.recorderFile << "\n";
     }
     else {
         std::string mode = "BOTH";
-        if (settings.recorderMode == 1) {mode = "ENGINE";}
-        if (settings.recorderMode == 2) {mode = "CLIENT";}
-        std::cout << "Recording ["<<mode<<"]: " << settings.recorderFile << std::endl;
+        if (settings.recorderMode == 1) { mode = "ENGINE"; }
+        if (settings.recorderMode == 2) { mode = "CLIENT"; }
+        ss << "Recording [" << mode << "]: " << settings.recorderFile << "\n";
     }
-    std::cout << "==================" << std::endl;
+
+    ss << "==================";
+
+    LOG_INFO(ss.str());
+
+    // std::cout << "==== Settings ====" << std::endl;
+    // std::cout << "Port: " << settings.port << std::endl;
+    // std::cout << "Engine: " << settings.engine << std::endl;
+    // if (!settings.rootPaths.empty()) {
+    //     std::cout << "Paths:" << std::endl;
+    //     for (auto s : settings.rootPaths){
+    //         std::cout << "\t> " << s << std::endl;
+    //     }
+    // }
+    // if (!settings.pythonScripts.empty()) {
+    //     std::cout << "Python Scripts:" << std::endl;
+    //     for (auto s : settings.pythonScripts){
+    //         std::cout << "\t> " << s << std::endl;
+    //     }    
+    // }
+
+    // if (settings.recorderMode == -1) {
+    //     std::cout << "Recoding: /" << std::endl;
+    // }
+    // else if (settings.recorderMode == 0){
+    //     std::cout << "Replaying: " << settings.recorderFile << std::endl;
+    // }
+    // else {
+    //     std::string mode = "BOTH";
+    //     if (settings.recorderMode == 1) {mode = "ENGINE";}
+    //     if (settings.recorderMode == 2) {mode = "CLIENT";}
+    //     std::cout << "Recording ["<<mode<<"]: " << settings.recorderFile << std::endl;
+    // }
+    // std::cout << "==================" << std::endl;
 
 
 
@@ -353,7 +392,7 @@ int main(int argc, char *argv[])
         // socket->update();
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
-    std::cout << "Deinitilizing interpreter" << std::endl;
+    LOG_INFO("Deinitilizing interpreter");
 
     #if defined(PYTHON_INSTALLED)
         pybind11::finalize_interpreter();

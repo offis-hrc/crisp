@@ -3,7 +3,7 @@
 #include <tiny_websockets/client.hpp>
 #include <tiny_websockets/server.hpp>
 #include <mujoco/mjdata.h>
-
+#include <atomic>
 #include <string>
 #include <deque>
 
@@ -41,18 +41,24 @@ public:
         std::cout << "Connecting to 'ws://"+this->url+":" + std::to_string(port) << "'" << std::endl;
         if (this->socket.connect("ws://"+this->url+":" + std::to_string(port))){
             std::cout << "Socket Connected" << std::endl;
+            connected = true;
         }
+        // std::cout << "After this " << std::endl;
     }
 
     void update() {
+
+        // std::cout << "socker.update" << std::endl;
+
         // std::cout << "up" << std::endl;
-        if (socket.available()) {
+        if (socket.available() ) {
             // std::cout << "Im available" << std::endl;
             try_reconect_counter = 0;
             socket.poll();
         }
         else {
             // change to time
+            connected = false;
             try_reconect_counter++;
             if (try_connect && try_reconect_counter >= 100){
                 this->connect();
@@ -60,7 +66,7 @@ public:
             }
         }
 
-        while (queue.size() > 0){
+        while (connected && queue.size() > 0){
             socket.sendBinary(queue.front());
             queue.pop_front();
         }
@@ -68,6 +74,8 @@ public:
 
 
     void send(RouterMessagePtr message){
+
+        // std::cout << "socker.send" << std::endl;
 
         mjtNum time = d->time;
         message->set_timestamp((uint64_t)(time * 1e+6));
@@ -77,6 +85,7 @@ public:
         // socket.sendBinary(data);
 
         // std::string data
+        // std::cout << "socker.send(end)" << std::endl;
     }
 
     void log(std::string message){
@@ -101,11 +110,16 @@ private:
     int port;
     std::string url;
 
+    std::atomic_bool connected = false;
+
     bool try_connect = false;
     int try_reconect_counter;
 
 
     void onMessage(WebsocketsMessage message) {
+
+        // std::cout << "socker.onMessage" << std::endl;
+
         RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
         if (!protobufMsg->ParseFromString(message.data())) {
             // std::cerr << "Error" << std::endl;

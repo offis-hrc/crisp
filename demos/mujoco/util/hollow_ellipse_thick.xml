@@ -1,0 +1,22 @@
+<mujoco model="hollow_ellipse">
+  <worldbody>
+    <body name="hollow_ellipse" pos="0 0 0">
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.255 0.000 0.000" quat="0.000000 0.000000 0.000000 1.000000" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.236 0.090 0.000" quat="0.195090 0.000000 0.000000 0.980785" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.180 0.166 0.000" quat="0.382683 0.000000 0.000000 0.923880" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.098 0.217 0.000" quat="0.555570 0.000000 0.000000 0.831470" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.000 0.235 0.000" quat="0.707107 0.000000 0.000000 0.707107" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.098 0.217 0.000" quat="0.831470 0.000000 0.000000 0.555570" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.180 0.166 0.000" quat="0.923880 0.000000 0.000000 0.382683" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.236 0.090 0.000" quat="0.980785 0.000000 0.000000 0.195090" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.255 0.000 0.000" quat="1.000000 0.000000 0.000000 0.000000" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.236 -0.090 0.000" quat="-0.980785 0.000000 0.000000 0.195090" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.180 -0.166 0.000" quat="-0.923880 0.000000 0.000000 0.382683" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.098 -0.217 0.000" quat="-0.831470 0.000000 0.000000 0.555570" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="-0.000 -0.235 0.000" quat="-0.707107 0.000000 0.000000 0.707107" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.098 -0.217 0.000" quat="-0.555570 0.000000 0.000000 0.831470" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.180 -0.166 0.000" quat="-0.382683 0.000000 0.000000 0.923880" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+      <geom type="box" size="0.0093 0.0250 0.2000" pos="0.236 -0.090 0.000" quat="-0.195090 0.000000 0.000000 0.980785" rgba="0.4 0.6 0.8 1" contype="1" conaffinity="1"/>
+    </body>
+  </worldbody>
+</mujoco>

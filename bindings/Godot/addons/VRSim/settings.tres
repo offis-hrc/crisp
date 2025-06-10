@@ -7,4 +7,4 @@ script = ExtResource("1_ddjjt")
 url = "192.168.2.34"
 port = 8080
 model_path = "res://addons/VRSim/tmp"
-participant = false
+participant = true

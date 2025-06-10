@@ -69,6 +69,9 @@ func _ready():
 	add_child(timer)
 
 func _connect():
+	
+	print("!!!! _connect")
+	
 	if _connected or url.is_empty() or port == 0:
 		return
 	var socket_addr = "{tls}://{url}{port}".format({
@@ -97,6 +100,10 @@ func _connect():
 	#print("Trying to connect to [",socket_addr,"]")
 	_socket.supported_protocols = supported_protocols
 	_socket.handshake_headers = handshake_headers
+	
+	#print("CONNECTING: ",socket_addr)
+	
+	
 	var err = _socket.connect_to_url(socket_addr,tls_options)
 	var t = "Spectator"
 	if participant:
