@@ -89,8 +89,12 @@ public:
         m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
         m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
         m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
-        m_manager->connectInternalPhysics(this->getID(),"Collision/Get",cb);
-
+        m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
+        m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
+        m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
+        m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
+        m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
+        m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
         // this->workerThread = std::thread(&PythonInterface::worker, this);
 
     }

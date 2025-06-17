@@ -96,15 +96,20 @@ struct Geom {
 struct Contact {
     
     // Message Fields
+    int id1 = -1;
+    int id2 = -1;
+
     Geom* geom1 = nullptr;
     Geom* geom2 = nullptr;
     mjtNum depth = 0;
     mjtNum contactPos[3] = {0.0,0.0,0.0};
-    bool _new = true;
 
     // keeping Track of alive collision
     bool dirty = true;
-    bool _identified = false;
+
+    bool operator==(const Contact& other){
+        return id1 == other.id1 && id2 == other.id2;
+    }
 
 };
 

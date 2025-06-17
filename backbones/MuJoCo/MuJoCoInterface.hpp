@@ -54,8 +54,13 @@ public:
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
         this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
-        this->endpointEvents["Collision/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
         this->endpointEvents["Time"].connect([this](RouterMessagePtr msg){this->forwardMessage<Time>(msg);});
+        this->endpointEvents["Collision/Update"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["Collision/Started"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["Collision/Ended"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["CollisionAvg/Update"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["CollisionAvg/Started"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
+        this->endpointEvents["CollisionAvg/Ended"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
         
         InternalModifieCallback sceneChange = [&] (const std::string& endpoint, MsgPtr msg) {

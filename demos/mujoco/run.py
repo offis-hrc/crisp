@@ -26,7 +26,7 @@ for p in plugin_dest:
 # if VISUALIZE:
 try:
     python_executable = sys.executable  # Gets the current Python interpreter path
-    subprocess.run([python_executable, "-m", "mujoco.viewer", "-mjcf=world.xml"], check=True)
+    subprocess.run([python_executable, "-m", "mujoco.viewer", "-mjcf=test.xml"], check=True)
 except FileNotFoundError:
     print("MuJoCo viewer not found. Ensure MuJoCo is installed and accessible.")
 except subprocess.CalledProcessError as e:

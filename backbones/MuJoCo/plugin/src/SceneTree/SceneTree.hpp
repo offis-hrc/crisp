@@ -46,6 +46,8 @@
 class SceneTree {
 public:
     SceneTree(const mjModel* m, mjData* d, std::shared_ptr<websockets::Websocket> socket) : m(m), d(d), socket(socket){
+        
+        
         // std::cout << "\tCreating Tree" << std::endl;
         this->createTree();
         // std::cout << "\tDone creating updating" << std::endl;
@@ -263,55 +265,87 @@ public:
         }
     }
 
+
+    // There are two collision reporting systems 
+    // 1. realtime, every collision that started or ends will be reported
+    // 2. averaged over some seconds
     void updateCollisions(){
-        // std::cout << "["<<d->ncon<<"] contacts -> ["<<collisionList.size()<<"]" << std::endl;
+
+        // clearing is done when reporting the 
+        // currCol.clear();
+
+        // TODO confusing termonology with internal contact and mujoco contact object
+
         for (int conID = 0; conID < d->ncon; ++conID){
             mjContact* contact = d->contact + conID;
-            Contact collision;
-            collision.geom1 = findGeom(contact->geom[0]);
-            collision.geom2 = findGeom(contact->geom[1]);
-            if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
-                continue;
-            }
-            collision.depth = -1 * contact->dist;
 
-            // naive check for this collision in list
-            int _known = -1;
-            for (int i = 0; i < collisionList.size(); ++i){
-                const Contact& col = collisionList[i];
-                if (collision.geom1 == col.geom1 && collision.geom2 == col.geom2) {
-                    // std::cout << "Not new collision" << std::endl;
-                    _known = i;
+            int geom1 = std::max(contact->geom[0],contact->geom[1]);
+            int geom2 = std::min(contact->geom[0],contact->geom[1]);
+
+            // TODO for now only report geom collision
+            if (geom1 == -1 || geom2 == -1){continue;}
+            
+            int index = -1;
+            // add them to the currentCollision
+            for (int i = 0; i < currCol.size(); i++){
+                if ((currCol[i].id1 == geom1 && currCol[i].id2 == geom2)){
+                    index = i;
                     break;
                 }
             }
-            if (_known < 0){
-                // std::cout << "New collosion added" << std::endl;
-                collisionList.push_back(collision);
+
+            if (index < 0){
+                // construct The collision
+                Contact collision;
+                collision.id1 = geom1;
+                collision.id2 = geom2;
+                collision.geom1 = findGeom(geom1);
+                collision.geom2 = findGeom(geom2);
+                
+                // should not happen
+                if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
+                    continue;
+                }
+                
+                collision.depth = -1 * contact->dist;
+                mju_copy3(collision.contactPos, contact->pos);
+                currCol.push_back(collision);
             }
             else {
-                auto& col = collisionList[_known];
-                col._identified = true;
-                col.depth = collision.depth;
+                currCol[index].depth = -1 * contact->dist;
+                mju_copy3(currCol[index].contactPos, contact->pos);
+            }
+
+            // add them to the averagedCollision
+            index = -1;
+            for (int i = 0; i < currAvgCol.size(); i++){
+                if(currAvgCol[i].id1 == geom1 && currAvgCol[i].id2 == geom2){
+                    index = i;
+                    break;
+                }
+            }
+            if (index < 0){
+                // construct The collision
+                Contact collision;
+                collision.id1 = geom1;
+                collision.id2 = geom2;
+                collision.geom1 = findGeom(geom1);
+                collision.geom2 = findGeom(geom2);
                 
-                // depth
-                // if (abs(col.depth - collision.depth) > 0.00001) {
-                    // col.dirty = true;
-                // }
-
-                // if (comp(col.contactPos, collision.contactPos, 3)){
-                //     mju_copy3(col.contactPos, collision.contactPos);
-                //     col.dirty = true;
-                // }
-
+                // should not happen
+                if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
+                    continue;
+                }
+                
+                collision.depth = -1 * contact->dist;
+                mju_copy3(collision.contactPos, contact->pos);
+                currAvgCol.push_back(collision);
+            }
+            else {
+                currAvgCol[index].depth = -1 * contact->dist;
+                mju_copy3(currAvgCol[index].contactPos, contact->pos);
             }
         }
-        // for (auto& col : collisionList){
-        //     if (!col._identified) {
-        //         std::cout << "I am not identified" << std::endl;
-        //         std::cout << "\t: " << col.geom1->name << " <-> " << col.geom2->name << std::endl;
-        //     }
-        // }
     }
 
     bool has(const int id){
@@ -441,35 +475,116 @@ public:
     }
 
     // creates collison/changed msg
-    vrsim::msgs::CollisionArray collisionMsg() {
-        vrsim::msgs::CollisionArray collisonArray;
+    void collisionMsg(  vrsim::msgs::CollisionArray& startedMsg,
+                        vrsim::msgs::CollisionArray& updatedMsg,
+                        vrsim::msgs::CollisionArray& endedMsg) {
+        
+        // std::cout << "Msg" << std::endl;
 
-        for (Contact& col : collisionList) {
-            // if (!col.dirty) {continue;}
-            vrsim::msgs::Collision* msg = collisonArray.add_collision();
-            geom2pose(msg->mutable_model1(), *col.geom1);
-            geom2pose(msg->mutable_model2(), *col.geom2);
-            msg->set_new_(col._new);
-            msg->set_depth(col.depth);
-            msg->set_ended(!col._identified);
-            // if (!col._identified) {
-            //     std::cout << "===================" << std::endl;
-            //     std::cout << msg->DebugString() << std::endl;
-            // }
+        // construct message from this and previos 
+        std::vector<bool> mask(prevCol.size());
+        for (auto& col : currCol){
+            int index = -1;
+            for (int i = 0; i < prevCol.size(); i++){
+                if (col == prevCol[i]){index = i; break;}
+            }
+            if (index >= 0){
+                
+                std::cout << "SIZE: " << col.geom1->full_name.size() << std::endl;
+                // added to updated
+                vrsim::msgs::Collision* msg = updatedMsg.add_collision();               
+                
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+
+                mask[index] = true;
+            }
+            else {
+                vrsim::msgs::Collision* msg = startedMsg.add_collision();               
+                
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+            }
         }
 
-        auto new_end = std::remove_if(collisionList.begin(), collisionList.end(),
-            [](const Contact& col)
-            { return !col._identified;});
-        collisionList.erase(new_end, collisionList.end());
-
-        for (Contact& col : collisionList) {
-            col._identified = false;
-            col._new = false;
+        for (int i=0; i < mask.size(); i++){
+            if (!mask[i]){
+                vrsim::msgs::Collision* msg = endedMsg.add_collision();               
+                auto& col = prevCol[i];
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+            }
         }
 
-        // std::cout << collisonArray.DebugString() << std::endl;
-        return collisonArray;
+        // if (startedMsg.collision_size() > 0){
+        //     std::cout << "Started: " << std::endl;
+        //     std::cout << startedMsg.DebugString() << std::endl;
+        // }
+        // if (endedMsg.collision_size() > 0){
+        //     std::cout << "Ended: " << std::endl;
+        //     std::cout << endedMsg.DebugString() << std::endl;
+        // }
+
+        prevCol = currCol;
+        currCol.clear();
+    }
+
+    void collisionAvgMsg(vrsim::msgs::CollisionArray& startedMsg,
+                         vrsim::msgs::CollisionArray& updatedMsg,
+                         vrsim::msgs::CollisionArray& endedMsg) {
+        
+        // std::cout << "Msg" << std::endl;
+
+        // construct message from this and previos 
+        std::vector<bool> mask(prevAvgCol.size());
+        for (auto& col : currAvgCol){
+            int index = -1;
+            for (int i = 0; i < prevAvgCol.size(); i++){
+                if (col == prevAvgCol[i]){index = i; break;}
+            }
+            if (index >= 0){
+                // added to updated
+                vrsim::msgs::Collision* msg = updatedMsg.add_collision();               
+                
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+
+                mask[index] = true;
+            }
+            else {
+                vrsim::msgs::Collision* msg = startedMsg.add_collision();               
+                
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+            }
+        }
+
+        for (int i=0; i < mask.size(); i++){
+            if (!mask[i]){
+                vrsim::msgs::Collision* msg = endedMsg.add_collision();               
+                auto& col = prevAvgCol[i];
+                geom2pose(msg->mutable_model1(), *col.geom1);
+                geom2pose(msg->mutable_model2(), *col.geom2);
+                msg->set_depth(col.depth);
+            }
+        }
+
+        // if (startedMsg.collision_size() > 0){
+        //     std::cout << "Started: " << std::endl;
+        //     std::cout << startedMsg.DebugString() << std::endl;
+        // }
+        // if (endedMsg.collision_size() > 0){
+        //     std::cout << "Ended: " << std::endl;
+        //     std::cout << endedMsg.DebugString() << std::endl;
+        // }
+
+        prevAvgCol = currAvgCol;
+        currAvgCol.clear();
     }
 
 private:
@@ -797,7 +912,12 @@ private:
     std::vector<std::shared_ptr<Controller>> controller;
     std::vector<Geom*> geomLookup;
 
-    std::vector<Contact> collisionList;
+    // Collision variables
+    // averaged collision reporting will be done every 0.5 seconds 
+
+    std::vector<Contact> currCol;
+    std::vector<Contact> prevCol;
+    std::vector<Contact> currAvgCol;
+    std::vector<Contact> prevAvgCol;
     
-    // std::vector<> collisionLookup;
 };

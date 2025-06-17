@@ -45,6 +45,11 @@ private:
     std::shared_ptr<SceneTree> tree;
     // Handle sending relevant Plugin data
     
+    double startupWaitT = 5;
+    double startupWaitC = 0.0;
+    double timestep = 0.002;
+
+
     std::chrono::time_point<std::chrono::system_clock> lastSendScene = std::chrono::high_resolution_clock::now();
     std::chrono::microseconds periodScene = std::chrono::microseconds(1000000);
     void sendSceneMsg(const mjModel* m, mjData* d);
@@ -57,6 +62,10 @@ private:
 
     std::chrono::time_point<std::chrono::system_clock> lasthighFreqUpdate = std::chrono::high_resolution_clock::now();
     std::chrono::microseconds periodHighFreq = std::chrono::microseconds(10000); // ~100Hz
+
+
+    double collisionAvgT = .5;
+    double collisionAvgC = 0.0;
 
 };
 

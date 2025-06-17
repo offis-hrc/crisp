@@ -32,6 +32,7 @@ inline void node2pose(Pose* msg, NodePtr node){
 }
 
 inline void geom2pose(Pose* msg, const Geom &geom) {
+    // std::cout << geom.full_name << std::endl;
     msg->set_name(geom.full_name);
     msg->mutable_position()->set_x(geom.pos[0]);
     msg->mutable_position()->set_y(geom.pos[1]);

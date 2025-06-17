@@ -10,14 +10,11 @@ option objc_class_prefix = "GPB";
 option csharp_namespace = "Google.Protobuf.WellKnownTypes";
 
 import "Pose.proto";
-import "Vector.proto";
 
 message Collision {
     Pose model1 = 1;
     Pose model2 = 2;
     float depth = 4;
-    bool new=5;
-    bool ended = 6;
 }
 
 message CollisionArray {

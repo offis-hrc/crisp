@@ -81,6 +81,8 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
 
     if (instant_count >= 1) {
 
+        this->timestep = m->opt.timestep;
+
         int port =  std::stoi(mj_getPluginConfig(m, instance, "port"));
         std::string url = mj_getPluginConfig(m, instance, "url");
 
@@ -90,18 +92,18 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
         socket->setURL(url);
         socket->connect();
 
-        std::cout << "Scene Tree started" << std::endl;
+        // std::cout << "Scene Tree started" << std::endl;
 
         tree = std::make_shared<SceneTree>(m,d,socket);
-        std::cout << "Scene Tree done" << std::endl;
+        // std::cout << "Scene Tree done" << std::endl;
 
         editor = std::make_shared<SceneEditor>(m,d,socket,tree);
 
-        std::cout << "Scene Editor done" << std::endl;
+        // std::cout << "Scene Editor done" << std::endl;
 
         is_running = true;
         instant_count = 0;
-        std::cout << "Init done" << std::endl;
+        // std::cout << "Init done" << std::endl;
     }
     instant_count += 1;
 }
@@ -111,6 +113,7 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
 // }
 
 void WebsocketPlugin::Reset(const mjModel* m, int instance) {
+    this->startupWaitC = 0;
     std::cout << "Reset" << std::endl;
 }
 
@@ -147,22 +150,41 @@ void WebsocketPlugin::sendPoseMsg(const mjModel* m, mjData* d) {
     // FIXME collisions currently broken
 
     // std::cout << "Pose Message send (2)" << std::endl;
+    vrsim::msgs::CollisionArray startedMsg;
+    vrsim::msgs::CollisionArray updatedMsg;
+    vrsim::msgs::CollisionArray endedMsg;
+    tree->collisionMsg(startedMsg,updatedMsg,endedMsg);
 
-    // vrsim::msgs::CollisionArray collisions = tree->collisionMsg();
-    // // RouterMessagePtr outMsg = std::make_shared<Router>();
-    // // std::string data;
-    // collisions.SerializeToString(&data);
-    // outMsg->set_data(data);
-    // outMsg->set_endpoint("Collision/Get");
-    // socket->send(outMsg);
+    data.clear();
+    updatedMsg.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Collision/Update");
+    socket->send(outMsg);
 
-    // std::cout << "Pose Message send (3)" << std::endl;
+    data.clear();
+    startedMsg.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Collision/Started");
+    socket->send(outMsg);
+
+    data.clear();
+    endedMsg.SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint("Collision/Ended");
+    socket->send(outMsg);
 
 }
 
 void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
+    
+    
     if (!is_running){return;}
     
+    if (startupWaitC < startupWaitT){
+        startupWaitC += timestep;
+        return;
+    }
+
     // std::cout << "1-";
 
     // maybe not each time?
@@ -207,6 +229,35 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
     if (t >= periodPose){
         lastSendPose = now;
         this->sendPoseMsg(m,d);
+    }
+
+
+    collisionAvgC += this->timestep;
+    if (collisionAvgC >= collisionAvgT){
+        collisionAvgC = 0.0;
+        vrsim::msgs::CollisionArray startedMsg;
+        vrsim::msgs::CollisionArray updatedMsg;
+        vrsim::msgs::CollisionArray endedMsg;
+        tree->collisionAvgMsg(startedMsg,updatedMsg,endedMsg);
+
+        data.clear();
+        updatedMsg.SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint("CollisionAvg/Update");
+        socket->send(outMsg);
+
+        data.clear();
+        startedMsg.SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint("CollisionAvg/Started");
+        socket->send(outMsg);
+
+        data.clear();
+        endedMsg.SerializeToString(&data);
+        outMsg->set_data(data);
+        outMsg->set_endpoint("CollisionAvg/Ended");
+        socket->send(outMsg);
+
     }
 
     // std::cout << "5" << std::endl;

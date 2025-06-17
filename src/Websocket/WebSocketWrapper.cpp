@@ -138,7 +138,42 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
         options.always_print_primitive_fields = true;
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
-    else if (endpoint == "Collision/Get") {
+    else if (endpoint == "Collision/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonPrintOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
+    else if (endpoint == "Collision/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonPrintOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
+    else if (endpoint == "Collision/Ended") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonPrintOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
+    else if (endpoint == "CollisionAvg/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonPrintOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
+    else if (endpoint == "CollisionAvg/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        msg->ParseFromString(protobufMsg->data());
+        google::protobuf::util::JsonPrintOptions options;
+        options.always_print_primitive_fields = true;
+        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    }
+    else if (endpoint == "CollisionAvg/Ended") {
         std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
         msg->ParseFromString(protobufMsg->data());
         google::protobuf::util::JsonPrintOptions options;
@@ -234,7 +269,32 @@ RouterMessagePtr WebSocketWrapper::JsonToMessage(std::string msg) {
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         msg->SerializeToString(&data);
     }
-    else if (endpoint == "Collision/Get") {
+    else if (endpoint == "Collision/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "Collision/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "Collision/Ended") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "CollisionAvg/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "CollisionAvg/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        msg->SerializeToString(&data);
+    }
+    else if (endpoint == "CollisionAvg/Ended") {
         std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         msg->SerializeToString(&data);
@@ -313,7 +373,32 @@ MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         return msg;
     }
-    else if (endpoint == "Collision/Get") {
+    else if (endpoint == "Collision/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Collision/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "Collision/Ended") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "CollisionAvg/Update") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "CollisionAvg/Started") {
+        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
+        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+        return msg;
+    }
+    else if (endpoint == "CollisionAvg/Ended") {
         std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
         google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
         return msg;

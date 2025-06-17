@@ -6,10 +6,6 @@ services:
     stdin_open: true # docker run -i
     tty: true # docker run -t 
     privileged: true
-
-    ports:
-      - "8000:8000"
-      # - "11532:11532"
   
     environment:
       - 'DISPLAY=:0'
@@ -38,7 +34,7 @@ services:
 
   mujoco-ros-container:
     build:
-      dockerfile: demos/Ros2-MuJoCo-Docker/franka/Dockerfile
+      dockerfile: demos\Ros2-MuJoCo-Docker\google_robot\Dockerfile
       context: ./
     # networks:
     #   - ros
@@ -60,9 +56,12 @@ services:
       - /run/desktop/mnt/host/wslg:/mnt/wslg
 
       - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/src/mujoco_ros2_control'
-      - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
-      - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
+      - './demos/Ros2-MuJoCo-Docker/google_robot/src/:/root/workdir/src/'
+      - './models:/root/workdir/src/resources/mujoco/google_robot/vrsimmodels'
       - './backbones/MuJoCo/plugin:/root/workdir/plugin'
+      
+      # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
+      # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
 
   # ros-controller:
   #   image: ros:humble
@@ -112,8 +111,8 @@ services:
   #     - './demos/mujoco:/root/workdir/demo'
   #     - './models:/root/workdir/demo/vrsimmodels'
 
-    # ports:
-    #   - "11532:11532"
+  #   ports:
+  #     - "11532:11532"
 
 networks:
   default:
