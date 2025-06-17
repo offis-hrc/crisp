@@ -14,6 +14,7 @@ Model body2model(NodePtr node);
 Model geom2model(const Geom &geom, bool setCollision = false);
 void node2pose(Pose* msg, NodePtr node);
 void geom2pose(Pose* msg, const Geom &geom);
+void geom2pose2(Pose* msg, Geom* geom);
 
 
 // void v_global2parent(float res[3],float pos[3], float parent[3]);
@@ -32,8 +33,14 @@ inline void node2pose(Pose* msg, NodePtr node){
 }
 
 inline void geom2pose(Pose* msg, const Geom &geom) {
-    // std::cout << geom.full_name << std::endl;
+    // std::cout << "------------" <<std::endl;
+    // std::cout << "0.1-";
+    
+    // std::cout << "ID: "<< geom.geomid << " - "<< geom.name.size() << " - "<< geom.full_name.size() << std::endl;
+
+
     msg->set_name(geom.full_name);
+    // std::cout << "1.1-";
     msg->mutable_position()->set_x(geom.pos[0]);
     msg->mutable_position()->set_y(geom.pos[1]);
     msg->mutable_position()->set_z(geom.pos[2]);
@@ -43,7 +50,23 @@ inline void geom2pose(Pose* msg, const Geom &geom) {
     msg->mutable_orientation()->set_w(geom.quat[0]);
 }
 
-
+inline void geom2pose2(Pose* msg, Geom* geom) {
+    // std::cout << "------------" <<std::endl;
+    // std::cout << "0.1-";
+    
+    // std::cout << "ID: "<< geom->geomid << " - "<< geom->name.size() << " - "<< geom->full_name.size() << std::endl;
+    msg->set_name(geom->full_name);
+    // std::cout << "0.1-";
+    msg->mutable_position()->set_x(geom->pos[0]);
+    msg->mutable_position()->set_y(geom->pos[1]);
+    msg->mutable_position()->set_z(geom->pos[2]);
+    // std::cout << "0.2-"; 
+    msg->mutable_orientation()->set_x(geom->quat[1]);
+    msg->mutable_orientation()->set_y(geom->quat[2]);
+    msg->mutable_orientation()->set_z(geom->quat[3]);
+    msg->mutable_orientation()->set_w(geom->quat[0]);
+    // std::cout << "0.3" << std::endl;
+}
 
 inline Model body2model(NodePtr node){
     Model model;

@@ -99,8 +99,9 @@ struct Contact {
     int id1 = -1;
     int id2 = -1;
 
-    Geom* geom1 = nullptr;
-    Geom* geom2 = nullptr;
+    Geom* geom1;
+    Geom* geom2;
+
     mjtNum depth = 0;
     mjtNum contactPos[3] = {0.0,0.0,0.0};
 

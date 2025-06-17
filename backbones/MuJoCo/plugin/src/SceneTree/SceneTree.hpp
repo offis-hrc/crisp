@@ -282,6 +282,8 @@ public:
             int geom1 = std::max(contact->geom[0],contact->geom[1]);
             int geom2 = std::min(contact->geom[0],contact->geom[1]);
 
+            // std::cout << "["<<m->ngeom<<"] "<< geom1 << " - " << geom2 << std::endl;
+
             // TODO for now only report geom collision
             if (geom1 == -1 || geom2 == -1){continue;}
             
@@ -299,13 +301,24 @@ public:
                 Contact collision;
                 collision.id1 = geom1;
                 collision.id2 = geom2;
-                collision.geom1 = findGeom(geom1);
-                collision.geom2 = findGeom(geom2);
+                // auto* g1 = findGeom(geom1);
+                // if (g1->bodyid == 0 || g1->geomid == 0) {
+                //     std::cerr << "Error with " << geom1 << std::endl;
+                //     continue;
+                // }
+                // auto* g2 = findGeom(geom2);
+                // if (g2->bodyid == 0 || g2->geomid == 0) {
+                //     std::cerr << "Error with " << geom2 << std::endl;
+                //     continue;
+                // }
+
+                // collision.geom1 = g1;
+                // collision.geom2 = g2;
                 
                 // should not happen
-                if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
-                    continue;
-                }
+                // if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
+                //     continue;
+                // }
                 
                 collision.depth = -1 * contact->dist;
                 mju_copy3(collision.contactPos, contact->pos);
@@ -329,13 +342,23 @@ public:
                 Contact collision;
                 collision.id1 = geom1;
                 collision.id2 = geom2;
-                collision.geom1 = findGeom(geom1);
-                collision.geom2 = findGeom(geom2);
+                // auto* g1 = findGeom(geom1);
+                // if (g1->bodyid == 0 || g1->geomid == 0) {
+                //     std::cerr << "Error with " << geom1 << std::endl;
+                //     continue;
+                // }
+                // auto* g2 = findGeom(geom2);
+                // if (g2->bodyid == 0 || g2->geomid == 0) {
+                //     std::cerr << "Error with " << geom2 << std::endl;
+                //     continue;
+                // }
+                // collision.geom1 = g1;
+                // collision.geom2 = g2;
                 
                 // should not happen
-                if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
-                    continue;
-                }
+                // if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
+                //     continue;
+                // }
                 
                 collision.depth = -1 * contact->dist;
                 mju_copy3(collision.contactPos, contact->pos);
@@ -403,7 +426,10 @@ public:
             // std::cout << "Got id " << id << "but " << m->ngeom << "&" << geomLookup.size() << std::endl;
             return nullptr;
         }
-        return geomLookup[id];
+        auto pair = geomLookup[id];
+        NodePtr n = find(pair.first);
+        if (!n){return nullptr;}
+        return &n->geoms[pair.second];
     }
 
     NodePtr add(const int id, mjtObj type){
@@ -484,37 +510,40 @@ public:
         // construct message from this and previos 
         std::vector<bool> mask(prevCol.size());
         for (auto& col : currCol){
+
+            auto* g1 = findGeom(col.id1);
+            auto* g2 = findGeom(col.id2);
+
             int index = -1;
             for (int i = 0; i < prevCol.size(); i++){
                 if (col == prevCol[i]){index = i; break;}
             }
             if (index >= 0){
                 
-                std::cout << "SIZE: " << col.geom1->full_name.size() << std::endl;
                 // added to updated
                 vrsim::msgs::Collision* msg = updatedMsg.add_collision();               
-                
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
 
                 mask[index] = true;
             }
             else {
                 vrsim::msgs::Collision* msg = startedMsg.add_collision();               
-                
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
             }
         }
 
         for (int i=0; i < mask.size(); i++){
             if (!mask[i]){
-                vrsim::msgs::Collision* msg = endedMsg.add_collision();               
                 auto& col = prevCol[i];
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                auto* g1 = findGeom(col.id1);
+                auto* g2 = findGeom(col.id2);
+                vrsim::msgs::Collision* msg = endedMsg.add_collision();               
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
             }
         }
@@ -536,11 +565,12 @@ public:
                          vrsim::msgs::CollisionArray& updatedMsg,
                          vrsim::msgs::CollisionArray& endedMsg) {
         
-        // std::cout << "Msg" << std::endl;
-
-        // construct message from this and previos 
         std::vector<bool> mask(prevAvgCol.size());
         for (auto& col : currAvgCol){
+
+            auto* g1 = findGeom(col.id1);
+            auto* g2 = findGeom(col.id2);
+            if (!g1 || !g2){continue;}
             int index = -1;
             for (int i = 0; i < prevAvgCol.size(); i++){
                 if (col == prevAvgCol[i]){index = i; break;}
@@ -548,40 +578,52 @@ public:
             if (index >= 0){
                 // added to updated
                 vrsim::msgs::Collision* msg = updatedMsg.add_collision();               
-                
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                // std::cout << "1:" << std::endl;
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
 
                 mask[index] = true;
             }
             else {
+                // std::cout << "2:" << std::endl;
                 vrsim::msgs::Collision* msg = startedMsg.add_collision();               
-                
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
             }
         }
 
         for (int i=0; i < mask.size(); i++){
             if (!mask[i]){
-                vrsim::msgs::Collision* msg = endedMsg.add_collision();               
-                auto& col = prevAvgCol[i];
-                geom2pose(msg->mutable_model1(), *col.geom1);
-                geom2pose(msg->mutable_model2(), *col.geom2);
+                auto& col = prevCol[i];
+
+                // saveguard for error from unknown source
+                if (col.id1 < 0 || col.id1 > m->ngeom || col.id2 < 0 || col.id2 > m->ngeom) {
+                    continue;
+                }
+
+                // std::cout << col.id1 << " <-> " << col.id2 << std::endl;
+                auto* g1 = findGeom(col.id1);
+                auto* g2 = findGeom(col.id2);
+
+                if (!g1){
+                    std::cout << "Geom 1 nullptr" << std::endl;
+                    continue;
+                }
+                if (!g2){
+                    std::cout << "Geom 1 nullptr" << std::endl;
+                    continue;
+                }
+
+                vrsim::msgs::Collision* msg = endedMsg.add_collision(); 
+                // std::cout << "3:" << std::endl;              
+                geom2pose2(msg->mutable_model1(), g1);
+                geom2pose2(msg->mutable_model2(), g2);
                 msg->set_depth(col.depth);
             }
         }
 
-        // if (startedMsg.collision_size() > 0){
-        //     std::cout << "Started: " << std::endl;
-        //     std::cout << startedMsg.DebugString() << std::endl;
-        // }
-        // if (endedMsg.collision_size() > 0){
-        //     std::cout << "Ended: " << std::endl;
-        //     std::cout << endedMsg.DebugString() << std::endl;
-        // }
 
         prevAvgCol = currAvgCol;
         currAvgCol.clear();
@@ -648,6 +690,7 @@ private:
         int bodyid = m->geom_bodyid[id];
         NodePtr node = find(bodyid);
         if (!node){return;}
+        
         Geom geom;
 
         // If the Geom has no name it will be geom_x, where x is an index of each geom
@@ -660,6 +703,7 @@ private:
         // std::string name = "geom_" + getName(id, mjOBJ_GEOM);//std::to_string(node->geoms.size());
         geom.name = name;//getName(id, mjOBJ_GEOM);
         geom.full_name = getScopedName(node) + "::" + geom.name;
+        std::cout << geom.full_name << std::endl;;
         geom.bodyid = bodyid;
         geom.geomid = id;
         // std::cout << " Geom: " << geom.full_name << std::endl;
@@ -778,10 +822,15 @@ private:
             mirror_geom.full_name += "_collision";
             mirror_geom.isCollisionOnly = true;
             node->geoms.push_back(mirror_geom);
-            geomLookup[id] = &node->geoms.back();
+
+            geomLookup[id] = {geom.bodyid, node->geoms.size()-1}; 
+
+            // geomLookup[id] = &node->geoms.back();
         }
         node->geoms.push_back(geom);
-        geomLookup[id] = &node->geoms.back();
+        geomLookup[id] = {geom.bodyid, node->geoms.size()-1}; 
+
+        // geomLookup[id] = &node->geoms.back();
         // =====================================================
         // // Debug Printing
         if (false){
@@ -813,6 +862,7 @@ private:
             std::ostringstream oss;
             oss << "Geometry Information:" << std::endl;
             oss << "----------------------" << std::endl;
+            oss << "ID:       " << id<<"|"<< geom.geomid << std::endl;
             oss << "Name:       " << geom.full_name << std::endl;
             oss << "Type:       " << t << std::endl;
             oss << "Size:       [" << geom.size[0] << ", " << geom.size[1] << ", " << geom.size[2] << "]" << std::endl;
@@ -910,7 +960,7 @@ private:
 
     std::map<int,std::shared_ptr<Node>> nodes;
     std::vector<std::shared_ptr<Controller>> controller;
-    std::vector<Geom*> geomLookup;
+    std::vector<std::pair<int,int>> geomLookup;
 
     // Collision variables
     // averaged collision reporting will be done every 0.5 seconds 

@@ -1,0 +1,758 @@
+[gd_scene load_steps=37 format=3 uid="uid://clr8agk3prgm4"]
+
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="1_hvy6o"]
+[ext_resource type="ArrayMesh" uid="uid://cv6mjp68vgnxd" path="res://addons/VRSim/tmp/Models/google_robot/link_base_v.obj" id="2_i0w55"]
+[ext_resource type="ArrayMesh" uid="uid://coknctqcu5h2u" path="res://addons/VRSim/tmp/Models/google_robot/link_head_pan_v.obj" id="3_dplqw"]
+[ext_resource type="ArrayMesh" uid="uid://di56vly4harju" path="res://addons/VRSim/tmp/Models/google_robot/link_head_tilt_v.obj" id="4_0k2pp"]
+[ext_resource type="ArrayMesh" uid="uid://1yfawlrsyw17" path="res://addons/VRSim/tmp/Models/google_robot/link_wheel_v.obj" id="5_aoefh"]
+[ext_resource type="ArrayMesh" uid="uid://yakwkmf4tra3" path="res://addons/VRSim/tmp/Models/google_robot/link_torso_v.obj" id="6_yokql"]
+[ext_resource type="ArrayMesh" uid="uid://hsal8ytnhlw1" path="res://addons/VRSim/tmp/Models/google_robot/link_shoulder_v.obj" id="7_50wln"]
+[ext_resource type="ArrayMesh" uid="uid://bgcrmjkmdfxg2" path="res://addons/VRSim/tmp/Models/google_robot/link_bicep_v.obj" id="8_gcr66"]
+[ext_resource type="ArrayMesh" uid="uid://bgdg2qd6jnr6b" path="res://addons/VRSim/tmp/Models/google_robot/link_elbow_v.obj" id="9_n1xcj"]
+[ext_resource type="ArrayMesh" uid="uid://ejofbe1wr4jt" path="res://addons/VRSim/tmp/Models/google_robot/link_forearm_v.obj" id="10_76ryg"]
+[ext_resource type="ArrayMesh" uid="uid://rc5fnqhsgle6" path="res://addons/VRSim/tmp/Models/google_robot/link_wrist_v.obj" id="11_d47f7"]
+[ext_resource type="ArrayMesh" uid="uid://caaer28hugy3m" path="res://addons/VRSim/tmp/Models/google_robot/link_gripper_v.obj" id="12_l8tyr"]
+[ext_resource type="ArrayMesh" uid="uid://b4b3kglmk340d" path="res://addons/VRSim/tmp/Models/google_robot/link_finger_base_v.obj" id="13_5icpb"]
+[ext_resource type="ArrayMesh" uid="uid://cohu7g5krbxdt" path="res://addons/VRSim/tmp/Models/google_robot/link_finger_tip_v.obj" id="14_325yg"]
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_3rc67"]
+height = 0.0185
+radius = 0.06035
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_qtbyu"]
+height = 1e-05
+radius = 0.06435
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_ygcui"]
+height = 0.0185
+radius = 0.06035
+
+[sub_resource type="CylinderShape3D" id="CylinderShape3D_7mimy"]
+height = 1e-05
+radius = 0.06435
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_7sgfp"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2vsk2"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_ikw4b"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_a4ksy"]
+size = Vector3(0.039016, 0.020606, 0.048115)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4yrkx"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1unba"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_gpie0"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_veovr"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_sydek"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="BoxShape3D" id="BoxShape3D_5t8dv"]
+size = Vector3(0.047936, 0.037281, 0.057351)
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1ld6c"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_af0km"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_1ss3e"]
+radius = 0.015
+height = 0.03
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_bds4f"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_qaux5"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_4o0ct"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_2vkdt"]
+radius = 0.01
+height = 0.02
+
+[sub_resource type="CapsuleShape3D" id="CapsuleShape3D_6pl6s"]
+radius = 0.01
+height = 0.02
+
+[node name="base_link" type="CharacterBody3D"]
+transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
+collision_mask = 0
+script = ExtResource("1_hvy6o")
+
+[node name="geom_0" type="Node3D" parent="."]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="geom_0"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.00540009, 0.000599891, 2.62221e-11)
+mesh = ExtResource("2_i0w55")
+
+[node name="base_link_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_1" type="Node3D" parent="."]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_1_shape")
+
+[node name="base_link_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_2" type="Node3D" parent="."]
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="geom_2"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_2_shape")
+
+[node name="base_link_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_3" type="Node3D" parent="."]
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_3_shape")
+
+[node name="base_link_geom_4_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_4" type="Node3D" parent="."]
+
+[node name="geom_4_remote" type="RemoteTransform3D" parent="geom_4"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_4_shape")
+
+[node name="base_link_geom_5_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_5" type="Node3D" parent="."]
+
+[node name="geom_5_remote" type="RemoteTransform3D" parent="geom_5"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_5_shape")
+
+[node name="base_link_geom_6_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_6" type="Node3D" parent="."]
+
+[node name="geom_6_remote" type="RemoteTransform3D" parent="geom_6"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_6_shape")
+
+[node name="base_link_geom_7_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_7" type="Node3D" parent="."]
+
+[node name="geom_7_remote" type="RemoteTransform3D" parent="geom_7"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_7_shape")
+
+[node name="base_link_geom_8_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_8" type="Node3D" parent="."]
+
+[node name="geom_8_remote" type="RemoteTransform3D" parent="geom_8"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_8_shape")
+
+[node name="base_link_geom_9_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_9" type="Node3D" parent="."]
+
+[node name="geom_9_remote" type="RemoteTransform3D" parent="geom_9"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_9_shape")
+
+[node name="base_link_geom_10_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_10" type="Node3D" parent="."]
+
+[node name="geom_10_remote" type="RemoteTransform3D" parent="geom_10"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_10_shape")
+
+[node name="base_link_geom_11_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_11" type="Node3D" parent="."]
+
+[node name="geom_11_remote" type="RemoteTransform3D" parent="geom_11"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_11_shape")
+
+[node name="base_link_geom_12_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_12" type="Node3D" parent="."]
+
+[node name="geom_12_remote" type="RemoteTransform3D" parent="geom_12"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_12_shape")
+
+[node name="base_link_geom_13_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_13" type="Node3D" parent="."]
+
+[node name="geom_13_remote" type="RemoteTransform3D" parent="geom_13"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_13_shape")
+
+[node name="base_link_geom_14_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_14" type="Node3D" parent="."]
+
+[node name="geom_14_remote" type="RemoteTransform3D" parent="geom_14"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_14_shape")
+
+[node name="base_link_geom_15_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_15" type="Node3D" parent="."]
+
+[node name="geom_15_remote" type="RemoteTransform3D" parent="geom_15"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_15_shape")
+
+[node name="base_link_geom_16_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_16" type="Node3D" parent="."]
+
+[node name="geom_16_remote" type="RemoteTransform3D" parent="geom_16"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_16_shape")
+
+[node name="base_link_geom_17_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_17" type="Node3D" parent="."]
+
+[node name="geom_17_remote" type="RemoteTransform3D" parent="geom_17"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_17_shape")
+
+[node name="base_link_geom_18_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_18" type="Node3D" parent="."]
+
+[node name="geom_18_remote" type="RemoteTransform3D" parent="geom_18"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_18_shape")
+
+[node name="base_link_geom_19_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_19" type="Node3D" parent="."]
+
+[node name="geom_19_remote" type="RemoteTransform3D" parent="geom_19"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_19_shape")
+
+[node name="base_link_geom_20_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_20" type="Node3D" parent="."]
+
+[node name="geom_20_remote" type="RemoteTransform3D" parent="geom_20"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_20_shape")
+
+[node name="base_link_geom_21_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_21" type="Node3D" parent="."]
+
+[node name="geom_21_remote" type="RemoteTransform3D" parent="geom_21"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_21_shape")
+
+[node name="base_link_geom_22_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_22" type="Node3D" parent="."]
+
+[node name="geom_22_remote" type="RemoteTransform3D" parent="geom_22"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_22_shape")
+
+[node name="geom_23" type="Node3D" parent="."]
+
+[node name="geom_23_visual" type="MeshInstance3D" parent="geom_23"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0042873, -5.09414e-08, 1.1654)
+mesh = ExtResource("3_dplqw")
+
+[node name="base_link_geom_24_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_24" type="Node3D" parent="."]
+
+[node name="geom_24_remote" type="RemoteTransform3D" parent="geom_24"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_24_shape")
+
+[node name="geom_25" type="Node3D" parent="."]
+
+[node name="geom_25_visual" type="MeshInstance3D" parent="geom_25"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.0702127, -5.4625e-08, 1.24967)
+mesh = ExtResource("4_0k2pp")
+
+[node name="base_link_geom_26_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+
+[node name="geom_26" type="Node3D" parent="."]
+
+[node name="geom_26_remote" type="RemoteTransform3D" parent="geom_26"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../base_link_geom_26_shape")
+
+[node name="link_left_wheel" type="Node3D" parent="."]
+transform = Transform3D(0.999985, -3.72529e-09, -0.00546587, 0, 1, -2.91038e-11, 0.00546587, 1.45519e-11, 0.999985, -3.72529e-09, 0.18283, -7.45058e-09)
+
+[node name="geom_0" type="Node3D" parent="link_left_wheel"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_left_wheel/geom_0"]
+mesh = ExtResource("5_aoefh")
+
+[node name="geom_1" type="Node3D" parent="link_left_wheel"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_left_wheel/geom_1"]
+remote_path = NodePath("../../../link_left_wheel_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_left_wheel"]
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_left_wheel/geom_2"]
+remote_path = NodePath("../../../link_left_wheel_geom_2_shape")
+
+[node name="link_left_wheel_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999985, -3.72529e-09, -0.00546587, 0, 1, -2.91038e-11, 0.00546587, 1.45519e-11, 0.999985, -3.72529e-09, 0.18283, -7.45058e-09)
+shape = SubResource("CylinderShape3D_3rc67")
+
+[node name="link_left_wheel_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999985, -3.72529e-09, -0.00546587, 0, 1, -2.91038e-11, 0.00546587, 1.45519e-11, 0.999985, -3.72529e-09, 0.18283, -7.45058e-09)
+shape = SubResource("CylinderShape3D_qtbyu")
+
+[node name="link_right_wheel" type="Node3D" parent="."]
+transform = Transform3D(0.999936, -5.58794e-09, 0.0113252, 3.72529e-09, 1, 2.91038e-11, -0.0113252, 1.45519e-11, 0.999936, 0, -0.18283, 0)
+
+[node name="geom_0" type="Node3D" parent="link_right_wheel"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_right_wheel/geom_0"]
+mesh = ExtResource("5_aoefh")
+
+[node name="geom_1" type="Node3D" parent="link_right_wheel"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_right_wheel/geom_1"]
+remote_path = NodePath("../../../link_right_wheel_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_right_wheel"]
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_right_wheel/geom_2"]
+remote_path = NodePath("../../../link_right_wheel_geom_2_shape")
+
+[node name="link_right_wheel_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999936, -5.58794e-09, 0.0113252, 3.72529e-09, 1, 2.91038e-11, -0.0113252, 1.45519e-11, 0.999936, 0, -0.18283, 0)
+shape = SubResource("CylinderShape3D_ygcui")
+
+[node name="link_right_wheel_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999936, -5.58794e-09, 0.0113252, 3.72529e-09, 1, 2.91038e-11, -0.0113252, 1.45519e-11, 0.999936, 0, -0.18283, 0)
+shape = SubResource("CylinderShape3D_7mimy")
+
+[node name="link_torso" type="Node3D" parent="."]
+transform = Transform3D(0.999998, 0.00193203, -4.02451e-10, -0.00193203, 0.999998, 0, 2.31012e-10, 0, 1, 0, 0, 0.5945)
+
+[node name="geom_0" type="Node3D" parent="link_torso"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/geom_0"]
+mesh = ExtResource("6_yokql")
+
+[node name="geom_1" type="Node3D" parent="link_torso"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/geom_1"]
+remote_path = NodePath("../../../link_torso_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_torso"]
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_torso/geom_2"]
+remote_path = NodePath("../../../link_torso_geom_2_shape")
+
+[node name="link_shoulder" type="Node3D" parent="link_torso"]
+transform = Transform3D(0.999993, -3.72529e-09, -0.00376043, -1.86265e-09, 1, 0, 0.00376043, 1.45519e-11, 0.999993, 0, -0.167289, 0.113)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/geom_0"]
+mesh = ExtResource("7_50wln")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../link_shoulder_geom_1_shape")
+
+[node name="link_bicep" type="Node3D" parent="link_torso/link_shoulder"]
+transform = Transform3D(1, 0.00102616, -6.91216e-10, -0.00102616, 0.999999, -2.91038e-11, 2.09639e-09, 0, 1, 0, 0.00228903, 0.215029)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/geom_0"]
+mesh = ExtResource("8_gcr66")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/geom_1"]
+remote_path = NodePath("../../../../../link_bicep_geom_1_shape")
+
+[node name="link_elbow" type="Node3D" parent="link_torso/link_shoulder/link_bicep"]
+transform = Transform3D(0.999999, 0, -0.00172772, -7.45058e-09, 1, 2.91038e-11, 0.00172772, -2.91038e-11, 0.999999, 0, -0.064, 0.185036)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/geom_0"]
+mesh = ExtResource("9_n1xcj")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/geom_1"]
+remote_path = NodePath("../../../../../../link_elbow_geom_1_shape")
+
+[node name="link_forearm" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow"]
+transform = Transform3D(1, -9.6336e-06, 5.9481e-10, 9.64105e-06, 1, 0, -9.24956e-10, -2.91038e-11, 1, 0, -0.101, 0.0914359)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/geom_0"]
+mesh = ExtResource("10_76ryg")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/geom_1"]
+remote_path = NodePath("../../../../../../../link_forearm_geom_1_shape")
+
+[node name="link_wrist" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm"]
+transform = Transform3D(1, 0, -0.000327325, 0, 1, -2.91038e-11, 0.000327325, 2.91038e-11, 1, -7.45058e-09, -0.00604001, 0.2735)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/geom_0"]
+mesh = ExtResource("11_d47f7")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/geom_1"]
+remote_path = NodePath("../../../../../../../../link_wrist_geom_1_shape")
+
+[node name="link_gripper" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist"]
+transform = Transform3D(1, 1.82912e-06, -5.73891e-10, -1.82912e-06, 1, 0, -1.19053e-09, -2.91038e-11, 1, 0, 0.00603837, 0.10911)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/geom_0"]
+mesh = ExtResource("12_l8tyr")
+
+[node name="geom_gripper" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper"]
+
+[node name="geom_gripper_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/geom_gripper"]
+remote_path = NodePath("../../../../../../../../../link_gripper_geom_gripper_shape")
+
+[node name="link_finger_right" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper"]
+transform = Transform3D(1, 1.86265e-09, 1.86265e-09, 0, 0.554643, 0.832088, -2.58296e-10, -0.832088, 0.554643, 0, 0.0250001, 0.0588602)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/geom_0"]
+mesh = ExtResource("13_5icpb")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/geom_1"]
+remote_path = NodePath("../../../../../../../../../../link_finger_right_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+transform = Transform3D(-2.6077e-08, 3.72529e-08, 1, -1.19209e-07, 1, 2.79397e-08, -1, -2.98023e-08, 7.45058e-09, -3.72529e-09, -0.005, 0.0299999)
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/geom_2"]
+remote_path = NodePath("../../../../../../../../../../link_finger_right_geom_2_shape")
+
+[node name="geom_3" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+transform = Transform3D(-2.98023e-08, 3.53903e-08, 1, -7.7486e-07, 1, -2.04891e-08, -1, -5.66244e-07, 4.09782e-08, 3.72529e-09, -0.005, 0.04)
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_right_geom_3_shape")
+
+[node name="geom_4" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+transform = Transform3D(-3.1665e-08, -2.79397e-08, 1, -6.55651e-07, 1, 4.47035e-08, -1, -3.8743e-07, -7.45058e-08, 3.72529e-09, -0.005, 0.0499999)
+
+[node name="geom_4_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/geom_4"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_right_geom_4_shape")
+
+[node name="link_finger_tip_right" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right"]
+transform = Transform3D(1, -1.86265e-09, 0, -5.58794e-09, 0.980067, -0.198669, -1.86265e-09, 0.198669, 0.980067, 3.72529e-09, -0.0103565, 0.0641555)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_0"]
+mesh = ExtResource("14_325yg")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+transform = Transform3D(5.96046e-08, -9.31323e-09, 1, -2.38419e-07, 1, -9.31323e-09, -1, -2.68221e-07, 4.28408e-08, 3.72529e-09, -2.38419e-07, -1.19209e-07)
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_2"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_2_shape")
+
+[node name="geom_3" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+transform = Transform3D(5.96046e-08, -9.31323e-09, 1, -2.38419e-07, 1, -9.31323e-09, -1, -2.68221e-07, 4.28408e-08, 3.72529e-09, -1.19209e-07, 0.00999999)
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_3_shape")
+
+[node name="geom_4" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+transform = Transform3D(5.96046e-08, 1.86265e-08, 1, -2.08616e-07, 1, -3.1665e-08, -1, -2.08616e-07, 2.23517e-08, 3.72529e-09, -2.38419e-07, 0.02)
+
+[node name="geom_4_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_4"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_4_shape")
+
+[node name="geom_5" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+transform = Transform3D(-6.33299e-08, -9.31323e-09, 1, -1.19209e-07, 1, 7.45058e-08, -1, -1.19209e-07, -4.09782e-08, 3.72529e-09, -1.19209e-07, 0.0299999)
+
+[node name="geom_5_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_5"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_5_shape")
+
+[node name="geom_6" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right"]
+transform = Transform3D(-6.70552e-08, -2.42144e-08, 1, -4.47035e-07, 1, 7.82311e-08, -1, -5.06639e-07, -3.91155e-08, -3.72529e-09, 0, 0.0400003)
+
+[node name="geom_6_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_right/link_finger_tip_right/geom_6"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_right_geom_6_shape")
+
+[node name="link_finger_left" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper"]
+transform = Transform3D(-1, 0, 1.86265e-09, 0, -0.554837, -0.831959, 2.12185e-09, -0.831959, 0.554837, 3.72529e-09, -0.0249999, 0.0588602)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/geom_0"]
+mesh = ExtResource("13_5icpb")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_left_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+transform = Transform3D(-3.72529e-09, -1.67638e-08, 1, 0, 1, 3.1665e-08, -1, -2.98023e-08, -2.23517e-08, 0, -0.00499976, 0.03)
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/geom_2"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_left_geom_2_shape")
+
+[node name="geom_3" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+transform = Transform3D(-3.72529e-09, 1.11759e-08, 1, 0, 1, 1.49012e-08, -1, -2.98023e-08, -4.65661e-08, 0, -0.00499988, 0.04)
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_left_geom_3_shape")
+
+[node name="geom_4" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+transform = Transform3D(-7.07805e-08, -1.49012e-08, 1, -5.06639e-07, 1, 2.79397e-08, -1, -7.15256e-07, -2.79397e-08, 0, -0.00499988, 0.05)
+
+[node name="geom_4_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/geom_4"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../link_finger_left_geom_4_shape")
+
+[node name="link_finger_tip_left" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left"]
+transform = Transform3D(1, 0, 3.72529e-09, 0, 0.980067, -0.198669, -1.86265e-09, 0.198669, 0.980066, 0, -0.0103565, 0.0641556)
+
+[node name="geom_0" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+
+[node name="geom_0_visual" type="MeshInstance3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_0"]
+mesh = ExtResource("14_325yg")
+
+[node name="geom_1" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+
+[node name="geom_1_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_1"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_1_shape")
+
+[node name="geom_2" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+transform = Transform3D(5.7742e-08, -9.31323e-09, 1, -4.76837e-07, 1, 5.58794e-08, -1, -3.27826e-07, 9.31323e-09, 7.45058e-09, 1.19209e-07, -1.19209e-07)
+
+[node name="geom_2_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_2"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_2_shape")
+
+[node name="geom_3" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+transform = Transform3D(5.7742e-08, -1.11759e-08, 1, -4.76837e-07, 1, -2.79397e-08, -1, -2.98023e-07, 9.31323e-08, 1.11759e-08, 5.96046e-08, 0.00999987)
+
+[node name="geom_3_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_3"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_3_shape")
+
+[node name="geom_4" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+transform = Transform3D(-3.72529e-09, -4.84288e-08, 1, -3.27826e-07, 1, 3.53903e-08, -1, -1.19209e-07, -1.11759e-08, 7.45058e-09, 0, 0.02)
+
+[node name="geom_4_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_4"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_4_shape")
+
+[node name="geom_5" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+transform = Transform3D(-6.33299e-08, -1.86265e-08, 1, -3.27826e-07, 1, 1.49012e-08, -1, -8.9407e-08, -3.1665e-08, 7.45058e-09, 1.19209e-07, 0.03)
+
+[node name="geom_5_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_5"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_5_shape")
+
+[node name="geom_6" type="Node3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left"]
+transform = Transform3D(5.7742e-08, -2.79397e-08, 1, -2.68221e-07, 1, 7.82311e-08, -1, 1.49012e-07, -1.35973e-07, 1.11759e-08, 1.19209e-07, 0.04)
+
+[node name="geom_6_remote" type="RemoteTransform3D" parent="link_torso/link_shoulder/link_bicep/link_elbow/link_forearm/link_wrist/link_gripper/link_finger_left/link_finger_tip_left/geom_6"]
+transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+remote_path = NodePath("../../../../../../../../../../../link_finger_tip_left_geom_6_shape")
+
+[node name="link_torso_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999998, 0.00193203, -4.02451e-10, -0.00193203, 0.999998, 0, 2.31012e-10, 0, 1, 0, 0, 0.5945)
+
+[node name="link_torso_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999998, 0.00193203, -4.02451e-10, -0.00193203, 0.999998, 0, 2.31012e-10, 0, 1, 0, 0, 0.5945)
+
+[node name="link_shoulder_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999991, 0.00376042, 0.00193204, -0.00193202, -1.08852e-05, 0.999998, 0.00376043, -0.999993, -3.61995e-06, -0.000323207, -0.167289, 0.7075)
+
+[node name="link_bicep_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999989, 0.00295818, -0.00376042, -0.00295818, 0.999995, 7.26524e-06, 0.00376043, 3.85882e-06, 0.999993, -0.00112738, -0.164998, 0.922527)
+
+[node name="link_elbow_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999982, 0.00295818, -0.00548812, -0.00295817, 0.999995, 1.23762e-05, 0.00548814, 3.85879e-06, 0.999986, -0.00201252, -0.228996, 1.10756)
+
+[node name="link_forearm_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.999982, 0.00294854, -0.00548812, -0.00294853, 0.999995, 1.23762e-05, 0.00548814, 3.80589e-06, 0.999986, -0.00281311, -0.329995, 1.199)
+
+[node name="link_wrist_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99998, 0.00294854, -0.00581544, -0.00294852, 0.999995, 1.33413e-05, 0.00581546, 3.80592e-06, 0.999984, -0.00433193, -0.336031, 1.47249)
+
+[node name="link_gripper_geom_gripper_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99998, 0.00295037, -0.00581544, -0.00295035, 0.999995, 1.33413e-05, 0.00581545, 3.81653e-06, 0.999984, -0.00494864, -0.329992, 1.5816)
+
+[node name="link_finger_right_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99998, 0.00647536, -0.000770523, -0.00295035, 0.554629, 0.832091, 0.00581545, -0.832072, 0.554637, -0.00521718, -0.304991, 1.64046)
+
+[node name="link_finger_right_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.000770496, 0.0064754, 0.99998, -0.832091, 0.554629, -0.00295033, -0.554637, -0.832072, 0.00581544, -0.00527268, -0.282801, 1.66126)
+shape = SubResource("CapsuleShape3D_7sgfp")
+
+[node name="link_finger_right_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.000770488, -0.99998, 0.00647178, -0.832092, 0.00294832, 0.554629, -0.554637, -0.00581248, -0.832073, -0.00528038, -0.27448, 1.66681)
+shape = SubResource("CapsuleShape3D_2vsk2")
+
+[node name="link_finger_right_geom_4_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.000770487, -0.99998, 0.00647171, -0.832092, 0.00294838, 0.554629, -0.554637, -0.00581236, -0.832073, -0.00528808, -0.266159, 1.67235)
+shape = SubResource("CapsuleShape3D_ikw4b")
+
+[node name="link_finger_tip_right_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.99998, 0.0020416, 0.00619322, -0.00295036, -0.70532, 0.708882, 0.00581546, -0.708886, -0.7053, -0.00533368, -0.257352, 1.68466)
+shape = SubResource("BoxShape3D_a4ksy")
+
+[node name="link_finger_tip_right_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00204168, -0.99998, 0.00618958, -0.705318, 0.00294777, 0.708884, -0.708888, -0.00581294, -0.705298, -0.00533367, -0.257352, 1.68466)
+shape = SubResource("CapsuleShape3D_4yrkx")
+
+[node name="link_finger_tip_right_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00204168, -0.99998, 0.00618958, -0.705318, 0.00294777, 0.708884, -0.708888, -0.00581294, -0.705298, -0.00535409, -0.250299, 1.69175)
+shape = SubResource("CapsuleShape3D_1unba")
+
+[node name="link_finger_tip_right_geom_4_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00204168, -0.99998, 0.00618961, -0.705318, 0.0029478, 0.708884, -0.708888, -0.00581294, -0.705298, -0.00537451, -0.243245, 1.69884)
+shape = SubResource("CapsuleShape3D_gpie0")
+
+[node name="link_finger_tip_right_geom_5_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00204155, -0.99998, 0.00618958, -0.705318, 0.00294777, 0.708884, -0.708889, -0.00581282, -0.705297, -0.00539492, -0.236192, 1.70593)
+shape = SubResource("CapsuleShape3D_veovr")
+
+[node name="link_finger_tip_right_geom_6_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00204155, -0.99998, 0.00618956, -0.705318, 0.00294776, 0.708884, -0.708888, -0.00581282, -0.705298, -0.00541534, -0.229139, 1.71302)
+shape = SubResource("CapsuleShape3D_sydek")
+
+[node name="link_finger_left_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.99998, 0.00568119, 0.00320125, 0.00295035, 0.831949, -0.554842, -0.00581545, -0.554822, -0.83195, -0.0053647, -0.354991, 1.64046)
+shape = SubResource("BoxShape3D_5t8dv")
+
+[node name="link_finger_left_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00568121, 0.99998, 0.00320487, 0.831947, -0.00294834, -0.554845, -0.554825, 0.0058185, -0.831948, -0.00555114, -0.377175, 1.66126)
+shape = SubResource("CapsuleShape3D_1ld6c")
+
+[node name="link_finger_left_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00568121, 0.99998, 0.00320484, 0.831947, -0.00294837, -0.554845, -0.554825, 0.0058185, -0.831948, -0.00560795, -0.385494, 1.66681)
+shape = SubResource("CapsuleShape3D_af0km")
+
+[node name="link_finger_left_geom_4_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00568128, 0.99998, 0.00320487, 0.831948, -0.00294835, -0.554845, -0.554824, 0.0058185, -0.831948, -0.00566476, -0.393814, 1.67236)
+shape = SubResource("CapsuleShape3D_1ss3e")
+
+[node name="link_finger_tip_left_geom_1_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(-0.99998, 0.00620394, 0.00200877, 0.00295035, 0.705135, -0.709065, -0.00581545, -0.709045, -0.70514, -0.00576233, -0.402618, 1.68467)
+
+[node name="link_finger_tip_left_geom_2_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00620389, 0.99998, 0.00201237, 0.705133, -0.00294774, -0.709068, -0.709047, 0.00581804, -0.705138, -0.00576234, -0.402618, 1.68467)
+shape = SubResource("CapsuleShape3D_bds4f")
+
+[node name="link_finger_tip_left_geom_3_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00620389, 0.99998, 0.00201238, 0.705133, -0.00294774, -0.709068, -0.709047, 0.00581792, -0.705138, -0.00582438, -0.40967, 1.69176)
+shape = SubResource("CapsuleShape3D_qaux5")
+
+[node name="link_finger_tip_left_geom_4_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00620395, 0.99998, 0.00201241, 0.705133, -0.00294777, -0.709068, -0.709047, 0.00581804, -0.705138, -0.00588642, -0.416721, 1.69885)
+shape = SubResource("CapsuleShape3D_4o0ct")
+
+[node name="link_finger_tip_left_geom_5_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00620401, 0.99998, 0.00201238, 0.705133, -0.0029478, -0.709068, -0.709047, 0.00581804, -0.705138, -0.00594846, -0.423773, 1.70594)
+shape = SubResource("CapsuleShape3D_2vkdt")
+
+[node name="link_finger_tip_left_geom_6_shape" type="CollisionShape3D" parent="."]
+transform = Transform3D(0.00620389, 0.99998, 0.00201239, 0.705133, -0.00294783, -0.709068, -0.709047, 0.00581816, -0.705138, -0.0060105, -0.430824, 1.71303)
+shape = SubResource("CapsuleShape3D_6pl6s")

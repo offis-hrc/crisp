@@ -32,36 +32,36 @@ services:
     depends_on:
       - crisp
 
-  mujoco-ros-container:
-    build:
-      dockerfile: demos\Ros2-MuJoCo-Docker\google_robot\Dockerfile
-      context: ./
-    # networks:
-    #   - ros
+  # mujoco-ros-container:
+  #   build:
+  #     dockerfile: demos\Ros2-MuJoCo-Docker\google_robot\Dockerfile
+  #     context: ./
+  #   # networks:
+  #   #   - ros
     
-    container_name: mujoco-ros
-    stdin_open: true # docker run -i
-    tty: true # docker run -t 
-    privileged: true
+  #   container_name: mujoco-ros
+  #   stdin_open: true # docker run -i
+  #   tty: true # docker run -t 
+  #   privileged: true
 
-    environment:
-      - 'DISPLAY=:0'
-      - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
+  #   environment:
+  #     - 'DISPLAY=:0'
+  #     - 'QT_X11_NO_MITSHM=1'
+  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+  #     - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+  #   volumes:
+  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-      - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/src/mujoco_ros2_control'
-      - './demos/Ros2-MuJoCo-Docker/google_robot/src/:/root/workdir/src/'
-      - './models:/root/workdir/src/resources/mujoco/google_robot/vrsimmodels'
-      - './backbones/MuJoCo/plugin:/root/workdir/plugin'
+  #     - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/src/mujoco_ros2_control'
+  #     - './demos/Ros2-MuJoCo-Docker/google_robot/src/:/root/workdir/src/'
+  #     - './models:/root/workdir/src/resources/mujoco/google_robot/vrsimmodels'
+  #     - './backbones/MuJoCo/plugin:/root/workdir/plugin'
       
-      # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
-      # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
+  #     # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
+  #     # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
 
   # ros-controller:
   #   image: ros:humble
@@ -86,33 +86,33 @@ services:
 
   #     - './demos/Ros2-Controller/src:/root/workdir/src'
 
-  # mujoco-container:
-  #   build:
-  #     dockerfile: demos/mujoco/Dockerfile
-  #     context: ./
-  #   container_name: mujoco
-  #   stdin_open: true # docker run -i
-  #   tty: true # docker run -t 
-  #   privileged: true
-  #   # network_mode: 'host' # network
+  mujoco-container:
+    build:
+      dockerfile: demos/mujoco/Dockerfile
+      context: ./
+    container_name: mujoco
+    stdin_open: true # docker run -i
+    tty: true # docker run -t 
+    privileged: true
+    # network_mode: 'host' # network
 
-  #   environment:
-  #     - 'DISPLAY=:0'
-  #     - 'QT_X11_NO_MITSHM=1'
-  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-  #     - 'WAYLAND_DISPLAY=wayland-0'
+    environment:
+      - 'DISPLAY=:0'
+      - 'QT_X11_NO_MITSHM=1'
+      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+      - 'WAYLAND_DISPLAY=wayland-0'
 
-  #   volumes:
-  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-  #     - './backbones/MuJoCo/plugin:/root/workdir/plugin'
-  #     - './demos/mujoco:/root/workdir/demo'
-  #     - './models:/root/workdir/demo/vrsimmodels'
+      - './backbones/MuJoCo/plugin:/root/workdir/plugin'
+      - './demos/mujoco:/root/workdir/demo'
+      - './models:/root/workdir/demo/vrsimmodels'
 
-  #   ports:
-  #     - "11532:11532"
+    ports:
+      - "11532:11532"
 
 networks:
   default:

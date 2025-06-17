@@ -39,55 +39,66 @@ class Scoring:
 score = Scoring()
 
 # === Systems === #
-class CollisionCheck():
+# class CollisionCheck():
 
+#     model1 = ""
+#     model2 = None
+
+#     def __init__(self,model1,model2=None):
+        
+#         self.model1 = model1
+#         self.model2 = model2
+
+#         if self.model2 == None:
+#             crisp.subscribe("Collision/Get", self._cbNone)
+#         else:
+#             crisp.subscribe("Collision/Get", self._cb)
+
+#     def _cb(self,msg):
+#         for collision in msg["collision"]:
+#             print(collision)
+#         #     n1 :str= collision["model1"]["name"]
+#         #     n2 :str= collision["model2"]["name"]
+#         #     if n1.startswith("vrsim") or n2.startswith("vrsim"):
+#         #         continue
+
+#         #     if n1.startswith(self.model1) and n2.startswith(self.model2):
+#         #         if self.precond(n1,n2,collision):
+#         #             self.on(n1,n2,collision)
+#         #     elif n2.startswith(self.model1) and n2.startswith(self.model1):
+#         #         if self.precond(n2,n1,collision):
+#                     # self.on(n2,n2,collision)
+
+#     def _cbNone(self,msg):
+#         for collision in msg["collision"]:
+#             n1 :str= collision["model1"]["name"]
+#             n2 :str= collision["model2"]["name"]
+#             if n1.startswith("vrsim") or n2.startswith("vrsim"):
+#                 continue
+#             if n1.startswith(self.model1):
+#                 # print("Model found ", n1 , "=>", n2)
+#                 if self.precond(n1,n2,collision):
+#                     self.on(n1,n2,collision)
+#             elif n2.startswith(self.model1):
+#                 # print("Model found ", n2 , "=>", n1)
+#                 if self.precond(n2,n1,collision):
+#                     self.on(n2,n1,collision)
+
+#     def precond(self,n1,n2,kwargs = {}):
+#         return True
+
+#     def on(self,n1,n2,kwargs = {}):
+#         pass
+
+class CollisionCheck():
+    
     model1 = ""
     model2 = None
 
-    def __init__(self,model1,model2=None):
-        
+    def __init__(self, model1, model2=None):
         self.model1 = model1
         self.model2 = model2
 
-        if self.model2 == None:
-            crisp.subscribe("Collision/Get", self._cbNone)
-        else:
-            crisp.subscribe("Collision/Get", self._cb)
-
-    def _cb(self,msg):
-        for collision in msg["collision"]:
-            n1 :str= collision["model1"]["name"]
-            n2 :str= collision["model2"]["name"]
-            if n1.startswith("vrsim") or n2.startswith("vrsim"):
-                continue
-
-            if n1.startswith(self.model1) and n2.startswith(self.model2):
-                if self.precond(n1,n2,collision):
-                    self.on(n1,n2,collision)
-            elif n2.startswith(self.model1) and n2.startswith(self.model1):
-                if self.precond(n2,n1,collision):
-                    self.on(n2,n2,collision)
-
-    def _cbNone(self,msg):
-        for collision in msg["collision"]:
-            n1 :str= collision["model1"]["name"]
-            n2 :str= collision["model2"]["name"]
-            if n1.startswith("vrsim") or n2.startswith("vrsim"):
-                continue
-            if n1.startswith(self.model1):
-                # print("Model found ", n1 , "=>", n2)
-                if self.precond(n1,n2,collision):
-                    self.on(n1,n2,collision)
-            elif n2.startswith(self.model1):
-                # print("Model found ", n2 , "=>", n1)
-                if self.precond(n2,n1,collision):
-                    self.on(n2,n1,collision)
-
-    def precond(self,n1,n2,kwargs = {}):
-        return True
-
-    def on(self,n1,n2,kwargs = {}):
-        pass
 
 class PositionCheck():
     model1 = ""

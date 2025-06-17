@@ -180,10 +180,10 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
     
     if (!is_running){return;}
     
-    if (startupWaitC < startupWaitT){
-        startupWaitC += timestep;
-        return;
-    }
+    // if (startupWaitC < startupWaitT){
+    //     startupWaitC += timestep;
+    //     return;
+    // }
 
     // std::cout << "1-";
 
@@ -233,31 +233,30 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
 
 
     collisionAvgC += this->timestep;
+    // if (false){
     if (collisionAvgC >= collisionAvgT){
+        // std::cout << "1-";
         collisionAvgC = 0.0;
         vrsim::msgs::CollisionArray startedMsg;
         vrsim::msgs::CollisionArray updatedMsg;
         vrsim::msgs::CollisionArray endedMsg;
         tree->collisionAvgMsg(startedMsg,updatedMsg,endedMsg);
 
-        data.clear();
-        updatedMsg.SerializeToString(&data);
-        outMsg->set_data(data);
+        std::string d1;
+        updatedMsg.SerializeToString(&d1);
+        outMsg->set_data(d1);
         outMsg->set_endpoint("CollisionAvg/Update");
         socket->send(outMsg);
-
-        data.clear();
-        startedMsg.SerializeToString(&data);
-        outMsg->set_data(data);
+        std::string d2;
+        startedMsg.SerializeToString(&d2);
+        outMsg->set_data(d2);
         outMsg->set_endpoint("CollisionAvg/Started");
         socket->send(outMsg);
-
-        data.clear();
-        endedMsg.SerializeToString(&data);
-        outMsg->set_data(data);
+        std::string d3;
+        endedMsg.SerializeToString(&d3);
+        outMsg->set_data(d3);
         outMsg->set_endpoint("CollisionAvg/Ended");
         socket->send(outMsg);
-
     }
 
     // std::cout << "5" << std::endl;

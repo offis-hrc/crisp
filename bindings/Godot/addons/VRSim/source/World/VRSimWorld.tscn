@@ -1,7 +1,78 @@
-[gd_scene load_steps=2 format=3 uid="uid://r4qa3aspedg2"]
+[gd_scene load_steps=15 format=3 uid="uid://r4qa3aspedg2"]
 
 [ext_resource type="Script" uid="uid://byqqv42srgjcl" path="res://addons/VRSim/source/World/VRSimOrigin.gd" id="1_6qg4m"]
+[ext_resource type="PackedScene" uid="uid://clr8agk3prgm4" path="res://addons/VRSim/tmp/Scenes/base_link.tscn" id="2_rapkt"]
+[ext_resource type="Script" uid="uid://btb7kr205a1v7" path="res://addons/VRSim/source/ModelInteraction/InteractableBody.gd" id="3_gvrbd"]
+[ext_resource type="PackedScene" uid="uid://ii4x175ksio7" path="res://addons/VRSim/tmp/Scenes/Kitchen.tscn" id="4_w5mdu"]
+[ext_resource type="PackedScene" uid="uid://cy52tsbs42f1l" path="res://addons/VRSim/tmp/Scenes/Pot.tscn" id="5_184vg"]
+[ext_resource type="PackedScene" uid="uid://bo0dsy84s5pwa" path="res://addons/VRSim/tmp/Scenes/Carrot1.tscn" id="6_bgwns"]
+[ext_resource type="PackedScene" uid="uid://dms26ugmi7j7v" path="res://addons/VRSim/tmp/Scenes/Carrot2.tscn" id="7_kgwpn"]
+[ext_resource type="PackedScene" uid="uid://r62gcrty4vvd" path="res://addons/VRSim/tmp/Scenes/Carrot3.tscn" id="8_tvsly"]
+[ext_resource type="PackedScene" uid="uid://cyk6n7lrovm5j" path="res://addons/VRSim/tmp/Scenes/Carrot4.tscn" id="9_0ch41"]
+[ext_resource type="PackedScene" uid="uid://cjifwntx78507" path="res://addons/VRSim/tmp/Scenes/Mushroom1.tscn" id="10_q08k5"]
+[ext_resource type="PackedScene" uid="uid://ffp4dekjo71d" path="res://addons/VRSim/tmp/Scenes/Mushroom2.tscn" id="11_x5v2v"]
+[ext_resource type="PackedScene" uid="uid://d06sa6n8j72r6" path="res://addons/VRSim/tmp/Scenes/Mushroom3.tscn" id="12_wqdjp"]
+[ext_resource type="PackedScene" uid="uid://dst5g6b1d1kti" path="res://addons/VRSim/tmp/Scenes/Pan.tscn" id="13_wvkd1"]
+[ext_resource type="PackedScene" uid="uid://yhwvntpoppyu" path="res://addons/VRSim/tmp/Scenes/Bowl.tscn" id="14_in4ba"]
 
 [node name="VRSimOrigin" type="Node3D"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
 script = ExtResource("1_6qg4m")
+
+[node name="base_link" type="CharacterBody3D" parent="." instance=ExtResource("2_rapkt")]
+transform = Transform3D(0.999563, 0.0293257, -0.00379375, -0.0293253, 0.99957, 0.000152687, 0.0037966, -4.13669e-05, 0.999993, 0.0406579, -0.102358, 0.0641817)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Kitchen" type="StaticBody3D" parent="." instance=ExtResource("4_w5mdu")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.5, 0)
+
+[node name="Pot" type="CharacterBody3D" parent="." instance=ExtResource("5_184vg")]
+transform = Transform3D(0.99957, -0.0293262, 2.98439e-05, 0.0293262, 0.99957, 5.55568e-05, -3.14603e-05, -5.46577e-05, 1, 0.00439027, 0.597428, 1.15147)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Carrot1" type="CharacterBody3D" parent="." instance=ExtResource("6_bgwns")]
+transform = Transform3D(0.114097, -0.376351, 0.919425, -0.0405168, -0.926461, -0.374203, 0.992643, 0.00544327, -0.120955, 0.295511, 0.852548, 1.07032)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Carrot2" type="CharacterBody3D" parent="." instance=ExtResource("7_kgwpn")]
+transform = Transform3D(0.635572, -0.253488, 0.729241, -0.166315, -0.967339, -0.191299, 0.753915, 0.000300892, -0.656972, 0.315547, 0.833078, 1.06986)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Carrot3" type="CharacterBody3D" parent="." instance=ExtResource("8_tvsly")]
+transform = Transform3D(-0.289291, 0.100565, -0.951944, 0.00436339, 0.994594, 0.103745, 0.957231, 0.0258587, -0.288166, 0.235196, 0.835007, 1.07)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Carrot4" type="CharacterBody3D" parent="." instance=ExtResource("9_0ch41")]
+transform = Transform3D(-0.206078, -0.492271, 0.845695, 0.15181, -0.869866, -0.469347, 0.966688, 0.0316627, 0.253992, 0.280028, 0.8732, 1.06981)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Mushroom1" type="CharacterBody3D" parent="." instance=ExtResource("10_q08k5")]
+transform = Transform3D(-0.839436, -0.135981, -0.526172, -0.247027, 0.957862, 0.146552, 0.484072, 0.253, -0.837655, 0.50478, 0.537533, 1.07571)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Mushroom2" type="CharacterBody3D" parent="." instance=ExtResource("11_x5v2v")]
+transform = Transform3D(0.622128, 0.781396, -0.0487648, 0.0751037, 0.00243509, 0.997173, 0.779305, -0.624031, -0.0571709, 0.497061, 0.428261, 1.11387)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Mushroom3" type="CharacterBody3D" parent="." instance=ExtResource("12_wqdjp")]
+transform = Transform3D(0.448795, 0.583751, -0.676622, 0.412457, 0.536373, 0.736331, 0.792756, -0.609539, -5.05447e-05, 0.420517, 0.530548, 1.11241)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Pan" type="CharacterBody3D" parent="." instance=ExtResource("13_wvkd1")]
+transform = Transform3D(0.990216, -0.139542, 2.27835e-06, 0.139542, 0.990216, -3.3655e-05, 2.44023e-06, 3.36436e-05, 1, 0.5, 0.5, 1.07337)
+collision_mask = 0
+script = ExtResource("3_gvrbd")
+
+[node name="Bowl" type="CharacterBody3D" parent="." instance=ExtResource("14_in4ba")]
+transform = Transform3D(-0.327309, -0.944913, -0.00282101, 0.944916, -0.327312, 0.000396746, -0.00129824, -0.00253576, 0.999996, 0.294558, 0.828899, 1.04707)
+collision_mask = 0
+script = ExtResource("3_gvrbd")

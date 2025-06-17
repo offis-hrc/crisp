@@ -129,7 +129,7 @@ cd plugin
 cmake -Bbuild && cmake --build build -j12
 cd ..
 cp plugin/build/libMJVRSimPlugin.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
-cp mujoco/mujoco-3.2.5/bin/mujoco_plugin/libsdf.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libsdf.so
+# cp mujoco/mujoco-3.2.5/bin/mujoco_plugin/libsdf.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libsdf.so
 ```
 
 lauch the interactive marker example to control the Panda robot with moveit

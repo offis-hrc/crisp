@@ -4,27 +4,48 @@ import crisp
 # from EventManager import *
 # from time import time
 
+# import pkgutil
+
+# pprint(list(pkgutil.iter_modules()))
+
 # start = time()
 # once = True
 
-val = True
+class CustomCond(crisp.CollisionConditional):
+    
+    def __init__(self):
+        super().__init__()
+        self.model = "box1"
 
-def echo(msg):
-    global val
-    print("==== I am in Python ====")
-    # pprint(msg)
 
-    outmsg = {
-        "id" : 1,
-        "type" : "Mushroom1",
-        "ask" : "-0.05,-0.05,-0.05,0"
-    }
+    def start(self,args):
+        print("START ", args)
+        
 
-    val = not val
+    def end(self,args):
+        print("END ", args)
+        
 
-    crisp.send("Scene/Change", outmsg)
+cond = CustomCond()
+crisp.register("Condition1", cond)
 
-crisp.subscribe("Scene/Get", echo)
+# val = True
+
+# def echo1(msg):
+#     # global val
+#     # print("==== I am in Python ====")
+#     print("START")
+#     pprint(msg)
+
+# def echo2(msg):
+#     # global val
+#     # print("==== I am in Python ====")
+#     print("END")
+#     pprint(msg)
+
+
+# crisp.subscribe("CollisionAvg/Start", echo1)
+# crisp.subscribe("CollisionAvg/End", echo2)
 
 # def _cb(msgs):
 

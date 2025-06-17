@@ -6,9 +6,9 @@
   >
     <flag    
       multiccd="enable"
-      nativeccd="enable"
     />
   </option>
+      <!-- nativeccd="enable" -->
   
   <asset>
     <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
@@ -26,28 +26,28 @@
     <model name="Mushroom" file="models/Mushroom/mushroomHalf/mushroomHalf.xml"/>
     <model name="Pan" file="models/Pan/pan/pan.xml"/>
 
-    <!-- <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
-    <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/> -->
+    <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
+    <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/>
 
   </asset>
 
-  <!-- <extension>
+  <extension>
     <plugin plugin="mujoco.vrsim.websocket">
       <instance name="websocket">
         <config key="url" value="crisp"/>
         <config key="port" value="11532"/>
       </instance>
     </plugin>
-  </extension> -->
+  </extension>
 
 
   <!-- <include file="franka_emika_panda/franka_panda.xml"/> -->
 
 
-  <!-- <include file="vrsimmodels/MuJoCo/humanoid/assets.xml"/>
+  <include file="vrsimmodels/MuJoCo/humanoid/assets.xml"/>
   <include file="vrsimmodels/MuJoCo/humanoid/humanoid_0.xml"/>
   <include file="vrsimmodels/MuJoCo/RightHand/model_0.xml"/>
-  <include file="vrsimmodels/MuJoCo/LeftHand/model_0.xml"/> -->
+  <include file="vrsimmodels/MuJoCo/LeftHand/model_0.xml"/>
 
 
   <!-- <include file="models/humanoid/humanoid_1.xml"/>
@@ -128,16 +128,16 @@
       <geom size="10 10 0.05" type="plane" material="groundplane"/>
     </body>
 
-    <!-- <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
     <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
 
     <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/> -->
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
   </worldbody>
 
-  <!-- <equality>
+  <equality>
     <weld name="vrsim_0_hand_left"   body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
     <weld name="vrsim_0_hand_right"   body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
-  </equality> -->
+  </equality>
 
 </mujoco>

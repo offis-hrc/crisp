@@ -9,6 +9,8 @@
 #include "Crisp/Backbone/Backbone.hpp"
 #include "SubInterpreter.hpp"
 
+#include "Conditionals.hpp"
+
 #include <pybind11/embed.h>
 #include <queue>
 
@@ -31,51 +33,20 @@ public:
             this->log("File not found");
             return;
         }
-        
-        // try {
-        //     // Import the script
-        //     // script = py::module::import(this->file.c_str());
-            
-        //     sub_interpreter::thread_scope scope(interpreter.interp());
-
-        //     std::string path = this->file.parent_path();
-        //     std::stringstream ss;
-        //     ss << "import sys" << std::endl;
-        //     ss << "module_path = r\'" << path << "\'" << std::endl;
-        //     ss << "if module_path not in sys.path:" << std::endl;
-        //     ss << "    sys.path.append(module_path) " << std::endl;
-    
-        //     py::dict globals = py::globals();
-        //     py::exec(ss.str(), globals, globals);
-        //     std::string moduleName = this->file.stem();
-        //     script = py::module::import(moduleName.c_str());
-        //     json_module = py::module::import("json");
-
-
-        //     std::string json_str = R"({"name": "Alice", "age": 25})";
-        //     py::object py_dict = json_module.attr("loads")(json_str);
-        //     py::print(py_dict);
-
-        //     // PyEval_SaveThread();
-            
-        // } catch (const py::error_already_set &e) {
-        //     std::cerr << "Python Error: " << e.what() << std::endl;
-        // }
-        // this->log("Initilized");
     }
 
     void start() override {
         InternalModifieCallback cb = [&] (const std::string& endpoint, MsgPtr msg) {
             if (!msg) {return;}
 
-            google::protobuf::util::JsonPrintOptions options;
-            options.always_print_primitive_fields = true;
-            options.preserve_proto_field_names = true;
-            std::string output;
-            google::protobuf::util::MessageToJsonString(*msg,&output,options);
+            // google::protobuf::util::JsonPrintOptions options;
+            // options.always_print_primitive_fields = true;
+            // options.preserve_proto_field_names = true;
+            // std::string output;
+            // google::protobuf::util::MessageToJsonString(*msg,&output,options);
 
             mutex.lock();
-            m_buffer.push({endpoint,output});
+            m_buffer.push({endpoint,msg});
             mutex.unlock();
 
             return;
@@ -174,14 +145,14 @@ public:
     inline void _route(std::string endpoint, MsgPtr msg) {
         if (!msg) {return;}
 
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        options.preserve_proto_field_names = true;
-        std::string output;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
+        // google::protobuf::util::JsonPrintOptions options;
+        // options.always_print_primitive_fields = true;
+        // options.preserve_proto_field_names = true;
+        // std::string output;
+        // google::protobuf::util::MessageToJsonString(*msg,&output,options);
 
         mutex.lock();
-        m_buffer.push({endpoint,output});
+        m_buffer.push({endpoint,msg});
         mutex.unlock();
 
         return;
@@ -193,6 +164,7 @@ public:
         py::object script;
 
         std::map<std::string,std::vector<py::function>> m_subs;
+        std::map<std::string,std::vector< std::function<void(MsgPtr)> >> m_internalSubs;
 
         PythonWorker(PythonInterface* interface) : interface(interface) {
 
@@ -207,10 +179,50 @@ public:
                 return this->handleSend(endpoint, message);
             });
 
-            py::module_::import("sys").attr("modules")["vrsim"] = m;
+            py::class_<Conditional, ConditionalTrampoling<Conditional>>(m, "Conditional")
+                .def(py::init<>())
+                .def("init", &Conditional::init)
+                .def("condition", &Conditional::condition)
+                .def("on_start", &Conditional::on_start)
+                .def("on_update", &Conditional::on_update)
+                .def("on_end", &Conditional::on_end);
+
+            py::class_<PositionConditonal, Conditional, ConditionalTrampoling<PositionConditonal>>(m, "PositionConditonal")
+                .def(py::init<>())
+                .def("init", &PositionConditonal::init)
+                .def("condition", &PositionConditonal::condition)
+                .def("on_start", &PositionConditonal::on_start)
+                .def("on_update", &PositionConditonal::on_update)
+                .def("on_end", &PositionConditonal::on_end)
+                .def_readwrite("model", &PositionConditonal::model);
+
+            py::class_<CollisionConditional, Conditional, ConditionalTrampoling<CollisionConditional>>(m, "CollisionConditional")
+                .def(py::init<>())
+                .def("init", &CollisionConditional::init)
+                .def("condition", &CollisionConditional::condition)
+                .def("on_start", &CollisionConditional::on_start)
+                .def("on_update", &CollisionConditional::on_update)
+                .def("on_end", &CollisionConditional::on_end)
+                .def_readwrite("model", &CollisionConditional::model)
+                .def_readwrite("model2", &CollisionConditional::model2);
+
+            m.def("register", [this](std::string name,  Conditional* cond) {
+                this->registerConditional(cond);
+            });
+
+            py::module_::import("sys").attr("modules")["crisp"] = m;
 
         } 
         
+        void registerConditional(Conditional* cond){
+            // cond->internal_init(this);
+            for (auto& pair : cond->tmp_subs){
+                m_internalSubs[pair.first].push_back(std::move(pair.second));
+            }
+            cond->tmp_subs.clear();
+            cond->init();
+        }
+
         void init() {
             try {
                 std::string path = interface->file.parent_path().string();
@@ -260,27 +272,41 @@ public:
         void handleBuffer() {
 
             interface->mutex.lock();
-            std::queue<std::pair<std::string,std::string>> tmp;
+            std::queue<std::pair<std::string,MsgPtr>> tmp;
             std::swap( interface->m_buffer, tmp );
             interface->mutex.unlock();
 
             for (; !tmp.empty(); tmp.pop()){
-                const std::pair<std::string,std::string>& msg = tmp.front();
-                const auto iter = m_subs.find(msg.first);
-                if (iter == m_subs.end()){continue;}
-                // iter->second
-                py::object json_data;
-                try {
-                    json_data = json_module.attr("loads")(msg.second);  // Safely load JSON
-                } catch (const py::error_already_set &e) {
-                    py::print("[JSON Error]", e.what());
-                    return;
+                const std::pair<std::string,MsgPtr>& msg = tmp.front();
+                
+                const auto iterInternal = m_internalSubs.find(msg.first);
+                if (iterInternal != m_internalSubs.end()){
+                    for (auto& func : iterInternal->second) {
+                        func(msg.second);
+                    }
                 }
-                for (py::function& func : iter->second) {
-                    func(json_data);
+                const auto iter = m_subs.find(msg.first);
+                if (iter != m_subs.end()){
+                    py::object json_data;
+                    try {
+
+                        google::protobuf::util::JsonPrintOptions options;
+                        options.always_print_primitive_fields = true;
+                        options.preserve_proto_field_names = true;
+                        std::string output;
+                        google::protobuf::util::MessageToJsonString(*msg.second,&output,options);
+
+
+                        json_data = json_module.attr("loads")(output);  // Safely load JSON
+                    } catch (const py::error_already_set &e) {
+                        py::print("[JSON Error]", e.what());
+                        return;
+                    }
+                    for (py::function& func : iter->second) {
+                        func(json_data);
+                    }
                 }
             }
-
         }
 
     };
@@ -313,10 +339,13 @@ public:
 
 private:
 
-    // sub_interpreter* interpreter;
+    // Internal representation of an entity
+    // struct Node {
+
+    // };
 
     std::mutex mutex;
-    std::queue<std::pair<std::string,std::string>> m_buffer;
+    std::queue<std::pair<std::string,MsgPtr>> m_buffer;
     // std::mutex external_mutex;
     // std::queue<std::pair<std::string,std::string>> m_external_buffer;
 
