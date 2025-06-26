@@ -254,6 +254,7 @@ public:
     };
 
 private:
+    
     inline void _route(std::string endpoint, MsgPtr msg) {
 
         if (this->mode < Mode::RECORD_CLIENT){
@@ -330,7 +331,10 @@ private:
                 msg.get(), m_input_stream.get(), &clean_eof
             );
 
-
+            // if (msg->endpoint() == "Collision/Started") {
+            //     std::cout << "Message on Collision" << std::endl;
+            // }
+            // std::cout << "Msg on " << msg->endpoint() << std::endl; 
 
             // std::cout << "[" << msg->clientid() << "] "<< msg->endpoint() << std::endl;
             if (!ok && !clean_eof) {

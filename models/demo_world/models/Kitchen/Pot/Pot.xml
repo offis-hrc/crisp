@@ -33,7 +33,7 @@
       <!-- <geom mesh="Pot" class="collision"/> -->
 
       <!-- the gap= propertie makes it inactive to collision but still report contacts -->
-      <geom name="In_Pot" type="cylinder" size="0.11 0.07" pos="0 0 -0.03"class="collision" group="3"
+      <geom name="In_Pot" type="cylinder" size="0.11 0.07" pos="0 0 -0.03" class="collision" group="3"
           gap="0.55" rgba="1 0 0 0.5"
       />
 

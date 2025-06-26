@@ -46,6 +46,6 @@ RUN apt-get update -q \
 
 RUN apt-get update && apt-get upgrade -y
 
-RUN pip3 install mujoco==3.2.5
+RUN pip3 install mujoco==3.3.2
 
 RUN bash -c "source ~/.bashrc"

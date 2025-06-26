@@ -234,28 +234,6 @@ public:
                 mju_copy3(pos, d->geom_xpos + geom.geomid * 3);
                 mju_copy4(quat, temp_q);
     
-                // // If the geom is a mesh, adjust for mesh offsets
-                // if (geom.type == GeomType::MESH || geom.type == GeomType::SDF) {
-                //     int dataid = m->geom_dataid[geom.geomid];
-                //     mjtNum rel_pos[3], rel_quat[4], rel_inv[4];
-                //     mju_copy3(rel_pos, m->mesh_pos + dataid * 3);
-                //     mju_copy4(rel_quat, m->mesh_quat + dataid * 4);
-    
-                //     if (mju_normalize4(rel_quat) < 1e-6) {
-                //         // No rotation offset; only subtract the translation offset
-                //         mju_sub3(pos, pos, rel_pos);
-                //     } else {
-                //         // Compute inverse of the mesh rotation
-                //         mju_negQuat(rel_inv, rel_quat);
-                //         // Correct the geom’s orientation
-                //         mju_mulQuat(quat, rel_inv, quat);
-                //         // Correct the position: subtract the translation then rotate by the inverse rotation
-                //         mjtNum temp_pos[3];
-                //         mju_sub3(temp_pos, pos, rel_pos);
-                //         mju_rotVecQuat(pos, temp_pos, rel_inv);
-                //     }
-                // }
-    
                 if (!(comp(geom.pos, pos, 3) && comp(geom.quat, quat, 4))) {
                     mju_copy3(geom.pos, pos);
                     mju_copy4(geom.quat, quat);
@@ -282,8 +260,6 @@ public:
             int geom1 = std::max(contact->geom[0],contact->geom[1]);
             int geom2 = std::min(contact->geom[0],contact->geom[1]);
 
-            // std::cout << "["<<m->ngeom<<"] "<< geom1 << " - " << geom2 << std::endl;
-
             // TODO for now only report geom collision
             if (geom1 == -1 || geom2 == -1){continue;}
             
@@ -300,26 +276,7 @@ public:
                 // construct The collision
                 Contact collision;
                 collision.id1 = geom1;
-                collision.id2 = geom2;
-                // auto* g1 = findGeom(geom1);
-                // if (g1->bodyid == 0 || g1->geomid == 0) {
-                //     std::cerr << "Error with " << geom1 << std::endl;
-                //     continue;
-                // }
-                // auto* g2 = findGeom(geom2);
-                // if (g2->bodyid == 0 || g2->geomid == 0) {
-                //     std::cerr << "Error with " << geom2 << std::endl;
-                //     continue;
-                // }
-
-                // collision.geom1 = g1;
-                // collision.geom2 = g2;
-                
-                // should not happen
-                // if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
-                //     continue;
-                // }
-                
+                collision.id2 = geom2;                
                 collision.depth = -1 * contact->dist;
                 mju_copy3(collision.contactPos, contact->pos);
                 currCol.push_back(collision);
@@ -342,30 +299,15 @@ public:
                 Contact collision;
                 collision.id1 = geom1;
                 collision.id2 = geom2;
-                // auto* g1 = findGeom(geom1);
-                // if (g1->bodyid == 0 || g1->geomid == 0) {
-                //     std::cerr << "Error with " << geom1 << std::endl;
-                //     continue;
-                // }
-                // auto* g2 = findGeom(geom2);
-                // if (g2->bodyid == 0 || g2->geomid == 0) {
-                //     std::cerr << "Error with " << geom2 << std::endl;
-                //     continue;
-                // }
-                // collision.geom1 = g1;
-                // collision.geom2 = g2;
-                
-                // should not happen
-                // if (collision.geom1 == nullptr || collision.geom2 == nullptr) {
-                //     continue;
-                // }
                 
                 collision.depth = -1 * contact->dist;
+                collision.occurences++;
                 mju_copy3(collision.contactPos, contact->pos);
                 currAvgCol.push_back(collision);
             }
             else {
                 currAvgCol[index].depth = -1 * contact->dist;
+                currAvgCol[index].occurences++;
                 mju_copy3(currAvgCol[index].contactPos, contact->pos);
             }
         }
@@ -548,15 +490,6 @@ public:
             }
         }
 
-        // if (startedMsg.collision_size() > 0){
-        //     std::cout << "Started: " << std::endl;
-        //     std::cout << startedMsg.DebugString() << std::endl;
-        // }
-        // if (endedMsg.collision_size() > 0){
-        //     std::cout << "Ended: " << std::endl;
-        //     std::cout << endedMsg.DebugString() << std::endl;
-        // }
-
         prevCol = currCol;
         currCol.clear();
     }
@@ -567,6 +500,10 @@ public:
         
         std::vector<bool> mask(prevAvgCol.size());
         for (auto& col : currAvgCol){
+
+            if (col.occurences < 10){
+                continue;
+            }
 
             auto* g1 = findGeom(col.id1);
             auto* g2 = findGeom(col.id2);
@@ -597,7 +534,7 @@ public:
         for (int i=0; i < mask.size(); i++){
             if (!mask[i]){
                 auto& col = prevCol[i];
-
+                if (col.occurences < 10){continue;}
                 // saveguard for error from unknown source
                 if (col.id1 < 0 || col.id1 > m->ngeom || col.id2 < 0 || col.id2 > m->ngeom) {
                     continue;
@@ -915,9 +852,12 @@ private:
                     else if (obj.second != nullptr){
                         target = find(obj.second->bodyid);
                     }
+
+                    // Fallback try parent model
+
                     // std::cout << "Target: " << target->full_name << std::endl;
                 }
-                // std::cout << "Grab Target: " << target << std::endl;
+                // i 
                 c->onMsg(data, target);
             }
         }

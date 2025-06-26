@@ -27,7 +27,7 @@ set(BUILD_SHARED_LIBS ON CACHE BOOL "" FORCE)
 FetchContent_Declare(
     mujoco
     GIT_REPOSITORY https://github.com/deepmind/mujoco.git
-    GIT_TAG        3.2.5  
+    GIT_TAG        3.3.2  
 )
 
 # Download and make available the MuJoCo dependency

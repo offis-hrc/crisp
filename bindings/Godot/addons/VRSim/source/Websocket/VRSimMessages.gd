@@ -76,7 +76,12 @@ static func toGazeboT(obj : Transform3D):
 static func MsgToV3(msg, default : Vector3 = Vector3.ZERO) -> Vector3:
 	if msg == null:
 		return default
-	return Vector3(msg["x"],msg["y"],msg["z"])
+	var x = float(msg["x"])
+	var y = float(msg["y"])
+	var z = float(msg["z"])
+	if is_inf(x) or is_inf(y) or is_inf(z):
+		return default
+	return Vector3(x,y,z)
 
 static func MsgToV2(msg, default : Vector2 = Vector2.ZERO) -> Vector2:
 	if msg == null:

@@ -1,5 +1,5 @@
 <mujoco model="world">
-  <compiler angle="radian" autolimits="true"/>
+  <!-- <compiler angle="radian" autolimits="true"/>
   <option
     timestep="0.005"
     integrator="implicitfast"
@@ -7,7 +7,7 @@
     <flag    
       multiccd="enable"
     />
-  </option>
+  </option> -->
       <!-- nativeccd="enable" -->
   
   <asset>
@@ -16,7 +16,7 @@
       markrgb="0.8 0.8 0.8" width="300" height="300"/>
     <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
     
-    <model name="Counters" file="models/Kitchen/Counters/Counters.xml"/>
+    <model name="Counters" file="models/Kitchen/Kitchen/Counters.xml"/>
     <model name="Board" file="models/Kitchen/Board/Board.xml"/>
     <model name="Pot" file="models/Kitchen/Pot/Pot.xml"/>
 
@@ -26,28 +26,31 @@
     <model name="Mushroom" file="models/Mushroom/mushroomHalf/mushroomHalf.xml"/>
     <model name="Pan" file="models/Pan/pan/pan.xml"/>
 
-    <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
-    <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/>
+    <model name="Table" file="models/Table/Table.xml"/>
+
+
+    <!-- <model name="LeftHand" file="vrsimmodels/MuJoCo/LeftHand/interaction.xml"/>
+    <model name="RightHand" file="vrsimmodels/MuJoCo/RightHand/interaction.xml"/> -->
 
   </asset>
 
-  <extension>
+  <!-- <extension>
     <plugin plugin="mujoco.vrsim.websocket">
       <instance name="websocket">
         <config key="url" value="crisp"/>
         <config key="port" value="11532"/>
       </instance>
     </plugin>
-  </extension>
+  </extension> -->
 
 
   <!-- <include file="franka_emika_panda/franka_panda.xml"/> -->
 
 
-  <include file="vrsimmodels/MuJoCo/humanoid/assets.xml"/>
+  <!-- <include file="vrsimmodels/MuJoCo/humanoid/assets.xml"/>
   <include file="vrsimmodels/MuJoCo/humanoid/humanoid_0.xml"/>
   <include file="vrsimmodels/MuJoCo/RightHand/model_0.xml"/>
-  <include file="vrsimmodels/MuJoCo/LeftHand/model_0.xml"/>
+  <include file="vrsimmodels/MuJoCo/LeftHand/model_0.xml"/> -->
 
 
   <!-- <include file="models/humanoid/humanoid_1.xml"/>
@@ -59,85 +62,106 @@
     <!-- <body name="franka_emika_panda" pos="0.55 1.1 1.02">
       <include file="franka_emika_panda/panda/arm_with_gripper.xml"/>
     </body> -->
-    <body name="Kitchen" pos="0 0.5 0">
+    <body name="Kitchen" pos="1 0.5 0">
       <attach model="Counters" body="Counters" prefix="Kitchen_Counters_"/>
     </body>
 
-    <!-- <body name="Board" pos="0 0.6 1.2">
+    <!-- <body name="Board" pos="0.1 -0.4 1.08" quat="0.707 0 0 0.707">
       <freejoint/>
       <attach model="Board" body="Board" prefix="Kitchen_Board_"/>
     </body> -->
 
-    <!-- Stove Position -->
-    <!-- pos="1.3 0.53 1.2" -->
-
-    <body name="Pot" pos="0 0.6 1.2">
-      <freejoint/>
-      <attach model="Pot" body="Pot" prefix="Kitchen_Pot_"/>
-    </body>
-
-    <body name="Carrot1" pos="0.33 0.79 1.13">
-      <freejoint/>
-      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot1_"/>
-    </body>
-
-    <body name="Carrot2" pos="0.26 0.82 1.13" euler="0 0 0">
-      <freejoint/>
-      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot2_"/>
-    </body>
-
-    <body name="Carrot3" pos="0.33 0.75 1.18" euler="0 0 1.57">
-      <freejoint/>
-      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot3_"/>
-    </body>
-
-    <body name="Carrot4" pos="0.35 0.78 1.2" euler="0 0 -1.57">
-      <freejoint/>
-      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot4_"/>
-    </body>
-
-    <body name="Mushroom1" pos="0.5 0.5 1.2" euler="0 0 -1.57">
-      <freejoint/>
-      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom1_"/>
-    </body>
-
-    <body name="Mushroom2" pos="0.5 0.4 1.25" euler="0 0 -1.57">
-      <freejoint/>
-      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom2_"/>
-    </body>
-
-    <body name="Mushroom3" pos="0.4 0.5 1.15" euler="0 0 -1.57">
-      <freejoint/>
-      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom3_"/>
-    </body>
-
-<!-- 0.2 0.1 -->
-
-    <body name="Pan" pos="0.5 0.5 1.08" euler="0 0 0.14">
-      <freejoint/>
-      <attach model="Pan" body="pan" prefix="Pan_"/>
-    </body>
-
-    <body name="Bowl" pos="0.3 0.8 1.08">
+    <body name="Bowl" pos="1.3 0.5 1.08">
       <freejoint/>
       <attach model="Bowl" body="Bowl" prefix="Bowl_"/>
     </body>
 
-    <light pos="0 0 1.5" dir="0 0 -1" directional="true"/>
+    <body name="Pot" pos="1.17 -0.23 1.2">
+      <freejoint/>
+      <attach model="Pot" body="Pot" prefix="Kitchen_Pot_"/>
+    </body>
+
+    <body name="Pan" pos="1.1 -0.5 1.18" euler="0 0 0.14">
+      <freejoint/>
+      <attach model="Pan" body="pan" prefix="Pan_"/>
+    </body>
+
+
+    <body name="Table" pos="-0.8 -1.2 0" quat="0.38 0 0 0.92">
+      <attach model="Table" body="table" prefix="Table_"/>
+    </body>
+
+    <body name="Plate_1" pos="0.85 0.5 1.08">
+      <freejoint/>
+      <attach model="Bowl" body="Bowl" prefix="Plate_1_"/>
+    </body>
+
+    <body name="Plate_2" pos="0.85 0.5 1.12">
+      <freejoint/>
+      <attach model="Bowl" body="Bowl" prefix="Plate_2_"/>
+    </body>
+
+    <body name="Plate_3" pos="0.85 0.5 1.14">
+      <freejoint/>
+      <attach model="Bowl" body="Bowl" prefix="Plate_3_"/>
+    </body>
+
+    <body name="Plate_4" pos="0.85 0.5 1.16">
+      <freejoint/>
+      <attach model="Bowl" body="Bowl" prefix="Plate_4_"/>
+    </body>
+
+
+    <body name="Mushroom1" pos="1.1 -0.5 1.2" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom1_"/>
+    </body>
+
+    <body name="Mushroom2" pos="1.05 -0.52 1.25" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom2_"/>
+    </body>
+
+    <body name="Mushroom3" pos="1.15 -0.54 1.3" euler="0 0 -1.57">
+      <freejoint/>
+      <attach model="Mushroom" body="mushroomHalf" prefix="Vegtable_mushroom3_"/>
+    </body>
+
+    <body name="Carrot1" pos="1.3 0.5 1.13">
+      <freejoint/>
+      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot1_"/>
+    </body>
+
+    <body name="Carrot2" pos="1.35 0.55 1.13" euler="0 0 0">
+      <freejoint/>
+      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot2_"/>
+    </body>
+
+    <body name="Carrot3" pos="1.35 0.5 1.18" quat="-0.38 0 0 0.02">
+      <freejoint/>
+      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot3_"/>
+    </body>
+
+    <body name="Carrot4" pos="1.35 0.45 1.2" quat="0.707 0 0 0.707">
+      <freejoint/>
+      <attach model="Carrot" body="Carrot" prefix="Vegtable_Carrot4_"/>
+    </body>
+
+    <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
     <body name="floor">
       <geom size="10 10 0.05" type="plane" material="groundplane"/>
     </body>
 
-    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <!-- <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
     <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
 
     <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/> -->
   </worldbody>
 
-  <equality>
+  <!-- <equality>
     <weld name="vrsim_0_hand_left"   body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
     <weld name="vrsim_0_hand_right"   body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
-  </equality>
+  </equality> -->
 
 </mujoco>

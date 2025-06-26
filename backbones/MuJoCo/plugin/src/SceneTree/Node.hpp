@@ -108,6 +108,8 @@ struct Contact {
     // keeping Track of alive collision
     bool dirty = true;
 
+    int occurences = 0;
+
     bool operator==(const Contact& other){
         return id1 == other.id1 && id2 == other.id2;
     }

@@ -1,2 +1,3 @@
 build
 backbones/MuJoCo/plugin/build
+backbones/ScoringSystem/log/*.json

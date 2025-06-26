@@ -74,8 +74,6 @@ public:
     }
 
     void _poseArrayCb(MsgPtr msg){
-        // std::cout << "PositionalCondition" << std::endl;
-        // std::cout << msg->DebugString() << std::endl;
         auto array = std::static_pointer_cast<PoseArray>(msg);
         for (auto& pose : array->poses()){
             if (pose.name() == model){
@@ -111,6 +109,90 @@ public:
             const std::string& colN1 = coll.model1().name();
             const std::string& colN2 = coll.model2().name();
             if (!(domainCompare(colN1,model) || domainCompare(colN2,model))){continue;}
+            if (!model2.empty() && !(domainCompare(colN1,model2 )|| domainCompare(colN2,model2))) {continue;}
+
+            google::protobuf::util::JsonPrintOptions options;
+            options.always_print_primitive_fields = true;
+            options.preserve_proto_field_names = true;
+            std::string output;
+            google::protobuf::util::MessageToJsonString(coll,&output,options);
+            py::dict json_data = json_module.attr("loads")(output);  // Safely load JSON
+            if (condition(json_data)){
+                this->on_start(json_data);
+                this->active = true;
+            }
+        }
+    }
+
+    void _updateCb(MsgPtr msg){
+        auto array = std::static_pointer_cast<CollisionArray>(msg);
+        for (auto& coll : array->collision()){
+
+            const std::string& colN1 = coll.model1().name();
+            const std::string& colN2 = coll.model2().name();
+            if (!(domainCompare(colN1,model) || domainCompare(colN2,model))){continue;}
+            if (!model2.empty() && !(domainCompare(colN1,model2 )|| domainCompare(colN2,model2))) {continue;}
+
+            google::protobuf::util::JsonPrintOptions options;
+            options.always_print_primitive_fields = true;
+            options.preserve_proto_field_names = true;
+            std::string output;
+            google::protobuf::util::MessageToJsonString(coll,&output,options);
+            py::dict json_data = json_module.attr("loads")(output);  // Safely load JSON
+            
+            if (condition(json_data)){
+                if (!active){
+                    this->on_start(json_data);
+                    active = true;    
+                }
+                this->on_update(json_data);
+            }
+        }        
+
+    }
+
+    void _endCb(MsgPtr msg){
+        auto array = std::static_pointer_cast<CollisionArray>(msg);
+        for (auto& coll : array->collision()){
+            const std::string& colN1 = coll.model1().name();
+            const std::string& colN2 = coll.model2().name();
+            if (!(domainCompare(colN1,model) || domainCompare(colN2,model))){continue;}
+            if (!model2.empty() && !(domainCompare(colN1,model2 )|| domainCompare(colN2,model2))) {continue;}
+
+            google::protobuf::util::JsonPrintOptions options;
+            options.always_print_primitive_fields = true;
+            options.preserve_proto_field_names = true;
+            std::string output;
+            google::protobuf::util::MessageToJsonString(coll,&output,options);
+            py::dict json_data = json_module.attr("loads")(output);  // Safely load JSON
+            this->on_end(json_data);
+            this->active = false;
+        }
+    }
+
+};
+
+class CollisionAvgConditional : public Conditional {
+
+public:
+
+    std::string model = "";
+    std::string model2 = "";
+
+    CollisionAvgConditional() {
+        this->sub<CollisionAvgConditional>("CollisionAvg/Started", &CollisionAvgConditional::_startCb, this);
+        this->sub<CollisionAvgConditional>("CollisionAvg/Update", &CollisionAvgConditional::_updateCb, this);
+        this->sub<CollisionAvgConditional>("CollisionAvg/Ended", &CollisionAvgConditional::_endCb, this);
+    }
+
+    void _startCb(MsgPtr msg){
+        auto array = std::static_pointer_cast<CollisionArray>(msg);
+        for (auto& coll : array->collision()){
+            const std::string& colN1 = coll.model1().name();
+            const std::string& colN2 = coll.model2().name();
+
+            if (!(domainCompare(colN1,model) || domainCompare(colN2,model))){continue;}
+
             if (!model2.empty() && !(domainCompare(colN1,model2 )|| domainCompare(colN2,model2))) {continue;}
 
             google::protobuf::util::JsonPrintOptions options;
@@ -177,32 +259,39 @@ public:
 
 };
 
+
 class TimerConditional : public Conditional {
 
     // in ms
     float timeout = 0;
     float freq = 1000.0/60.0; 
+    
+    typedef std::chrono::milliseconds Interval;
+    typedef std::function<void(void)> Timeout;
 
-    std::thread
+    std::atomic_bool stop_flag;
 
     TimerConditional (){
 
     }
 
     void start() {
+        
+    }
+
+    void thread_update() {
 
     }
 
-    void _update() {
-
-    }
+private:
+    std::thread mThread{};
+    std::atomic_bool mRunning{};
 
 };
 
-
 class BooleanConditional : public Conditional {
 
-}
+};
 
 template<typename BaseConditional = Conditional>
 class ConditionalTrampoling : public BaseConditional {

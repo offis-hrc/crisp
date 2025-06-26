@@ -123,12 +123,13 @@ Currently building the mujoco plugin as a ros package is a work in progress, thu
 The docker uses a custom implementation of [mujoco_ros2_control](https://github.com/moveit/mujoco_ros2_control/tree/main) that adds plugin loading to load the Crisp-Mujoco plugin.
 
 ```bash
-colcon build --packages-ignore MJVRSimPlugin
-mkdir /root/workdir/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin
+cd ros
+colcon build
+mkdir /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin
 cd plugin
 cmake -Bbuild && cmake --build build -j12
 cd ..
-cp plugin/build/libMJVRSimPlugin.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
+cp plugin/build/libMJVRSimPlugin.so ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
 # cp mujoco/mujoco-3.2.5/bin/mujoco_plugin/libsdf.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libsdf.so
 ```
 

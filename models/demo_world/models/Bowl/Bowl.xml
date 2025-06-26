@@ -6,7 +6,14 @@
       <geom group="2" type="mesh" contype="0" conaffinity="0"/>
     </default>
     <default class="collision">
-      <geom group="3" rgba="0 0 1 1" contype="1" conaffinity="1"/>
+      <geom group="3"
+        rgba="0 0 1 1"
+        contype="1"
+        conaffinity="1"
+        friction="3.0 0.1 0.005"
+        solimp="0.95 0.95 0.01"
+        solref="0.02 1"/>
+      <!-- <geom group="3" rgba="0 0 1 1" contype="1" conaffinity="1"/> -->
     </default>
   </default>
 

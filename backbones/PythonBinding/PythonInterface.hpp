@@ -206,6 +206,16 @@ public:
                 .def_readwrite("model", &CollisionConditional::model)
                 .def_readwrite("model2", &CollisionConditional::model2);
 
+            py::class_<CollisionAvgConditional, Conditional, ConditionalTrampoling<CollisionAvgConditional>>(m, "CollisionAvgConditional")
+                .def(py::init<>())
+                .def("init", &CollisionAvgConditional::init)
+                .def("condition", &CollisionAvgConditional::condition)
+                .def("on_start", &CollisionAvgConditional::on_start)
+                .def("on_update", &CollisionAvgConditional::on_update)
+                .def("on_end", &CollisionAvgConditional::on_end)
+                .def_readwrite("model", &CollisionAvgConditional::model)
+                .def_readwrite("model2", &CollisionAvgConditional::model2);
+
             m.def("register", [this](std::string name,  Conditional* cond) {
                 this->registerConditional(cond);
             });
@@ -219,7 +229,7 @@ public:
             for (auto& pair : cond->tmp_subs){
                 m_internalSubs[pair.first].push_back(std::move(pair.second));
             }
-            cond->tmp_subs.clear();
+            // cond->tmp_subs.clear();
             cond->init();
         }
 

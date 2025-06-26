@@ -8,14 +8,21 @@
       multiccd="enable"
       nativeccd="enable"
     />
-  </option> -->
-  
+  </option>
+   -->
+
   <asset>
-    <texture type="skybox" builtin="gradient" rgb1="0.3 0.5 0.7" rgb2="0 0 0" width="512" height="3072"/>
-    <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
-      markrgb="0.8 0.8 0.8" width="300" height="300"/>
-    <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+
+    <model name="LeftHand" file="vrsimmodels/LeftHand/interaction.xml"/>
+    <model name="RightHand" file="vrsimmodels/RightHand/interaction.xml"/>
+
   </asset>
+
+  <include file="vrsimmodels/humanoid/assets.xml"/>
+  <include file="vrsimmodels/humanoid/humanoid_0.xml"/>
+  <include file="vrsimmodels/RightHand/model_0.xml"/>
+  <include file="vrsimmodels/LeftHand/model_0.xml"/>
+
 
   <extension>
     <plugin plugin="mujoco.vrsim.websocket">
@@ -26,24 +33,19 @@
     </plugin>
   </extension>
 
-    <worldbody>
+  <include file="world/world.xml"/>
 
-        <body name="floor">
-            <geom size="10 10 0.05" type="plane" material="groundplane"/>
-        </body>
+  <worldbody>
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
 
-        <body name="box1">
-            <freejoint/>
-            <geom type="box" size="1 1 1" pos="0 0 3" rgba="1 0 0 1"/>
-        </body>
-        <body name="box2">
-            <freejoint/>
-            <geom type="box" size="1 1 1" pos="0 0 6" rgba="0 1 0 1"/>
-        </body>
-        <body name="box3">
-            <freejoint/>
-            <geom type="box" size="1 1 1" pos="0 0 10" rgba="0 0 1 1"/>
-        </body>
-    </worldbody>
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
+  </worldbody>
+
+  <equality>
+    <weld name="vrsim_0_hand_left"   body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_0_hand_right"   body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
+  </equality>
 
 </mujoco>
