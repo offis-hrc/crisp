@@ -114,7 +114,6 @@ WebsocketPlugin::WebsocketPlugin(const mjModel* m, mjData* d, int instance){
 
 void WebsocketPlugin::Reset(const mjModel* m, int instance) {
     this->startupWaitC = 0;
-    std::cout << "Reset" << std::endl;
 }
 
 void WebsocketPlugin::Compute(const mjModel* m, mjData* d, int instance) {

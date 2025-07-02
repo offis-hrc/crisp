@@ -1,0 +1,30 @@
+<package format="3">
+  <name>behavior_tree_controller</name>
+  <version>0.2.0</version>
+  <description>
+  Examples controller for the panda robot
+  </description>
+
+  <maintainer email="may@loedige-net.de">Max Lödige</maintainer>
+  <license>MIT</license>
+  <author>Max Lödige</author>
+
+  <buildtool_depend>ament_cmake</buildtool_depend>
+
+  <depend>behaviortree_ros2</depend>
+  <depend>behavior_tree_moveit2_nodes</depend>
+  <depend>std_msgs</depend>
+  <depend>std_srvs</depend>
+  <depend>control_msgs</depend>
+  <depend>btcpp_ros2_interfaces</depend>
+
+  <depend>nav_msgs</depend>
+  <depend>tf2</depend>
+  <depend>tf2_ros</depend>
+  <depend>tf2_geometry_msgs</depend>
+
+<export>
+  <build_type>ament_cmake</build_type>
+</export>
+
+</package>

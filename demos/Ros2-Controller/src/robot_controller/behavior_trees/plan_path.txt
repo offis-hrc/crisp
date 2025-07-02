@@ -1,0 +1,7 @@
+# Above pan
+- Translation: [0.052, -0.772, 0.838]
+- Rotation: in Quaternion [-0.106, 0.994, 0.000, -0.002]
+
+# On Handle
+- Translation: [0.052, -0.772, 0.750]
+- Rotation: in Quaternion [-0.106, 0.994, 0.000, -0.002]

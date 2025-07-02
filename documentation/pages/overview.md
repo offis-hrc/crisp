@@ -10,6 +10,3 @@ This project provides a structured bridge between various simulation environment
 - [Implementing a Frontend](frontend.md)
 - [Auxiliary Systems](auxiliary_systems.md)
 - [Example Scenario](scenario.md)
-    <!-- - [Recording System](auxiliary_systems.md#recording-system)
-    - [Python Interface](auxiliary_systems.md#python-interface)
-    - [Scoring System](auxiliary_systems.md#scoring-system) -->
