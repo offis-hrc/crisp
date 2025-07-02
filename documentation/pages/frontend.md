@@ -43,7 +43,7 @@ Interaction type is either "Participant" or "Spectator". Spectators are recognis
 
 Hand movement is done as a two way process, where the VR environment sends a desired state to the simulation environment which tries to manipulate a physical body to reach that state. The simulation sends a message back with the actual state of the physical body. This allows that collisions and physical interactions are simulated entirely on the physics engine site. On the VR Site this is shown as a ghost hand following the controller directly and the actual hand following the simulated hand state: 
 
-![Ghost Hand & simulated Hand](GhostHandRepr.png)
+![Ghost Hand & simulated Hand](assets/GhostHandRepr.png)
 
 
 ## Implementing a Frontend

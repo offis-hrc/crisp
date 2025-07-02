@@ -2,7 +2,7 @@
 
 The Physics Engine & the VR Implementation Communicate over a bridged. The bridge connects the VR environments via a websocket with each Environment having a unique id attached to its messages. The Backends are implemented via a `Backbone` class that is responsible to process and send Data to the VR Users. The communication is facilitated through protobuf messages or in the corresponding Json format as text. 
 
-![Architecture Overview](ArchitectureOverview.png)
+![Architecture Overview](assets/ArchitectureOverview.png)
 
 ## Endpoints
 The bridge services multiple Endpoints that send data with different messages. These endpoints are as follows:
@@ -46,7 +46,7 @@ The bridge services multiple Endpoints that send data with different messages. T
 
 These messages are communicated via the [**Router**](messages.md#router) **interface message**. This is used to let the implementation know which endpoint the message belongs to, the message itself is serialized in the `byte data` field. 
 
-![Message Routing Diagramm](MessageRouting.png)
+![Message Routing Diagramm](assets/MessageRouting.png)
 
 To receive messages a VR Environment first needs to send a subscribe request for that endpoint, this is done via a [request](#Request) message:
 
