@@ -1,5 +1,15 @@
 # CRISP
 
+## Running Step by Step
+1. install docker
+2. run docker compose
+3. build crisp
+4. build mujoco demo
+5. test connection esteblishment
+6. install godot 4.4 and import godot project
+7. Test mujoco demo world with godot interaction
+8. run on headset through godot 
+
 This project provides a structured bridge between various simulation environments and virtual reality environments. The goal is to provide a unified interface on both sides, creating a cohesive way to simulate human-robot interaction.
 
 ## Folder structure

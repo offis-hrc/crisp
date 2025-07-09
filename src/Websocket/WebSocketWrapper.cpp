@@ -551,7 +551,7 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
 }
 
 void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
-
+    if (!user || !msg){return;}
     this->enpointEvents[msg->endpoint()](user,msg);
     this->generalEvent(user,msg);
 
