@@ -450,6 +450,7 @@ void WebSocketWrapper::send(RouterMessagePtr message){
             auto timeDelta = now - subscriber->throttle.lastSend;
             if (!(std::chrono::duration_cast<std::chrono::milliseconds>(timeDelta) >= subscriber->throttle.waitPeriodMilli)){
                 subscriber->throttle.lastMsg = message;
+                std::cout << message->endpoint() << " throttled" << std::endl;
                 continue;
             }
         }
@@ -574,7 +575,7 @@ void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
             user->inVR = true;
         }
         else {
-            std::cout << "user entered but as spectator " << std::endl;
+            //std::cout << "user entered but as spectator " << std::endl;
             user->inVR = false;
         }
         user->active = true;
@@ -807,8 +808,8 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
 
     subPtr->throttle.isThrottled = true;
     
-    // Base Frequenzy is 60 Hz
-    subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/60));
+    // Base Frequenzy is 120 Hz
+    subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/180));
     subPtr->throttle.lastSend = std::chrono::high_resolution_clock::now();
     subPtr->throttle.lastMsg = nullptr;
     this->subscriptions[topic].push_back(subPtr);

@@ -73,6 +73,7 @@ public:
 
         updateCollisions();
 
+        
         for (auto c : controller){
             c->update();
         }
@@ -838,8 +839,10 @@ private:
         std::shared_ptr<HandState> data = std::make_shared<HandState>();
         if (data->ParseFromString(msg->data())) {
             for (auto c : controller){
+                // std::cout << c->clientid << "  --  " << data->userid() << std::endl;
                 // TODO make filter when hand spawning is implemented
-                if (c->clientid == data->userid()){
+                if (c->clientid != data->userid()){
+                    continue;
                 }
 
                 NodePtr target = nullptr;

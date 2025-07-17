@@ -29,8 +29,6 @@ services:
 
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf  # Mount the custom Nginx config
-    depends_on:
-      - crisp
 
   mujoco-ros-container:
     build:
@@ -70,26 +68,26 @@ services:
       # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
       # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
 
-  ros-controller:
-    image: ros:humble
+  #ros-controller:
+    #image: ros:humble
     
-    container_name: ros-controller
-    stdin_open: true # docker run -i
-    tty: true # docker run -t 
-    privileged: true
+    #container_name: ros-controller
+    #stdin_open: true # docker run -i
+    #tty: true # docker run -t 
+    #privileged: true
 
-    environment:
-      - 'DISPLAY=:0'
-      - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
+    #environment:
+    #  - 'DISPLAY=:0'
+    #  - 'QT_X11_NO_MITSHM=1'
+    #  - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+    #  - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+    #  - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    #volumes:
+    #  - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+    #  - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-      - './demos/Ros2-Controller/src:/root/workdir/src'
+    #  - './demos/Ros2-Controller/src:/root/workdir/src'
 
   mujoco-container:
     build:

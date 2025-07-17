@@ -126,7 +126,7 @@ make -j12
 
 
 ```bash
-docker exec -it ros-mujoco-franka bash
+docker exec -it mujoco-ros bash
 ```
 
 Currently building the mujoco plugin as a ros package is a work in progress, thus it needs to be manulay build and copied into the colcon build directory.

@@ -100,6 +100,7 @@ public:
 
         std::cout << "Controller " << node->full_name << ":" << std::endl;
         std::cout << "\tCollision\t" << collisionBody->full_name<< std::endl;
+        std::cout << "\tClientID\t" << clientid << std::endl;
         std::cout << "\tDummy\t" << dummyBody->full_name << std::endl;
         std::cout << "\tEQ Id\t" << equalityID << std::endl;
         std::cout << "\tMocap Id\t" << mocapID << std::endl;

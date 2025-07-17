@@ -1,7 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://huepl5y4fck3"]
+[gd_scene load_steps=7 format=3 uid="uid://huepl5y4fck3"]
 
 [ext_resource type="Script" uid="uid://mujj2ob6kh0b" path="res://addons/VRSim/source/Main/main.gd" id="1_ymx7d"]
-[ext_resource type="Script" uid="uid://c3ve3mi2x5fda" path="res://addons/VRSim/source/Main/debug_camera_movement.gd" id="3_46axm"]
 [ext_resource type="PackedScene" uid="uid://duswlqtlv3re2" path="res://addons/VRSim/source/Main/FullXR.tscn" id="4_2rbkg"]
 [ext_resource type="Script" uid="uid://b2yna4ppnvi05" path="res://addons/VRSim/source/Debugger/DebugScene.gd" id="4_j1okg"]
 
@@ -23,7 +22,6 @@ script = ExtResource("1_ymx7d")
 
 [node name="XRCamera3D" parent="FullXR" index="0"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.0225391)
-script = ExtResource("3_46axm")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0sqfc")

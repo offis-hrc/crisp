@@ -47,11 +47,14 @@ func _onHandMsg(msg : VRSimMessages.HandState):
 	#This seems currently broken as the mujoc interface 
 	#doesnt handle back transfer of repr id to client id
 	if self.id == -1 and VRSimSocket.clientID != -1 :
+		#Debugger.log("I am " + str(VRSimSocket.clientID) + "")
 		self.id = VRSimSocket.clientID
+	
+	#Debugger.log("I am " + str(self.id) + " >> msg " + str(msg.id) )
 	
 	# TODO reanable when proper hand spawning is implemented in mujoco
 	#if msg.id != self.id or msg.right != is_right:
-		#return
+	#	return
 	
 	#c += 1
 	
