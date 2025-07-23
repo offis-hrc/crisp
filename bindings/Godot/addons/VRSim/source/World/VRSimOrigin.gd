@@ -26,14 +26,24 @@ func clear():
 	for child in get_children():
 		child.free()
 	is_initialized = false
-	
+
+func _handle_vr_model(_name,attr):
+	print("Building VR Model: ", _name)
+
+func _is_me(_name : String) ->bool:
+	return (
+		_name.begins_with("vrsim_" + str(VRSimSocket.clientID))
+	)
+
 func buildWorld():
 	if not _graph.hasInitilized():
 		Debugger.log("Graph has not initilized")
 		return
 
 	for n in _graph.getNewNodes():
-		print("New node: ", n)
+		if (_is_me(n)):
+			continue
+			
 		_buildModel(n, _graph.getLink(n))
 
 	for n in _graph.getDeltedNodes():
@@ -67,7 +77,7 @@ func setGraph(g : WorldGraph):
 func _ready():
 	clear()
 	if get_parent() == get_tree().root:
-		print("Self starting initilization as root node")
+		# print("Self starting initilization as root node")
 		initilize()
 
 func _poseArrayMsgCb(msg : Array[VRSimMessages.Pose]):
@@ -81,9 +91,10 @@ var lastprint = Time.get_ticks_msec()
 var printPeriod = 1000
 func _poseMsgCb(msg : VRSimMessages.Pose):
 	
-		
-	if msg.name.begins_with("vrsim_"):
+	if _is_me(msg.name):
 		return
+	#if msg.name.begins_with("vrsim_"):
+		#return
 	if !modelDictionary.has(msg.name) or not is_inside_tree():
 		return
 	
@@ -109,7 +120,7 @@ func _poseMsgCb(msg : VRSimMessages.Pose):
 	if is_instance_valid(recipient):
 		var t = global_transform * msg.transform
 		if not t.is_finite():
-			print(recipient, " -- ",t.basis)
+			# print(recipient, " -- ",t.basis)
 			return
 		recipient.set_global_transform(t)
 
@@ -117,6 +128,8 @@ func _poseMsgCb(msg : VRSimMessages.Pose):
 func _buildModel(_name,attr):	
 	
 	# Case 1 Scene Known
+	
+	
 	
 	var root_name = _name.split("::")[0]
 		
@@ -389,7 +402,7 @@ func _createVisual(_name,attr):
 
 func _handleScene(_name):
 	var path = VRSimModelDatabase.getScene(_name)
-	print(" Scene known [",_name,"] ", path)
+	# print(" Scene known [",_name,"] ", path)
 	var scene :PhysicsBody3D= ResourceLoader.load(path).instantiate() 
 	add_child(scene)
 	scene.rotate_x(-1.57)

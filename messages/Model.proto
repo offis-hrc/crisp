@@ -12,7 +12,7 @@ option csharp_namespace = "Google.Protobuf.WellKnownTypes";
 import "Vector.proto";
 import "Quaternion.proto";
 
-message Model {
+message ModelMsg {
 
   string name = 1;
 
@@ -31,24 +31,24 @@ message Model {
       EllipsoidGeometry elipsoid = 16;
   }
   bool empty = 10;
-	repeated Model models = 11;    
+	repeated ModelMsg models = 11;    
   bool is_static = 12;
   bool is_collision = 13;
-  Material material = 14;
+  MaterialMsg material = 14;
 }
 
-message Color {
+message ColorMsg {
   float r = 2;
   float g = 3;
   float b = 4;
   float a = 5;
 }
 
-message Material {
-  Color ambient  = 1;
-  Color diffuse  = 2;
-  Color specular = 3;
-  Color emissive = 4;
+message MaterialMsg {
+  ColorMsg ambient  = 1;
+  ColorMsg diffuse  = 2;
+  ColorMsg specular = 3;
+  ColorMsg emissive = 4;
   bool lighting  = 5;  
 }
 
@@ -64,8 +64,8 @@ message Light {
 
   vector3 position = 3;
   quaternion orientation = 4;
-  Color diffuse  = 5;
-  Color specular  = 6;
+  ColorMsg diffuse  = 5;
+  ColorMsg specular  = 6;
   vector3 direction  = 7;
   float range    = 8;
   bool cast_shadows   = 9;

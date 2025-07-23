@@ -73,10 +73,22 @@ public:
 
         updateCollisions();
 
+        std::shared_ptr<HandStateArray> msg = std::make_shared<HandStateArray>();
         for (auto c : controller){
+            // Update single message
             c->update();
+            c->fillMsg(msg->add_state());
         }
 
+        // Send gathered Message
+        RouterMessagePtr routerMsg = std::make_shared<Router>();
+        std::string data;
+        msg->SerializeToString(&data);
+        routerMsg->set_data(data);
+        routerMsg->set_endpoint("Hand/Get");
+        routerMsg->set_clientid(0);
+        // std::cout << "Sending Hand Message" << std::endl;
+        socket->send(routerMsg);
     }
 
     void createTree() {
@@ -640,7 +652,7 @@ private:
         // std::string name = "geom_" + getName(id, mjOBJ_GEOM);//std::to_string(node->geoms.size());
         geom.name = name;//getName(id, mjOBJ_GEOM);
         geom.full_name = getScopedName(node) + "::" + geom.name;
-        std::cout << geom.full_name << std::endl;;
+        // std::cout << geom.full_name << std::endl;;
         geom.bodyid = bodyid;
         geom.geomid = id;
         // std::cout << " Geom: " << geom.full_name << std::endl;

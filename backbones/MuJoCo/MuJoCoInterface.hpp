@@ -6,6 +6,7 @@
 #include <map>
 
 #include "Crisp/Backbone/Backbone.hpp"
+#include <string>
 
 #include "Pose.pb.h"
 #include "Router.pb.h"
@@ -50,10 +51,11 @@ public:
 
         this->endpointEvents["Scene/Get"].connect([this](RouterMessagePtr msg){this->onSceneMsg(msg);});
         this->endpointEvents["Scene/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<Request>(msg);});
-        this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<PoseArray>(msg);});
+        this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->onPoseArrayMsg(msg);});
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
-        this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
+        // Hand/Get sends controller as an array
+        this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->onHandMessage(msg);});
         this->endpointEvents["Time"].connect([this](RouterMessagePtr msg){this->forwardMessage<Time>(msg);});
         this->endpointEvents["Collision/Update"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
         this->endpointEvents["Collision/Started"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
@@ -108,7 +110,6 @@ private:
         info("connection established");
         m_manager->engineConnectedEvent()();
     }
-    
 
     void onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         info("connection closed");
@@ -140,10 +141,71 @@ private:
         }
     }
 
+    void onPoseArrayMsg(RouterMessagePtr msg) {
+
+        // Measure time taken for vrsim_N replacement
+        // static now = chrono...
+
+        std::shared_ptr<PoseArray> data = std::make_shared<PoseArray>();
+        if (data->ParseFromString(msg->data())){
+            
+            // replace any vrsim_*repr* to vrsim_*clientid*
+            for (int i=0; i < data->poses_size(); i++){
+                if (data->poses(i).name().rfind("vrsim_", 0) == 0) {
+                    
+                    std::string name = data->poses(i).name();
+                    int id_end = name.find("_",6);
+                    int repr_id = std::stoi(name.substr(6,id_end-6));
+                    name.replace(6,id_end-6,std::to_string(repr2client[repr_id]));
+                    data->mutable_poses(i)->set_name(name);
+                }
+            }
+            publishPoseArrayUpdate(data);
+        }
+
+    }
+
+    void onHandMessage(RouterMessagePtr msg) {
+        std::shared_ptr<HandStateArray> data = std::make_shared<HandStateArray>();
+        if (data->ParseFromString(msg->data())){
+
+            for (int i=0; i < data->state_size(); i++){
+                int id = data->state(i).userid();
+                data->mutable_state(i)->set_userid(repr2client[id]);
+                // backwards mujoco client id to crisp user id 
+                // (neccessary due to fixed names and the ability for spectators) 
+                // for (int idx = 0; idx < client2repr.size(); idx++){
+                //     if (client2repr[idx] == id){
+                //         data->mutable_state(i)->set_userid(idx);
+                //         break;
+                //     }
+                // }
+
+
+            }
+
+            publishGenerelHandUpdate(data);
+        }
+    }
+
     void onLeftHandMessage(RouterMessagePtr msg) {
         std::shared_ptr<HandState> data = std::make_shared<HandState>();
+
+        
         if (data->ParseFromString(msg->data())){
-            publishGenerelHandUpdate(data);
+            // publishGenerelHandUpdate(data);
+            int id = data->userid();
+            data->set_userid(repr2client[id]);
+            // data->set_userid(-1);
+            // backwards mujoco client id to crisp user id 
+            // (neccessary due to fixed names and the ability for spectators) 
+            // for (int idx = 0; idx < client2repr.size(); idx++){
+            //     if (client2repr[idx] == id){
+            //         data->set_userid(idx);
+            //         break;
+            //     }
+            // }
+
             publishLeftHandUpdate(data);
         }
     }
@@ -151,24 +213,50 @@ private:
     void onRightHandMessage(RouterMessagePtr msg) {
         std::shared_ptr<HandState> data = std::make_shared<HandState>();
         if (data->ParseFromString(msg->data())){
-            publishGenerelHandUpdate(data);
+            int id = data->userid();
+            data->set_userid(repr2client[id]);
+            // data->set_userid(-1);
+            // backwards mujoco client id to crisp user id 
+            // (neccessary due to fixed names and the ability for spectators) 
+            // for (int idx = 0; idx < client2repr.size(); idx++){
+            //     if (client2repr[idx] == id){
+            //         data->set_userid(idx);
+            //         break;
+            //     }
+            // }
             publishRightHandUpdate(data);
         }
     }
 
-    // void onPoseMsg(RouterMessagePtr msg) {
-    //     // msg->set_endpoint("PoseArray/Get");
-    //     m_manager->send(msg);
-    // }
-
     void onSceneMsg(RouterMessagePtr msg) {
         std::shared_ptr<Scene> data = std::make_shared<Scene>();
-        data->ParseFromString(msg->data());
-        this->publishSceneUpdate(data); 
+        if (data->ParseFromString(msg->data())) {
+            for (int i=0; i < data->models_size(); i++ ) {
+                recursive_set_name(data->mutable_models(i));
+            }
+            
+            this->publishSceneUpdate(data); 
+            
+        }
+
+
     }
 
-    // Gets both Left and Right endpoints and just forwards them
+    void recursive_set_name(vrsim::msgs::ModelMsg* msg){
 
+        if (msg->name().rfind("vrsim_",0) == 0){
+            std::string name = msg->name();
+            int id_end = name.find("_",6);
+            int repr_id = std::stoi(name.substr(6,id_end-6));
+            name.replace(6,id_end-6,std::to_string(repr2client[repr_id]));
+            msg->set_name(name);
+        }
+
+            for (int i=0; i < msg->models_size(); i++ ) {
+                recursive_set_name(msg->mutable_models(i));
+            }
+
+    }
 
     // =========================
     // Ingoing
@@ -197,10 +285,12 @@ private:
         if (openReprs.empty()){
             std::cerr << "no controller representations open in simulation" << std::endl;
         }
+        
         else if (user->interactionType == PARTICIPANT) {
             int repr = openReprs.back();
-            info("User joined as Participant");
+            info("User joined as Participant " + std::to_string(user->ID) + " -> " + std::to_string(repr));
             client2repr.at(user->ID) = repr;
+            repr2client[repr] = user->ID;
             openReprs.pop_back();
         }
 
@@ -226,8 +316,11 @@ private:
         outMsg->SerializeToString(&outData);
 
         if (user->interactionType == PARTICIPANT && client2repr[user->ID] >= 0) {
-            openReprs.push_back(client2repr[user->ID]);
+            info("Participant left " + std::to_string(user->ID) + " -> " + std::to_string(client2repr[user->ID]));
+            int repr = client2repr[user->ID];
+            openReprs.push_back(repr);
             client2repr[user->ID] = -1;
+            repr2client[repr] = user->ID;
         }
 
         for (auto s : socket->getClients()){
@@ -311,6 +404,7 @@ private:
     int maxRepr = 5;
     std::vector<int> openReprs = {4,3,2,1,0};
     std::vector<int> client2repr;
+    std::vector<int> repr2client = {-1,-1,-1,-1,-1};
 
     std::map<std::string,MujocoEventSignal> endpointEvents;
     MujocoEventSignal generelEvent;

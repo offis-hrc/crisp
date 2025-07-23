@@ -24,19 +24,19 @@
 
   </asset>
 
-  <include file="vrsimmodels/humanoid/assets.xml"/>
-  <include file="vrsimmodels/humanoid/humanoid_0.xml"/>
-  <include file="vrsimmodels/RightHand/model_0.xml"/>
-  <include file="vrsimmodels/LeftHand/model_0.xml"/>
 
   <include file="vrsimmodels/humanoid/humanoid_1.xml"/>
   <include file="vrsimmodels/RightHand/model_1.xml"/>
   <include file="vrsimmodels/LeftHand/model_1.xml"/>
 
-    <include file="vrsimmodels/humanoid/humanoid_2.xml"/>
+  <include file="vrsimmodels/humanoid/humanoid_2.xml"/>
   <include file="vrsimmodels/RightHand/model_2.xml"/>
   <include file="vrsimmodels/LeftHand/model_2.xml"/>
 
+  <include file="vrsimmodels/humanoid/assets.xml"/>
+  <include file="vrsimmodels/humanoid/humanoid_0.xml"/>
+  <include file="vrsimmodels/RightHand/model_0.xml"/>
+  <include file="vrsimmodels/LeftHand/model_0.xml"/>
 
   <extension>
     <plugin plugin="mujoco.vrsim.websocket">
@@ -50,11 +50,6 @@
   <!-- <include file="world/world.xml"/> -->
 
   <worldbody>
-    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
-    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
-
-    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
 
     <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_1_"/>
     <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_1_"/>
@@ -64,6 +59,12 @@
 
     <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_2_"/>
     <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_2_"/>
+
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
+
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
 
     <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_2_"/>
     <attach model="RightHand" body="controller_right_collision" prefix="vrsim_2_"/>
@@ -75,14 +76,14 @@
   </worldbody>
 
   <equality>
-    <weld name="vrsim_0_hand_left"  body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
-    <weld name="vrsim_0_hand_right" body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
-
     <weld name="vrsim_1_hand_left"  body1="vrsim_1_controller_left_mocap" body2= "vrsim_1_controller_left_collision" torquescale="500"/>
     <weld name="vrsim_1_hand_right" body1="vrsim_1_controller_right_mocap" body2= "vrsim_1_controller_right_collision" torquescale="500"/>
 
     <weld name="vrsim_2_hand_left"  body1="vrsim_2_controller_left_mocap" body2= "vrsim_2_controller_left_collision" torquescale="500"/>
     <weld name="vrsim_2_hand_right" body1="vrsim_2_controller_right_mocap" body2= "vrsim_2_controller_right_collision" torquescale="500"/>
+    
+    <weld name="vrsim_0_hand_left"  body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_0_hand_right" body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
   </equality>
 
 </mujoco>

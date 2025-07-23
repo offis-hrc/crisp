@@ -34,11 +34,17 @@
 #include "Recorder.hpp"
 #endif
 
+#if defined(VISUALIZER_INSTALLED)
+#include "Vizualizer.hpp"
+#endif
+
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
 #include "Crisp/Backbone/BackboneManager.hpp"
 #include "Crisp/FileServer/FileServer.hpp"
 
 #include "Crisp/Common/Logging.hpp"
+#include "Crisp/Common/Time.hpp"
+
 
 // #include <unistd.h>
 #include <stdio.h>
@@ -258,6 +264,8 @@ int main(int argc, char *argv[])
     }
     std::shared_ptr<Backbone::BackboneManager> backboneManager = std::make_shared<Backbone::BackboneManager>(socket,fileServer);
 
+    
+
     std::shared_ptr<Backbone::BaseBackbone> server;
     if (settings.engine == "gazeboclassic") {
         #if defined(GAZEBO_INSTALLED)
@@ -361,6 +369,18 @@ int main(int argc, char *argv[])
         #endif 
     }
 
+    // Add vizualize to cmd
+    if (false) {
+        #if defined(VISUALIZER_INSTALLED)
+        std::shared_ptr<Backbone::Visualizer> visualizer = std::make_shared<Backbone::Visualizer>(fileServer);
+        backboneManager->registerBackbone(visualizer);
+        
+        #else
+            std::cerr << "visualizer not installed\n";
+            return EXIT_FAILURE;
+        #endif 
+    }
+
 
     if (!server){
         std::cerr << "No Physics Backbone initilized\n";
@@ -370,6 +390,7 @@ int main(int argc, char *argv[])
     // std::cout << "== Registering Physics server == " << std::endl;
 
     backboneManager->registerBackbone(server);
+    Timer::Get()->initilize(backboneManager);
     backboneManager->start();
 
     // server->initilize();

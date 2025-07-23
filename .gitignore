@@ -9,3 +9,5 @@ backbones/GZSim/plugins/CollisionSceneBroadcaster/build/*
 ./vscode/*
 
 *.bin
+
+vis_test/*

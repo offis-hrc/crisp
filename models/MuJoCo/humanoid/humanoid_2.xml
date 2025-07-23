@@ -1,6 +1,8 @@
 <mujoco model="humanoid">
   <!-- Worldbody -->
-  <compiler angle="radian" autolimits="true"/>
+
+    <compiler angle="radian" autolimits="true"/>
+
   <!-- <default>
     <default class="body">
         <geom material="body"/>

@@ -8,7 +8,7 @@ var _msgFactory : Dictionary = {
 	"Scene/Get": _def_func,
 	"Pose/Get": VRSimMessages.Pose.create,
 	"PoseArray/Get": VRSimMessages.Pose.create_array,
-	"Hand/Get": VRSimMessages.HandState.create,
+	"Hand/Get": VRSimMessages.HandState.create_array,
 	"Hand/Left/Get": VRSimMessages.HandState.create,
 	"Hand/Right/Get": VRSimMessages.HandState.create,
 	"Skeleton/Get": _def_func,
@@ -80,7 +80,7 @@ func subscribe(endpoint : String, callback : Callable):
 	if is_connected(endpoint,callback):
 		disconnect(endpoint,callback)
 	
-	print("Subscription to ", endpoint)
+	#print("Subscription to ", endpoint)
 	
 	connect(endpoint, callback, 1)
 	var subRequest = {

@@ -55,7 +55,7 @@ func clearBuffer():
 	_inBuffer.clear()
 
 func stop():
-	print("Stopping")
+	# print("Stopping")
 	_socket.close()
 	
 # ======================
@@ -70,7 +70,7 @@ func _ready():
 
 func _connect():
 	
-	print("!!!! _connect")
+	# print("!!!! _connect")
 	
 	if _connected or url.is_empty() or port == 0:
 		return

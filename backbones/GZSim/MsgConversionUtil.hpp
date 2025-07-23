@@ -26,10 +26,10 @@ private:
 void convert(vrsim::msgs::quaternion *out, const gz::msgs::Quaternion &in);
 void convert(vrsim::msgs::vector3 *out, const gz::msgs::Vector3d &in);
 void convert(vrsim::msgs::Pose *out, const gz::msgs::Pose &in);
-void convert(vrsim::msgs::Model *out, const gz::msgs::Model &in);
-void convert(vrsim::msgs::Model *out, const gz::msgs::Link &in);
-void convert(vrsim::msgs::Model *out, const gz::msgs::Visual &in);
-void convert(vrsim::msgs::Model *out, const gz::msgs::Collision &in);
+void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Model &in);
+void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Link &in);
+void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Visual &in);
+void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Collision &in);
 void convert(vrsim::msgs::Light *out, const gz::msgs::Light &in);
 
 inline void convert(vrsim::msgs::vector3 *out, const gz::msgs::Vector3d &in) {
@@ -46,7 +46,7 @@ inline void convert(vrsim::msgs::Pose *out, const gz::msgs::Pose &in){
     convert(out->mutable_orientation(),in.orientation());
 }
 
-inline void convert(vrsim::msgs::Model *out, const gz::msgs::Model &in){
+inline void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Model &in){
     
     // out->set_name(in.name());
     
@@ -80,7 +80,7 @@ inline void convert(vrsim::msgs::Model *out, const gz::msgs::Model &in){
 
 }
 
-inline void convert(vrsim::msgs::Model *out, const gz::msgs::Link &in) {
+inline void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Link &in) {
 
     // out->set_name(in.name());
     convert(out->mutable_position(),in.pose().position());
@@ -103,7 +103,7 @@ inline void convert(vrsim::msgs::Model *out, const gz::msgs::Link &in) {
     }
 }
 
-inline void convert(vrsim::msgs::Model *out, const gz::msgs::Visual &in){
+inline void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Visual &in){
 
     if (!in.has_geometry()) {
         return;
@@ -154,7 +154,7 @@ inline void convert(vrsim::msgs::Model *out, const gz::msgs::Visual &in){
     // TODO have default material
     if (in.has_material()){
 
-        Material material;
+        MaterialMsg material;
         if (in.material().has_ambient()) {
             out->mutable_material()->mutable_ambient()->set_r(in.material().ambient().r());
             out->mutable_material()->mutable_ambient()->set_g(in.material().ambient().g());
@@ -184,7 +184,7 @@ inline void convert(vrsim::msgs::Model *out, const gz::msgs::Visual &in){
 
 }
 
-inline void convert(vrsim::msgs::Model *out, const gz::msgs::Collision &in) {
+inline void convert(vrsim::msgs::ModelMsg *out, const gz::msgs::Collision &in) {
 
     out->set_is_collision(true);
     // out->set_name(in.name());

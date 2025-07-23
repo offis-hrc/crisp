@@ -100,7 +100,7 @@ message Model {
   Material material = 14;
 }
 
-message Color {
+message ColorMsg {
   float r = 2;
   float g = 3;
   float b = 4;
@@ -108,10 +108,10 @@ message Color {
 }
 
 message Material {
-  Color ambient  = 1;
-  Color diffuse  = 2;
-  Color specular = 3;
-  Color emissive = 4;
+  ColorMsg ambient  = 1;
+  ColorMsg diffuse  = 2;
+  ColorMsg specular = 3;
+  ColorMsg emissive = 4;
   bool lighting  = 5;
 }
 
@@ -127,8 +127,8 @@ message Light {
 
   vector3 position = 3;
   quaternion orientation = 4;
-  Color diffuse  = 5;
-  Color specular  = 6;
+  ColorMsg diffuse  = 5;
+  ColorMsg specular  = 6;
   vector3 direction  = 7;
   float range    = 8;
   bool cast_shadows   = 9;

@@ -111,7 +111,7 @@ public:
 
     // (optional) ability to create a model in the simulation
     // Endpoint [Factory/Create]
-    void createModelCallback(UserConfigPtr user, std::shared_ptr<Model> msg) override {
+    void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
         this->_route("Factory/Create", msg);
     };
 

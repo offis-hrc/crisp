@@ -99,8 +99,9 @@ public:
         if (right){endpoint = "Hand/Right/Get";}
 
         std::cout << "Controller " << node->full_name << ":" << std::endl;
+        std::cout << "\tUser ID  \t" << clientid << std::endl;
         std::cout << "\tCollision\t" << collisionBody->full_name<< std::endl;
-        std::cout << "\tDummy\t" << dummyBody->full_name << std::endl;
+        std::cout << "\tDummy    \t" << dummyBody->full_name << std::endl;
         std::cout << "\tEQ Id\t" << equalityID << std::endl;
         std::cout << "\tMocap Id\t" << mocapID << std::endl;
         std::cout << "\tEndpoint\t" << endpoint << std::endl;
@@ -215,12 +216,6 @@ public:
 
     void update() {
 
-        // if (!init){
-        //     mju_copy3(m->body_pos + 3 * mocapID, d->xpos + 3* collisionBody->bodyid);
-        //     init = true;
-        //     std::cout << "Initilized " << m->body_pos[mocapID*3]<< "  " << m->body_pos[mocapID*3+1] << std::endl;
-        // }
-
         std::shared_ptr<HandState> msg = std::make_shared<HandState>();
         
         msg->set_right(right);
@@ -267,6 +262,35 @@ public:
         // }
         // std::cout << msg->DebugString() << std::endl;
         socket->send(routerMsg);
+    }
+
+    void fillMsg(HandState* msg) {
+
+        msg->set_right(right);
+        msg->set_userid(clientid);
+        msg->set_skeleton_null(true);
+
+        conv_2msg(
+            dummyBody->pos,
+            msg->mutable_pose()->mutable_position()
+        );
+        conv_2msg(
+            dummyBody->quat,
+            msg->mutable_pose()->mutable_orientation()
+        );
+        if (this->grabbing) {
+            NodePtr grab = grabedBody;
+            msg->set_grabbing(true);
+            msg->set_grabedobject(grab->full_name);
+            conv_2msg(
+                grab->pos,
+                msg->mutable_anchor()->mutable_position()
+            );
+            conv_2msg(
+                grab->quat,
+                msg->mutable_anchor()->mutable_orientation()
+            );            
+        }
     }
 
 private:

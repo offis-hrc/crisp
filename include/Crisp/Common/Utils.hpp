@@ -3,6 +3,9 @@
 #include <string>
 #include <cstring>
 
+// Compare two string by theire domain seperated with "::"
+// when one string is shorter it is enough if the domains match
+// body_1::geometry is equal to body_1::geometry::visual
 bool domainCompare(const std::string& a, const std::string& b) {
     size_t i = 0;
     size_t minLen = std::min(a.size(), b.size());

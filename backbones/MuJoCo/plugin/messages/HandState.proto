@@ -24,3 +24,7 @@ message HandState {
         SkeletonPose skeleton_value = 8;
     }
 }
+
+message HandStateArray {
+    repeated HandState state = 1;
+}

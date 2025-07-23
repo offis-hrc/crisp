@@ -42,7 +42,7 @@ WebSocketWrapper::WebSocketWrapper(int port) : socket(port, "0.0.0.0") {
     // });
 
     socket.setOnConnectionCallback([this](std::weak_ptr<ix::WebSocket> webSocket, std::shared_ptr<ix::ConnectionState> c) {
-        LOG_INFO("Connection event <" + c->getRemoteIp() + ">" + " ID " + c->getId());
+        // LOG_INFO("Connection event <" + c->getRemoteIp() + ">" + " ID " + c->getId());
 
         ix::WebSocket* webSocketRawPtr = webSocket.lock().get();
         webSocket.lock()->setOnMessageCallback([this, webSocketRawPtr, c](const ix::WebSocketMessagePtr& msg) {
@@ -71,15 +71,15 @@ void WebSocketWrapper::update(){
     for (auto endpoints = subscriptions.begin(); endpoints != subscriptions.end(); endpoints++)
     {
         for (auto subscriber : endpoints->second) {
-        if (subscriber->throttle.isThrottled && subscriber->throttle.lastMsg) {
-            auto timeDelta = now - subscriber->throttle.lastSend;
-            if ((std::chrono::duration_cast<std::chrono::milliseconds>(timeDelta) >= subscriber->throttle.waitPeriodMilli)){
-                if (try_send(subscriber->ClientID, subscriber->throttle.lastMsg)){
-                    subscriber->throttle.lastSend = now;
-                    subscriber->throttle.lastMsg = nullptr;
+            if (subscriber && subscriber->throttle.isThrottled && subscriber->throttle.lastMsg) {
+                auto timeDelta = now - subscriber->throttle.lastSend;
+                if ((std::chrono::duration_cast<std::chrono::milliseconds>(timeDelta) >= subscriber->throttle.waitPeriodMilli)){
+                    if (try_send(subscriber->ClientID, subscriber->throttle.lastMsg)){
+                        subscriber->throttle.lastSend = now;
+                        subscriber->throttle.lastMsg = nullptr;
+                    }
                 }
             }
-        }
         }
     }
 }
@@ -181,7 +181,7 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
         google::protobuf::util::MessageToJsonString(*msg,&output,options);
     }
     else if (endpoint == "Hand/Get") {
-        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+        std::shared_ptr<HandStateArray> msg = std::make_shared<HandStateArray>();
         msg->ParseFromString(protobufMsg->data());
         google::protobuf::util::JsonPrintOptions options;
         options.always_print_primitive_fields = true;
@@ -446,16 +446,27 @@ void WebSocketWrapper::send(RouterMessagePtr message){
 
     auto now = std::chrono::high_resolution_clock::now();
     for (auto subscriber : subscriptions[message->endpoint()]) {
-        if (subscriber->throttle.isThrottled) {
-            auto timeDelta = now - subscriber->throttle.lastSend;
+
+        if (!subscriber) {
+            std::cerr << "Subscriber is null or invalid! (possibly dangling)" << std::endl;
+            return;
+        }
+
+        if (!subscriber.get()) {
+            std::cerr << "Subscriber shared_ptr is empty (get() returned nullptr)." << std::endl;
+            return;
+        }
+        Throttle& throttle = subscriber->throttle;
+        if (throttle.isThrottled) {
+            auto timeDelta = now - throttle.lastSend;
             if (!(std::chrono::duration_cast<std::chrono::milliseconds>(timeDelta) >= subscriber->throttle.waitPeriodMilli)){
-                subscriber->throttle.lastMsg = message;
+                throttle.lastMsg = message;
                 continue;
             }
         }
         if (try_send(subscriber->ClientID, message)){
-            subscriber->throttle.lastSend = now;
-            subscriber->throttle.lastMsg = nullptr;
+            throttle.lastSend = now;
+            throttle.lastMsg = nullptr;
         }
 
     }
@@ -569,17 +580,11 @@ void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
     else if (msg->endpoint() == "VR/Enter"){
         std::shared_ptr<Request> outMsg = std::make_shared<Request>();
         outMsg->ParseFromString(msg->data());
-        if (outMsg->ask() == "participant") {
-            std::cout << "user entered as participant " << std::endl;
-            user->inVR = true;
-        }
-        else {
-            std::cout << "user entered but as spectator " << std::endl;
-            user->inVR = false;
-        }
         user->active = true;
+        // setting inVR must be handled by the respective physics engine
     }
     else if (msg->endpoint() == "VR/Exit"){
+        std::cout << "Exiting VR" << std::endl;
         user->inVR = false;
         user->active = false;
     }    
@@ -591,7 +596,7 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
     EncodingType encodingType = EncodingType::JSON;
     InteractionType interactionType = InteractionType::PARTICIPANT;
 
-    std::cout << "Headers:" << std::endl;
+    LOG_INFO("Headers:");
     for (auto it : msg->openInfo.headers)
     {
         if (it.first == "Encoding"){
@@ -646,8 +651,7 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
     UserConfigPtr config = this->clientConfig.at(std::stoi(connectionState->getId()));
     connectionState->setTerminated();
     // closeConnectionEvent(config);
-    std::cout << "Closed connection from client ID: " << config->ID << std::endl;
-
+    LOG_INFO("Closed connection from client ID: " + std::to_string(config->ID));
 
     if (config->inVR) {
         std::shared_ptr<Request> respMsg = std::make_shared<Request>();
@@ -699,7 +703,7 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
     {
         std::shared_ptr<Response> respMsg = std::make_shared<Response>();
         
-        std::cout << "INFO REQUEST: " << msg->ask() << std::endl;
+        // std::cout << "INFO REQUEST: " << msg->ask() << std::endl;
 
         if (msg->ask() == "userID") {
             respMsg->set_id(-30);
@@ -817,7 +821,7 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
 }
 
 void WebSocketWrapper::HandleUnsubscription(UserConfigPtr user, std::string topic){
-    std::cout << "Unubscribe Request from " << user->ID << " for topic " << topic << std::endl;
+    // std::cout << "Unubscribe Request from " << user->ID << " for topic " << topic << std::endl;
     subscriptions[topic].erase(
         std::remove_if(
             subscriptions[topic].begin(), 

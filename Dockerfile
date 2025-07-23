@@ -1,4 +1,4 @@
-FROM ubuntu:focal
+FROM ubuntu:noble
 # FROM gazebo:libgazebo11-focal
 
 ARG DEBIAN_FRONTEND=noninteractive
@@ -11,8 +11,7 @@ RUN apt-get update && apt-get upgrade -y
 
 # Cmake
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    apt-utils ca-certificates cmake build-essential git openssl libssl-dev \
-    zlib1g-dev
+    apt-utils cmake ca-certificates build-essential git openssl libssl-dev zlib1g-dev
 
 RUN update-ca-certificates
 
@@ -84,7 +83,7 @@ RUN apt-get install --no-install-recommends -y \
 # Install MuJoco
 RUN apt-get update && apt-get install -y \
     libosmesa6-dev \
-    libgl1-mesa-glx \
+    # libgl1-mesa-glx \
     libglfw3 \
     libglew-dev \
     patchelf \
@@ -98,7 +97,7 @@ RUN apt-get update && apt-get install -y \
     libxi-dev \
     python3 python3-dev python3-pip
 
-RUN pip install "pybind11[global]==2.13.6"
+RUN pip install "pybind11[global]==2.13.6" --break-system-packages
 
 RUN apt-get update && apt-get upgrade -y
 

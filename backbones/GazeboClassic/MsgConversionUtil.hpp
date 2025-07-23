@@ -41,9 +41,9 @@ gazebo::msgs::Pose_V ConvertPoseArrayToGazebo(std::shared_ptr<PoseArray> inMsg) 
     return outMsg;
 }
 
-void ParseVisual(const gazebo::msgs::Visual& visual, Model &VRSimModel){
+void ParseVisual(const gazebo::msgs::Visual& visual, ModelMsg &VRSimModel){
 
-    Model VisualModel;
+    ModelMsg VisualModel;
 
     if (!(visual.has_geometry() && visual.geometry().has_type())) {
         return;
@@ -89,7 +89,7 @@ void ParseVisual(const gazebo::msgs::Visual& visual, Model &VRSimModel){
     // TODO have default material
     if (visual.has_material()){
 
-        Material material;
+        MaterialMsg material;
         if (visual.material().has_ambient()) {
             VisualModel.mutable_material()->mutable_ambient()->set_r(visual.material().ambient().r());
             VisualModel.mutable_material()->mutable_ambient()->set_g(visual.material().ambient().g());
@@ -120,8 +120,8 @@ void ParseVisual(const gazebo::msgs::Visual& visual, Model &VRSimModel){
     VRSimModel.add_models()->CopyFrom(VisualModel);
 }
 
-void ParseCollision(const gazebo::msgs::Collision& collision, Model &VRSimModel){
-    Model collision_model;
+void ParseCollision(const gazebo::msgs::Collision& collision, ModelMsg &VRSimModel){
+    ModelMsg collision_model;
     collision_model.set_is_collision(true);
     collision_model.set_name(collision.name());
 
@@ -233,8 +233,8 @@ Light ParseLight(const gazebo::msgs::Light& light){
     return vrLight;
 }
 
-Model ConvertGazeboLinkToModel(const gazebo::msgs::Link& gazeboModel) {
-    Model VRSimModel;
+ModelMsg ConvertGazeboLinkToModel(const gazebo::msgs::Link& gazeboModel) {
+    ModelMsg VRSimModel;
     // Set name
     VRSimModel.set_name(gazeboModel.name());
     // Set position
@@ -258,8 +258,8 @@ Model ConvertGazeboLinkToModel(const gazebo::msgs::Link& gazeboModel) {
     return VRSimModel;
 }
 
-Model ConvertGazeboModelToVRSim(const gazebo::msgs::Model& gazeboModel) {
-    Model VRSimModel;
+ModelMsg ConvertGazeboModelToVRSim(const gazebo::msgs::ModelMsg& gazeboModel) {
+    ModelMsg VRSimModel;
     // Set name
     VRSimModel.set_name(gazeboModel.name());
     VRSimModel.set_is_static(gazeboModel.is_static());
@@ -291,7 +291,7 @@ Model ConvertGazeboModelToVRSim(const gazebo::msgs::Model& gazeboModel) {
     }
 
     for (const auto& gazeboLink : gazeboModel.link()) {
-        // Model linkModel = ConvertGazeboLinkToModel(gazeboLink);
+        // ModelMsg linkModel = ConvertGazeboLinkToModel(gazeboLink);
         // std::cout <<"\t"<< gazeboLink.name() << "  --  " << gazeboModel.is_static() << std::endl;
 
         VRSimModel.add_models()->CopyFrom(ConvertGazeboLinkToModel(gazeboLink));

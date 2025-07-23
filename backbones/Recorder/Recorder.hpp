@@ -15,7 +15,7 @@
 
 #include "Crisp/Websocket/UserConfig.hpp"
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
-
+#include "Crisp/Common/Time.hpp"
 #include "Crisp/Backbone/Backbone.hpp"
 #include "Router.pb.h"
 #include "Time.pb.h"
@@ -104,7 +104,7 @@ public:
     }
 
     void start() override {
-
+        std::cout << "START" << std::endl;
         if (mode == Mode::REPLAY) {
             engineID = m_manager->getPhysicsEngine()->getID();
             std::cout << "Engine ID: " << engineID << std::endl;;
@@ -170,8 +170,10 @@ public:
             if (this->startSimTime == 0) {
                 this->startSimTime = this->lastSimTime;
             }
-            // std::cout << "elapsed " << (lastSimTime - startSimTime) << std::endl;
+            std::cout << "elapsed " << (lastSimTime - startSimTime) << std::endl;
         };
+
+        std::cout << "Connecting " << std::endl;
         m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
 
         m_start_time = std::chrono::steady_clock::now();
@@ -225,7 +227,7 @@ public:
 
     // (optional) ability to create a model in the simulation
     // Endpoint [Factory/Create]
-    void createModelCallback(UserConfigPtr user, std::shared_ptr<Model> msg) override {
+    void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
         this->_route("Factory/Create", msg);
     };
 
@@ -300,20 +302,11 @@ private:
     void onEngineConnect(){
         std::cout << "[Recorder] an engine connected" << std::endl;
         engineRunning = true;
-        // if (mode == Mode::REPLAY) {
-        //     std::cout << "[Recorder] start replay" << std::endl;
-        //     stopReplay = false;
-        //     this->replayThread = std::thread(&Recorder::replayWorker, this);
-        // }
     }
 
     void onEngineDisconnect(){
         std::cout << "[Recorder] an engine disconnected" << std::endl;
         engineRunning = false;
-        // if (mode == Mode::REPLAY) {
-        //     stopReplay = true;
-        //     this->replayThread.join();
-        // }
     }
 
     void replayWorker(){
@@ -355,53 +348,25 @@ private:
             if (SKIP_TO_VR_ENTER){
                 if (msg->endpoint() == "VR/Enter"){
                     std::cout << "First VR Enter" << std::endl;
-                    startSimTime = lastSimTime;
+                    // startSimTime = lastSimTime;
                     vrEnterOffset = msg->timestamp();
-                    m_start_time = std::chrono::steady_clock::now();
-                    uint64_t elapsed = lastSimTime - startSimTime;
-                    uint64_t msg_timestamp = msg->timestamp();
-                    uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
-                    std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl; 
+                    Timer::reset();
                     SKIP_TO_VR_ENTER = false;
                 }
-                // continue;
             }
 
+            uint64_t elapsed = Timer::dtime();
+            uint64_t msg_timestamp = msg->timestamp();
+            uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
 
-            // if (msg->clientid() == -1 && engineRunning){continue;}
-
-            if (!engineRunning){
-                auto now = std::chrono::steady_clock::now();
-                auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(now - m_start_time).count();
-                uint64_t msg_timestamp = msg->timestamp();
-                uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
-                
-                // std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl;
-
-                if (delay == std::numeric_limits<uint64_t>::max()){
-                    // std::cout << "Error with timestamp overflow" << std::endl;
-                    delay = 0;
-                }
-                if (!SKIP_TO_VR_ENTER){
-                    std::this_thread::sleep_for(std::chrono::microseconds(delay));
-                }
-            }
-            else {
-                uint64_t elapsed = lastSimTime - startSimTime;
-                uint64_t msg_timestamp = msg->timestamp();
-                uint64_t delay = msg_timestamp - elapsed - vrEnterOffset;
-
-                // std::cout << "\t" << elapsed <<  " => " << delay << " -> " << msg->endpoint() << std::endl;
-
-                if (delay == std::numeric_limits<uint64_t>::max()){
-                    delay = 0;
-                }
-
-                if (!SKIP_TO_VR_ENTER){
-                    std::this_thread::sleep_for(std::chrono::microseconds(delay));
-                }
+            // std::cout << "\t" << msg_timestamp << " => " << msg->endpoint() << std::endl;;
+            if (delay == std::numeric_limits<uint64_t>::max()){
+                delay = 0;
             }
 
+            if (!SKIP_TO_VR_ENTER){
+                std::this_thread::sleep_for(std::chrono::microseconds(delay));
+            }
 
             if (stopReplay) {break;}
 
@@ -410,6 +375,7 @@ private:
             // from the recording
             if (msg->clientid() == -1 && !engineRunning){
                 MsgPtr genericMsg = this->convertToMsg(msg);
+                // std::cout << "I am sending from engine" << std::endl;
                 if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
             }
             else {
@@ -493,7 +459,7 @@ private:
 
         }
         else if (endpoint == "Hand/Get") {
-            std::shared_ptr<HandState> msg = std::make_shared<HandState>();
+            std::shared_ptr<HandStateArray> msg = std::make_shared<HandStateArray>();
             if (msg->ParseFromString(protobufMsg->data())){
                 return msg;
             }

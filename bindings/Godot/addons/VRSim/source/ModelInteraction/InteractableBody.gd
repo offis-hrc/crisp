@@ -54,7 +54,6 @@ func hello():
 	
 
 func _init():
-	print("Initilized Model: ", name)
 	if not child_entered_tree.is_connected(_on_child_entered):
 		child_entered_tree.connect(_on_child_entered)
 		
@@ -82,7 +81,6 @@ func _ready():
 		var child :Node3D= children.pop_back()
 		children.append_array(child.get_children())
 		if child is RemoteTransform3D:
-			print(child.get_node(child.remote_path))
 			var shape = child.get_node(child.remote_path)
 			if not shape:
 				continue

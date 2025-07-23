@@ -4,52 +4,136 @@ using namespace vrsim::msgs;
 using namespace Backbone;
 
 void BaseBackbone::connect() {
-    m_manager->namedEndpoints()["VR/Enter"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::userEnterVRCallback, this
-    ));
-    m_manager->namedEndpoints()["VR/Exit"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::userExitVRCallback, this
-    ));
+    m_manager->namedEndpoints()["VR/Enter"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->userEnterVRCallback(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Scene/Change"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::onChangeScene, this
-    ));
+    m_manager->namedEndpoints()["VR/Exit"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->userExitVRCallback(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Pose/Set"].connect(BaseBackbone::createMessageSerializer<Pose>(
-        &BaseBackbone::setPose, this
-    ));
-    m_manager->namedEndpoints()["PoseArray/Set"].connect(BaseBackbone::createMessageSerializer<PoseArray>(
-        &BaseBackbone::setPoseArray, this
-    ));
+    m_manager->namedEndpoints()["Scene/Change"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->onChangeScene(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Skeleton/Set"].connect(BaseBackbone::createMessageSerializer<SkeletonPose>(
-        &BaseBackbone::setSkeletonPose, this
-    ));
+    m_manager->namedEndpoints()["Pose/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Pose>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->setPose(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Factory/Create"].connect(BaseBackbone::createMessageSerializer<Model>(
-        &BaseBackbone::createModelCallback, this
-    ));
+    m_manager->namedEndpoints()["PoseArray/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<PoseArray>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->setPoseArray(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Hand/Set"].connect(BaseBackbone::createMessageSerializer<HandState>(
-        &BaseBackbone::setHandStateCallback, this
-    ));
+    m_manager->namedEndpoints()["Skeleton/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<SkeletonPose>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->setSkeletonPose(user, typed);
+        }
+    });
 
-    // TODO move logic to Skeleton/Set
-    m_manager->namedEndpoints()["Body/Set"].connect(BaseBackbone::createMessageSerializer<PoseArray>(
-        &BaseBackbone::setBodyStateCallback, this
-    ));
+    m_manager->namedEndpoints()["Factory/Create"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<ModelMsg>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->createModelCallback(user, typed);
+        }
+    });
 
-    m_manager->namedEndpoints()["Request"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::requestMsgCallback, this
-    ));
+    m_manager->namedEndpoints()["Hand/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<HandState>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->setHandStateCallback(user, typed);
+        }
+    });
+
+    m_manager->namedEndpoints()["Body/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<PoseArray>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->setBodyStateCallback(user, typed);
+        }
+    });
+
+    m_manager->namedEndpoints()["Request"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->requestMsgCallback(user, typed);
+        }
+    });
+
+    m_manager->namedEndpoints()["Physics/Joint/Create"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->createJointCallback(user, typed);
+        }
+    });
+
+    m_manager->namedEndpoints()["Physics/Joint/Destory"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+        auto typed = std::make_shared<Request>();
+        if (msg && typed->ParseFromString(msg->data())) {
+            self->destroyJointCallback(user, typed);
+        }
+    });
+
+    // m_manager->namedEndpoints()["VR/Enter"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::userEnterVRCallback, this
+    // ));
+    // m_manager->namedEndpoints()["VR/Exit"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::userExitVRCallback, this
+    // ));
+
+    // m_manager->namedEndpoints()["Scene/Change"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::onChangeScene, this
+    // ));
+
+    // m_manager->namedEndpoints()["Pose/Set"].connect(BaseBackbone::createMessageSerializer<Pose>(
+    //     &BaseBackbone::setPose, this
+    // ));
+    // m_manager->namedEndpoints()["PoseArray/Set"].connect(BaseBackbone::createMessageSerializer<PoseArray>(
+    //     &BaseBackbone::setPoseArray, this
+    // ));
+
+    // m_manager->namedEndpoints()["Skeleton/Set"].connect(BaseBackbone::createMessageSerializer<SkeletonPose>(
+    //     &BaseBackbone::setSkeletonPose, this
+    // ));
+
+    // m_manager->namedEndpoints()["Factory/Create"].connect(BaseBackbone::createMessageSerializer<ModelMsg>(
+    //     &BaseBackbone::createModelCallback, this
+    // ));
+
+    // m_manager->namedEndpoints()["Hand/Set"].connect(BaseBackbone::createMessageSerializer<HandState>(
+    //     &BaseBackbone::setHandStateCallback, this
+    // ));
+
+    // // TODO move logic to Skeleton/Set
+    // m_manager->namedEndpoints()["Body/Set"].connect(BaseBackbone::createMessageSerializer<PoseArray>(
+    //     &BaseBackbone::setBodyStateCallback, this
+    // ));
+
+    // m_manager->namedEndpoints()["Request"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::requestMsgCallback, this
+    // ));
     
-    m_manager->namedEndpoints()["Physics/Joint/Create"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::createJointCallback, this
-    ));
+    // m_manager->namedEndpoints()["Physics/Joint/Create"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::createJointCallback, this
+    // ));
 
-    m_manager->namedEndpoints()["Physics/Joint/Destroy"].connect(BaseBackbone::createMessageSerializer<Request>(
-        &BaseBackbone::destroyJointCallback, this
-    ));
+    // m_manager->namedEndpoints()["Physics/Joint/Destroy"].connect(BaseBackbone::createMessageSerializer<Request>(
+    //     &BaseBackbone::destroyJointCallback, this
+    // ));
 
     m_manager->generalEndpoints().connect(
         std::bind(&BaseBackbone::genericMsgCallback, this, std::placeholders::_1, std::placeholders::_2)
@@ -133,13 +217,8 @@ void BaseBackbone::publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg) {
 }
 
 // Enpoint [Hand/Get]
-void BaseBackbone::publishGenerelHandUpdate(std::shared_ptr<HandState> msg, bool local) {
-    if (!local){
-        this->send(msg->userid(), msg,"Hand/Get");
-    }
-    else {
-        this->send(msg,"Hand/Get");
-    }
+void BaseBackbone::publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg) {
+    this->send(msg,"Hand/Get");
 }
 
 

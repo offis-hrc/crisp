@@ -31,15 +31,20 @@ void BackboneManager::connectInternal(int recipient, std::string endpoint, Inter
         return;
     }
 
-    std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
+    // std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
     
     // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
 
     InternalSubscriber sub;
     sub.endpoint = endpoint;
     sub.sender = nullptr;
-    sub.recipient = recipient_bb;
     sub.cb = cb;
+    if (recipient < m_backbones.size() && recipient >= 0) {
+        std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
+        sub.recipient = recipient_bb;
+        std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
+        // std::cerr << "No backbone with ID ["<<recipient<<"]"<< std::endl; 
+    }
 
     m_interalSubs[endpoint].push_back(std::move(sub));
 }
@@ -51,20 +56,20 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
         return;
     }
 
-    if (recipient >= m_backbones.size()) {
-        std::cerr << "No backbone with ID ["<<recipient<<"]"<< std::endl; 
-        return;
-    }
-
-    std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
+    
     
     // std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
-
+    
     InternalSubscriber sub;
     sub.endpoint = endpoint;
     sub.sender = sender_bb;
-    sub.recipient = recipient_bb;
     sub.cb = cb;
+    if (recipient < m_backbones.size() && recipient >= 0) {
+        std::shared_ptr<BaseBackbone> recipient_bb = m_backbones[recipient];
+        sub.recipient = recipient_bb;
+        std::cout << "["<<recipient_bb->getName()<<"]" << " Internal subscriber on " << endpoint << std::endl;
+        // std::cerr << "No backbone with ID ["<<recipient<<"]"<< std::endl; 
+    }
 
     m_interalSubs[endpoint].push_back(std::move(sub));
 }
@@ -100,11 +105,15 @@ MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, Msg
 
 
     auto subs = m_interalSubs.find(endpoint);
+
+    // for (auto const& [key, val] : m_interalSubs){
+    //     std::cout << "KEY: " << key << std::endl;
+    // }
+
     if (subs == m_interalSubs.end()){return msg;}
-    
     for (auto sub : subs->second){
+        // std::cout << "\n\tinternal routing callback " << endpoint << std::endl;
         if (sub.sender && sub.sender->getID() != sender){continue;}
-        // std::cout << "\tinternal routing callback " << endpoint << std::endl;
         sub.cb(endpoint,msg);
 
     }

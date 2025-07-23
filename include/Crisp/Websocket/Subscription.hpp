@@ -25,7 +25,7 @@ typedef std::shared_ptr<vrsim::msgs::Router> RouterMessagePtr;
 
 struct Throttle {
 	RouterMessagePtr lastMsg = nullptr;
-	bool isThrottled;
+	bool isThrottled = true;
 	std::chrono::milliseconds waitPeriodMilli;
 	std::chrono::high_resolution_clock::time_point lastSend;
 };

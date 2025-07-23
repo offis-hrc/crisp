@@ -25,8 +25,9 @@ func _ready():
 	
 	if is_right:
 		side_name = "Right"
-	var endpoint :String= "Hand/"+side_name+"/Get"
-	VRSimSocket.subscribe(endpoint, _onHandMsg)
+	#var endpoint :String= "Hand/"+side_name+"/Get"
+	#VRSimSocket.subscribe(endpoint, _onHandMsg)
+	VRSimSocket.subscribe("Hand/Get", _onHandMsg)
 
 	_offset_rotation = _offset_rotation.rotated(Vector3.RIGHT,deg_to_rad(-90))
 
@@ -39,33 +40,32 @@ func _onInfo(msg : Dictionary):
 	pass
 
 # TODO create Hand message
-#var c = 0
-#var t = Time.get_ticks_msec()
-func _onHandMsg(msg : VRSimMessages.HandState):
-	
-	#FIXME use clientID to get the correct hand msg
-	#This seems currently broken as the mujoc interface 
-	#doesnt handle back transfer of repr id to client id
+var c = 0
+var t = Time.get_ticks_msec()
+func _onHandMsg(msg : Array[VRSimMessages.HandState]):
+
 	if self.id == -1 and VRSimSocket.clientID != -1 :
 		self.id = VRSimSocket.clientID
+		print("GOT MY ID : " , self.id)
 	
-	# TODO reanable when proper hand spawning is implemented in mujoco
-	#if msg.id != self.id or msg.right != is_right:
-		#return
 	
-	#c += 1
-	
-	#print(msg)
-	#if msg.right != is_right:
-		#return
-		
-	var quat :Quaternion= msg.pose.basis.get_rotation_quaternion()
+	#print("----------")
+	for state in msg:
+		# TODO reanable when proper hand spawning is implemented in mujoco
+		#print("[{0}] : {1}".format([self.id, state.id]))
+		if state.id != self.id or state.right != is_right:
+			continue
 
-	var pos :Vector3 = msg.pose.origin
-	#if is_right:
-		#print(msg.pose)
+		var quat :Quaternion= state.pose.basis.get_rotation_quaternion()
+		var pos :Vector3 = state.pose.origin
+		target_pose = _offset_rotation * Transform3D(Basis(quat),pos)
+		c += 1
 		
-	target_pose = _offset_rotation * Transform3D(Basis(quat),pos)
+	#if Time.get_ticks_msec() - t >= 1000:
+		#print("[",self.id,"|"+side_name+ "] ",c, " Msg/Sec")
+		#c = 0
+		#t = Time.get_ticks_msec()
+	
 	
 	#set_global_transform(targetPose)
 # delta * FOLLOW_SPEED -> the transform reaches its target in

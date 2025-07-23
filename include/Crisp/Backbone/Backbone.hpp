@@ -18,8 +18,6 @@
 
 #include "Crisp/Common/Logging.hpp"
 
-
-
 #include <chrono>
 
 using namespace vrsim::msgs;
@@ -27,7 +25,7 @@ using namespace vrsim::msgs;
 namespace Backbone {
     
     
-class BaseBackbone {
+class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     public:
 
     /** 
@@ -199,7 +197,7 @@ class BaseBackbone {
      * \brief Endpoint [Factory/Create]
      * Called when a new model should be created in the simulation.
      */
-    virtual void createModelCallback(UserConfigPtr user, std::shared_ptr<Model> msg) {};
+    virtual void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) {};
 
     /**
      * \brief Endpoint [Hand/Set]
@@ -278,7 +276,7 @@ protected:
      * \brief Endpoint [Hand/Get]
      * Publishes a generic hand state update. Optionally scoped to the local user.
      */
-    void publishGenerelHandUpdate(std::shared_ptr<HandState> msg, bool local = true);
+    void publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg);
 
     /**
      * \brief Endpoint [Hand/Right/Get]
@@ -313,13 +311,32 @@ protected:
 
     template<typename MessageType, typename ClassType>
     static EventCallback createMessageSerializer(void (ClassType::*method)(UserConfigPtr, std::shared_ptr<MessageType>), ClassType* instance) {
+        // std::string name = typeid(ClassType).name();
         return [method, instance](UserConfigPtr user, std::shared_ptr<vrsim::msgs::Router> msg) {
+            
+            // const std::type_info& info = typeid(instance);
+
+            if (!instance) {
+                std::cerr << "invalid instance" << std::endl;
+                return; 
+            }
             std::shared_ptr<MessageType> data = std::make_shared<MessageType>();
-            if (data->ParseFromString(msg->data())) {
+            if (msg && data->ParseFromString(msg->data())) {
                 (instance->*method)(user, data);
             } else {
                 std::cerr << "Failed to parse message data into the specified type." << std::endl;
             }
+        };
+    }
+
+    template <typename MsgType, typename ClassType>
+    static InternalModifieCallback createInternalSub(void (ClassType::*method)(const std::string&, std::shared_ptr<MsgType>), ClassType* instance) {
+        return [method, instance] (const std::string& endpoint, MsgPtr msg)  {
+            if (!msg) {return;}
+            std::shared_ptr<MsgType> cmsg;
+            cmsg = std::static_pointer_cast<MsgType>(msg);
+            (instance->*method)(endpoint, cmsg);
+            return;
         };
     }
 

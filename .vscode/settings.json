@@ -103,6 +103,8 @@
         "*.evaluator": "cpp",
         "*.traits": "cpp",
         "fft": "cpp",
-        "mprealsupport": "cpp"
+        "mprealsupport": "cpp",
+        "nnls": "cpp",
+        "*.m": "cpp"
     }
 }

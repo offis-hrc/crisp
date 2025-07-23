@@ -31,27 +31,24 @@ class Pose:
 class HandState:
 	static func create(msg) -> HandState:
 		var handState : HandState = HandState.new()
-		#var quat : Quaternion
-		#quat.x = msg["pose"]["orientation"]["x"]
-		#quat.y = msg["pose"]["orientation"]["y"]
-		#quat.z = msg["pose"]["orientation"]["z"]
-		#quat.w = msg["pose"]["orientation"]["w"]
-		#quat = Quaternion(Vector3.RIGHT, 1.5708) * quat
-		#var pos : Vector3
-		#pos.x = msg["pose"]["position"]["x"]
-		#pos.y = msg["pose"]["position"]["y"]
-		#pos.z = msg["pose"]["position"]["z"]
-		#pos = pos.rotated(Vector3.RIGHT, -1.5708)
-		#if msg["right"]:
-			#print("Right ", msg["pose"]["orientation"])
-		#else:
-			#print("Left ", msg["pose"]["orientation"])
 		var quat : Quaternion = VRSimMessages.MsgToQ(msg["pose"]["orientation"])
 		var pos : Vector3 = VRSimMessages.MsgToV3(msg["pose"]["position"])
 		handState.pose = Transform3D(Basis(quat),pos).orthonormalized()
 		handState.id = msg["userID"]
 		handState.right = msg["right"]
 		return handState
+
+	static func create_array(msg) -> Array[HandState]:
+		var list : Array[HandState] = []
+		for state in msg["state"]:
+			var handState : HandState = HandState.new()
+			var quat : Quaternion = VRSimMessages.MsgToQ(state["pose"]["orientation"])
+			var pos : Vector3 = VRSimMessages.MsgToV3(state["pose"]["position"])
+			handState.pose = Transform3D(Basis(quat),pos).orthonormalized()
+			handState.id = state["userID"]
+			handState.right = state["right"]
+			list.append(handState)
+		return list
 	
 	var id : int
 	var right : bool

@@ -12,6 +12,6 @@ option csharp_namespace = "Google.Protobuf.WellKnownTypes";
 import "Model.proto";
 
 message Scene {
-    repeated Model models = 1;
+    repeated ModelMsg models = 1;
     repeated Light lights = 2;
 }

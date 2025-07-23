@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.16 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.25 FATAL_ERROR)
 
 project(Crisp)
 
@@ -236,16 +236,18 @@ target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/_dep
 # -------------------------
 
 option(BUILD_GAZEBO_CLASSIC "Build the Gazebo Classic Simulation Interface" OFF)
-option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" OFF)
+option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" ON)
 option(BUILD_GZ_SIM "Build GZ Sim Interface" OFF)
 option(BUILD_PYTHON "Build Python Interface" ON)
 option(BUILD_RECORDER "Build Message Recorder" ON)
+option(BUILD_VISUALIZER "Build Scene Viszualizer" OFF)
+
 
 
 option(BUILD_ALL "Build all Simulation interfaces" OFF)
-if(NOT(BUILD_GAZEBO_CLASSIC OR BUILD_MUJOCO OR BUILD_GZ_SIM))
-    set(BUILD_ALL ON)
-endif()
+# if(NOT(BUILD_GAZEBO_CLASSIC OR BUILD_MUJOCO OR BUILD_GZ_SIM))
+#     set(BUILD_ALL ON)
+# endif()
 # ---------------------------------
 # Building the different Interfaces
 # ---------------------------------
@@ -270,7 +272,6 @@ if(gazebo_FOUND AND (BUILD_GAZEBO_CLASSIC OR BUILD_ALL))
 endif()
 
 if (BUILD_MUJOCO OR BUILD_ALL)
-# build mujoco
     add_subdirectory(backbones/MuJoCo)
     add_definitions(-DMUJOCO_INSTALLED)
 
@@ -320,13 +321,25 @@ endif()
 
 
 if (BUILD_RECORDER OR BUILD_ALL)
-# build mujoco
     add_subdirectory(backbones/Recorder)
     add_definitions(-DRECORDER_INSTALLED)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
         Crisp-Recorder
+    )
+
+endif()
+
+if (BUILD_VISUALIZER OR BUILD_ALL)
+# build mujoco
+    message("BUILDING VISUALIZER")
+    add_subdirectory(backbones/Visualizer)
+    add_definitions(-DVISUALIZER_INSTALLED)
+
+    target_link_libraries(
+        ${PROJECT_NAME} PRIVATE 
+        Crisp-Visualizer
     )
 
 endif()
@@ -340,6 +353,12 @@ if(gazebo_FOUND AND (BUILD_GAZEBO_CLASSIC OR BUILD_ALL))
     message("\tGazebo Classic Interface  [x]")
 else()
     message("\tGazebo Classic Interface  [ ]")
+endif()
+
+if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))
+message("\tGZ Sim Interface\t  [x]")
+else()
+    message("\tGZ Sim Interface\t  [ ]")
 endif()
 
 if(BUILD_MUJOCO OR BUILD_ALL)
@@ -360,11 +379,13 @@ else()
     message("\tRecorder        \t  [ ]")
 endif()
 
-if (ignition-transport11_FOUND AND (BUILD_GZ_SIM OR BUILD_ALL))
-message("\tGZ Sim Interface\t  [x]")
+if(BUILD_VISUALIZER)
+    message("\tVisualizer      \t  [x]")
 else()
-    message("\tGZ Sim Interface\t  [ ]")
+    message("\tVisualizer      \t  [ ]")
 endif()
+
+
 
 message("==========================================")
 

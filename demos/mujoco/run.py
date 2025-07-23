@@ -6,6 +6,8 @@ import subprocess
 import sys
 
 VISUALIZE = True
+WORLD = "multi_user_world.xml"
+# WORLD = "test.xml"
 
 root = pathlib.Path(__file__).absolute().parent.parent
 plugin_build = root / "plugin/build/libMJVRSimPlugin.so"  # Replace with the actual source path
@@ -26,7 +28,7 @@ for p in plugin_dest:
 # if VISUALIZE:
 try:
     python_executable = sys.executable  # Gets the current Python interpreter path
-    subprocess.run([python_executable, "-m", "mujoco.viewer", "-mjcf=test.xml"], check=True)
+    subprocess.run([python_executable, "-m", "mujoco.viewer", f"-mjcf={WORLD}"], check=True)
 except FileNotFoundError:
     print("MuJoCo viewer not found. Ensure MuJoCo is installed and accessible.")
 except subprocess.CalledProcessError as e:

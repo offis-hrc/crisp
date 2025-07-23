@@ -10,8 +10,8 @@
 
 using namespace vrsim::msgs;
 
-Model body2model(NodePtr node);
-Model geom2model(const Geom &geom, bool setCollision = false);
+ModelMsg body2model(NodePtr node);
+ModelMsg geom2model(const Geom &geom, bool setCollision = false);
 void node2pose(Pose* msg, NodePtr node);
 void geom2pose(Pose* msg, const Geom &geom);
 void geom2pose2(Pose* msg, Geom* geom);
@@ -68,8 +68,8 @@ inline void geom2pose2(Pose* msg, Geom* geom) {
     // std::cout << "0.3" << std::endl;
 }
 
-inline Model body2model(NodePtr node){
-    Model model;
+inline ModelMsg body2model(NodePtr node){
+    ModelMsg model;
     // std::cout << "["<<node->bodyid<<"]"<<"full name: " << node->full_name << std::endl;;
     model.set_name(node->full_name);
     
@@ -92,7 +92,7 @@ inline Model body2model(NodePtr node){
         else if (geom.isCollisionOnly){
             if (node->is_static) {continue;}
             // std::cout << "Collision model and " << node->is_static << std::endl;
-            Model _geom = geom2model(geom, true);
+            ModelMsg _geom = geom2model(geom, true);
             if (_geom.empty()) {continue;}
             model.add_models()->CopyFrom(_geom);
         }
@@ -101,7 +101,7 @@ inline Model body2model(NodePtr node){
         else {
             std::cerr << "[ConversionUtils.hpp 62] Should be unreachable code" << std::endl;
             model.add_models()->CopyFrom(geom2model(geom, false));
-            Model _geom = geom2model(geom, true);
+            ModelMsg _geom = geom2model(geom, true);
             if (_geom.empty()) {continue;}
             model.add_models()->CopyFrom(_geom);
         }
@@ -114,9 +114,9 @@ inline Model body2model(NodePtr node){
     return model;
 }
 
-inline Model geom2model(const Geom &geom, bool setCollision){
+inline ModelMsg geom2model(const Geom &geom, bool setCollision){
 
-    Model model;
+    ModelMsg model;
     model.set_name(geom.full_name);
 
     if (setCollision) {

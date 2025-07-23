@@ -106,8 +106,8 @@ func _sceneMsgCallback(msg : Dictionary):
 		
 	for model in msg["models"]:
 		# filter models here
-		if model["name"].begins_with("vrsim_"):
-			continue
+		#if model["name"].begins_with("vrsim_"):
+			#continue
 			
 		_processModelMsg(model)
 	
@@ -115,8 +115,9 @@ func _sceneMsgCallback(msg : Dictionary):
 		initilized.emit()
 		Debugger.log("World Graph has Initilized")
 		_initilized = true
-
-	if _g.hasNodeUpdate:
+	
+	# only start building world, etc when the client ID is received
+	if _g.hasNodeUpdate and VRSimSocket.clientID != -1:
 		update.emit()
 		_g.hasNodeUpdate = false
 
