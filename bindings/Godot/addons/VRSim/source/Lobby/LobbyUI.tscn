@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://4rdffyidmt4k"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/Lobby/LobbyUI.gd" id="1_hymmy"]
+[ext_resource type="Script" uid="uid://dq1rkfy73bkxl" path="res://addons/VRSim/source/Lobby/LobbyUI.gd" id="1_hymmy"]
 
 [node name="LobbyUi" type="CanvasLayer"]
 script = ExtResource("1_hymmy")

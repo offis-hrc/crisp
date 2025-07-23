@@ -61,7 +61,7 @@ private:
     void sendPoseMsg(const mjModel* m, mjData* d);
 
     std::chrono::time_point<std::chrono::system_clock> lasthighFreqUpdate = std::chrono::high_resolution_clock::now();
-    std::chrono::microseconds periodHighFreq = std::chrono::microseconds(10000); // ~100Hz
+    std::chrono::microseconds periodHighFreq = std::chrono::microseconds(15000); // ~100Hz
 
 
     double collisionAvgT = .5;

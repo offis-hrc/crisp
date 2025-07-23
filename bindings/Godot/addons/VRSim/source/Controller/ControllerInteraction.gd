@@ -140,6 +140,7 @@ func _process_not_grabbing(grab_possible, hover_possible):
 		if last_closest == null:
 			return
 		# FIXME hover
+		SignalBus.cnt_hover_stop.emit(is_right)
 		SignalBus.cnt_hover_start.emit(is_right,last_closest)
 
 func _get_closest() ->  Node3D:
@@ -158,6 +159,8 @@ func _handle_start():
 	positionNode.global_transform = grabed_object.global_transform
 	start_dist = global_position.distance_to(grabed_object.global_position)
 	
+	SignalBus.cnt_hover_stop.emit(is_right)
+	SignalBus.cnt_grab_stop.emit(is_right)
 	SignalBus.cnt_grab_start.emit(is_right,grabed_object)
 	#SignalBus.grab_start.emit(trackerHand, grabed_object)
 	

@@ -580,6 +580,17 @@ void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
     else if (msg->endpoint() == "VR/Enter"){
         std::shared_ptr<Request> outMsg = std::make_shared<Request>();
         outMsg->ParseFromString(msg->data());
+<<<<<<< HEAD
+=======
+        if (outMsg->ask() == "participant") {
+            std::cout << "user entered as participant " << std::endl;
+            user->inVR = true;
+        }
+        else {
+            //std::cout << "user entered but as spectator " << std::endl;
+            user->inVR = false;
+        }
+>>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
         user->active = true;
         // setting inVR must be handled by the respective physics engine
     }
@@ -811,8 +822,8 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
 
     subPtr->throttle.isThrottled = true;
     
-    // Base Frequenzy is 60 Hz
-    subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/60));
+    // Base Frequenzy is 120 Hz
+    subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/180));
     subPtr->throttle.lastSend = std::chrono::high_resolution_clock::now();
     subPtr->throttle.lastMsg = nullptr;
     this->subscriptions[topic].push_back(subPtr);

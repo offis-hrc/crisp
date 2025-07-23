@@ -16,7 +16,10 @@ func _ready():
 	_handTracker.append(XRServer.get_tracker("/user/hand_tracker/left"))
 	_handTracker.append(XRServer.get_tracker("/user/hand_tracker/right"))
 	
-	print(_handTracker)
+	print("CONTROLLER CONNECTION>")
+	print(leftC.get_is_active())
+	print(rightC.get_is_active())
+	
 
 	ControllerScene.find_child("LeftController").controller = leftC
 	ControllerScene.find_child("RightController").controller = rightC

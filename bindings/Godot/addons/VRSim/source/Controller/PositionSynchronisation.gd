@@ -45,6 +45,7 @@ var t = Time.get_ticks_msec()
 func _onHandMsg(msg : Array[VRSimMessages.HandState]):
 
 	if self.id == -1 and VRSimSocket.clientID != -1 :
+		#Debugger.log("I am " + str(VRSimSocket.clientID) + "")
 		self.id = VRSimSocket.clientID
 		print("GOT MY ID : " , self.id)
 	

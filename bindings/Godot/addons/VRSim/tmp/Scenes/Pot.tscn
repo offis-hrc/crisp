@@ -18,22 +18,21 @@ transform = Transform3D(1, 0, 1.40687e-12, 0, 1, 0, 1.42109e-12, 1.81899e-12, 1,
 [node name="geom_0" type="Node3D" parent="Kitchen_Pot_Pot"]
 
 [node name="geom_0_visual" type="MeshInstance3D" parent="Kitchen_Pot_Pot/geom_0"]
-visible = false
 mesh = ExtResource("2_6vkm2")
 
 [node name="geom_Kitchen_Pot_In_Pot" type="Node3D" parent="Kitchen_Pot_Pot"]
 transform = Transform3D(1, 0, 1.40687e-12, 0, 1, 0, 1.40687e-12, 0, 1, 0, 0, -0.03)
 
-[node name="geom_2_collision" type="Node3D" parent="Kitchen_Pot_Pot"]
+[node name="geom_2" type="Node3D" parent="Kitchen_Pot_Pot"]
 transform = Transform3D(1, 0, 1.40687e-12, 0, 1, 0, 1.40687e-12, 0, 1, 0, 1.49012e-08, -0.0980002)
 
-[node name="geom_2_collision_remote" type="RemoteTransform3D" parent="Kitchen_Pot_Pot/geom_2_collision"]
-transform = Transform3D(1, 0, 0, 0, -3.61999e-06, 1, 0, -1, -3.61999e-06, 0, 0, 0)
+[node name="geom_2_collision_remote" type="RemoteTransform3D" parent="Kitchen_Pot_Pot/geom_2"]
+transform = Transform3D(1, 4.50589e-25, 3.10193e-25, 0, -3.61999e-06, 1, 5.40312e-27, -1, -3.61999e-06, -2.00844e-13, -3.12011e-09, 0.0713798)
 remote_path = NodePath("../../../Kitchen_Pot_Pot_geom_2_collision_shape")
 
 [node name="geom_2_visusal" type="Node3D" parent="Kitchen_Pot_Pot"]
 transform = Transform3D(1, 0, 1.40687e-12, 0, 1, 0, 1.40687e-12, 0, 1, 0, 1.49012e-08, -0.0980002)
 
 [node name="Kitchen_Pot_Pot_geom_2_collision_shape" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, -2.81374e-12, -1.01857e-17, -1.29247e-26, -3.61999e-06, 1, 2.82796e-12, -1, -3.61999e-06, 5.2925e-14, 2.60371e-07, -0.0301906)
+transform = Transform3D(1, -2.81374e-12, -1.01857e-17, -1.29247e-26, -3.61999e-06, 1, 2.82796e-12, -1, -3.61999e-06, -1.37873e-13, 1.17811e-08, -0.0266204)
 shape = SubResource("CylinderShape3D_cjuk2")

@@ -225,6 +225,7 @@ void BaseBackbone::publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg)
 // Enpoint [Hand/Right/Get]
 void BaseBackbone::publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local) {
     if (!local){
+        std::cout << "publish local" << std::endl;
         this->send(msg->userid(), msg, "Hand/Right/Get");
     }
     else {
