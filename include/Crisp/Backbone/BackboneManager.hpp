@@ -3,6 +3,7 @@
 // #include "Backbone.hpp"
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
 #include "Crisp/FileServer/FileServer.hpp"
+#include "Crisp/Common/Logging.hpp"
 #include <memory>
 #include <string>
 #include <optional>
@@ -51,10 +52,15 @@ public:
 
     // template <typename Msg, typename std::enable_if<std::is_base_of<google::protobuf::Message, Msg>::value, int>::type = 0>
     void send(size_t sender, UserConfigPtr user, MsgPtr message, std::string endpoint) {
+        
+        // LOG_INFO("Sending with internal routing " + endpoint);
+
         message = this->internalRouting(sender, endpoint, message);
         // message was blocked by internal callback
         if (!message){return;}
 
+        // LOG_INFO("Sending to Socket");
+        
         RouterMessagePtr outMsg = std::make_shared<Router>();
         std::string data;
         message->SerializeToString(&data);

@@ -90,6 +90,12 @@ private:
     std::map<int,ix::WebSocket&> clientSockets;
     std::map<std::string,SubscriberList> subscriptions;
 
+    std::mutex subs_mutex;
+
+    // HACKY SOLUTION
+    std::map<std::string,std::vector<int>> clientID_cash;
+
+
     void sendBufferMessageThread();
 
     void onTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg);
@@ -103,6 +109,25 @@ private:
     void HandleSubscription(UserConfigPtr user, std::string topic);
     void HandleUnsubscription(UserConfigPtr user, std::string topic);
     // std::map<std::string,int> stats;
+
+    // using ProtobufFactoryFn = std::function<MsgPtr()>;
+    // const std::unordered_map<std::string, ProtobufFactoryFn> messageFactoryMap = {
+    //     {"Scene/Get", [](){ return std::make_shared<Scene>(); }},
+    //     {"Scene/Change", [](){ return std::make_shared<Request>(); }},
+    //     {"Pose/Get", [](){ return std::make_shared<Pose>(); }},
+    //     {"PoseArray/Get", [](){ return std::make_shared<PoseArray>(); }},
+    //     {"Collision/Update", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"Collision/Started", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"Collision/Ended", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"CollisionAvg/Update", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"CollisionAvg/Started", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"CollisionAvg/Ended", [](){ return std::make_shared<CollisionArray>(); }},
+    //     {"Hand/Get", [](){ return std::make_shared<HandStateArray>(); }},
+    //     {"Hand/Left/Get", [](){ return std::make_shared<HandState>(); }},
+    //     {"Hand/Right/Get", [](){ return std::make_shared<HandState>(); }},
+    //     {"Skeleton/Get", [](){ return std::make_shared<SkeletonPose>(); }},
+    //     {"Info", [](){ return std::make_shared<Response>(); }},
+    // };    
 
 };
 

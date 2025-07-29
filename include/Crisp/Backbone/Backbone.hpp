@@ -32,7 +32,10 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      * \internal
     */
     BaseBackbone(std::shared_ptr<FileServer> fileServer) : m_fileServer(fileServer){}
-    virtual ~BaseBackbone(){}
+    virtual ~BaseBackbone() {
+        std::cout << "BaseBackbone destroyed: " << this << std::endl;
+    }
+
     /** \internal
     */
     void connect();

@@ -74,36 +74,12 @@ void BackboneManager::connectInternalPhysics(int recipient, std::string endpoint
     m_interalSubs[endpoint].push_back(std::move(sub));
 }
 
-// void BackboneManager::connectInternal(std::string recipient, std::string sender,std::string endpoint, EventCallback cb) {
-//     std::shared_ptr<BaseBackbone> sender_bb = getByName(sender);
-//     std::shared_ptr<BaseBackbone> recipient_bb = getByName(recipient);
-//     if (!sender_bb) {
-//         std::cerr << "Sender ["<<sender<<"] not found" << std::endl;
-//         return;
-//     }
-
-//     if (!recipient_bb) {
-//         std::cerr << "Recipient ["<<recipient<<"] not found" << std::endl;
-//         return;
-//     }
-    
-
-//     InternalSubscriber sub;
-//     sub.name = sender_bb->getName();
-//     sub.id = sender_bb->getID();
-//     sub.interface = true;
-//     sub.recipient = recipient_bb;
-//     if (sub.recipient){
-//         m_interalSubs.push_back(sub);
-//     }
-// }
-
 MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, MsgPtr msg){
     
 
     // std::cout << "internal routing callback " << endpoint << std::endl;
 
-
+    // LOG_INFO("\tInternal Routing Start");
     auto subs = m_interalSubs.find(endpoint);
 
     // for (auto const& [key, val] : m_interalSubs){
@@ -112,6 +88,12 @@ MsgPtr BackboneManager::internalRouting(size_t sender, std::string endpoint, Msg
 
     if (subs == m_interalSubs.end()){return msg;}
     for (auto sub : subs->second){
+        // if (sub.recipient) {
+        //     LOG_INFO("\trouted to " + sub.recipient->getName());
+        // }
+        // else {
+        //     LOG_INFO("\trouted to -1");
+        // }
         // std::cout << "\n\tinternal routing callback " << endpoint << std::endl;
         if (sub.sender && sub.sender->getID() != sender){continue;}
         sub.cb(endpoint,msg);

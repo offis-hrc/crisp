@@ -49,6 +49,7 @@ struct Timer {
         return instance;
     }
 
+    // get time in microseconds
     static uint64_t time() {
         auto t = Timer::Get();
         if (t->connected){
@@ -62,6 +63,7 @@ struct Timer {
         }
     }
 
+    // get time in microseconds
     static uint64_t dtime() {
         auto t = Timer::Get();
         if (t->connected){

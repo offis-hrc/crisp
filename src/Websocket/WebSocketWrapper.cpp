@@ -68,6 +68,7 @@ WebSocketWrapper::WebSocketWrapper(int port) : socket(port, "0.0.0.0") {
 void WebSocketWrapper::update(){
     auto now = std::chrono::high_resolution_clock::now();
     // Last messages on specific endpoints
+    std::lock_guard<std::mutex> lock(subs_mutex);
     for (auto endpoints = subscriptions.begin(); endpoints != subscriptions.end(); endpoints++)
     {
         for (auto subscriber : endpoints->second) {
@@ -437,6 +438,32 @@ MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
     // return outMsg;
 }
 
+// MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
+
+//     google::protobuf::util::JsonParseOptions options;
+//     options.ignore_unknown_fields = true;
+
+//     json j = json::parse(msg);
+
+//     std::string dataMsg = j.dump();
+
+//     MsgPtr msg = messageFactoryMap[endpoint]();
+//     google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
+//     return msg;
+
+// }
+
+// std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
+//     std::string endpoint = protobufMsg->endpoint();
+//     std::string output;
+//     std::string endpoint_str = "\"endpoint\":\"" + endpoint +"\",";
+//     MsgPtr msg = messageFactoryMap[endpoint]();
+//     msg->ParseFromString(protobufMsg->data());
+//     google::protobuf::util::JsonPrintOptions options;
+//     options.always_print_primitive_fields = true;
+//     google::protobuf::util::MessageToJsonString(*msg,&output,options);
+    
+// }
 
 void WebSocketWrapper::send(RouterMessagePtr message){
     if (!message) {
@@ -444,18 +471,47 @@ void WebSocketWrapper::send(RouterMessagePtr message){
         return;
     };
 
-    auto now = std::chrono::high_resolution_clock::now();
-    for (auto subscriber : subscriptions[message->endpoint()]) {
+    // LOG_INFO("SENDING IN SOCKET as " + message->endpoint());
 
+    auto now = std::chrono::high_resolution_clock::now();
+    // subs_mutex.lock();
+    // std::lock_guard<std::mutex> lock(subs_mutex);
+    // auto list = subscriptions[message->endpoint()];
+
+    std::lock_guard<std::mutex> lock(subs_mutex);
+    SubscriberList list = subscriptions[message->endpoint()];
+
+    // subs_mutex.unlock();
+    int index = -1;
+    for (auto subscriber : list) {
+        index += 1;
         if (!subscriber) {
             std::cerr << "Subscriber is null or invalid! (possibly dangling)" << std::endl;
-            return;
+            continue;;
         }
 
         if (!subscriber.get()) {
             std::cerr << "Subscriber shared_ptr is empty (get() returned nullptr)." << std::endl;
-            return;
+            continue;;
         }
+
+        // if (subscriber.use_count()) {
+        //     std::cerr << "Empty dangling subscriber for ["<<message->endpoint()<<"] at index " << index << "/" << list.size() << std::endl;
+            
+        //     // HACK SOLUTION create a new subscriber from cashed user id
+        //     // delete subscriber;
+        //     std::shared_ptr<Subscriber> subPtr = std::make_shared<Subscriber>();
+        //     subPtr->ClientID = clientID_cash[message->endpoint()][index];
+        //     subPtr->endpoint = message->endpoint();
+        //     subPtr->throttle.isThrottled = true;
+        //     subPtr->throttle.waitPeriodMilli = std::chrono::milliseconds(int(1000/180));
+        //     subPtr->throttle.lastSend = std::chrono::high_resolution_clock::now();
+        //     subPtr->throttle.lastMsg = nullptr;   
+        //     this->subscriptions[message->endpoint()][index] = subPtr;
+
+        //     // continue;
+        // }
+
         Throttle& throttle = subscriber->throttle;
         if (throttle.isThrottled) {
             auto timeDelta = now - throttle.lastSend;
@@ -562,6 +618,10 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
 }
 
 void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
+    // return;
+
+    // LOG_INFO("SENDING INTERNAL");
+
     if (!user || !msg){return;}
     this->enpointEvents[msg->endpoint()](user,msg);
     this->generalEvent(user,msg);
@@ -580,17 +640,6 @@ void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
     else if (msg->endpoint() == "VR/Enter"){
         std::shared_ptr<Request> outMsg = std::make_shared<Request>();
         outMsg->ParseFromString(msg->data());
-<<<<<<< HEAD
-=======
-        if (outMsg->ask() == "participant") {
-            std::cout << "user entered as participant " << std::endl;
-            user->inVR = true;
-        }
-        else {
-            //std::cout << "user entered but as spectator " << std::endl;
-            user->inVR = false;
-        }
->>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
         user->active = true;
         // setting inVR must be handled by the respective physics engine
     }
@@ -792,6 +841,7 @@ void WebSocketWrapper::onConfig(UserConfigPtr user, std::shared_ptr<Config> msg)
             else {
                 key = key.substr(pos + 1); // Extract the substring after the separator
                 std::cout << "Config for "<< key <<" throttle ->" << config.second << std::endl;
+                std::lock_guard<std::mutex> lock(subs_mutex);
                 for (auto subscriber : subscriptions[key]){
                     if (subscriber->ClientID == user->ID){
                         subscriber->throttle.waitPeriodMilli = newWaitPeriod;
@@ -808,6 +858,7 @@ void WebSocketWrapper::onConfig(UserConfigPtr user, std::shared_ptr<Config> msg)
 
 void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic){
     std::cout << "Subscribe Request from " << user->ID << " for topic " << topic << std::endl;
+    std::lock_guard<std::mutex> lock(subs_mutex);
 
     for (auto subscription : this->subscriptions[topic]){
         if (subscription->ClientID == user->ID){
@@ -817,6 +868,9 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
     } 
 
     std::shared_ptr<Subscriber> subPtr = std::make_shared<Subscriber>();
+
+    std::cout << "Created subscriber at: " << subPtr.get() << std::endl;
+
     subPtr->ClientID = user->ID;
     subPtr->endpoint = topic;
 
@@ -829,10 +883,15 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
     this->subscriptions[topic].push_back(subPtr);
     user->subscribedTopics.push_back(topic);
 
+    //   hack
+    clientID_cash[topic].push_back(user->ID);
+
+
 }
 
 void WebSocketWrapper::HandleUnsubscription(UserConfigPtr user, std::string topic){
     // std::cout << "Unubscribe Request from " << user->ID << " for topic " << topic << std::endl;
+    std::lock_guard<std::mutex> lock(subs_mutex);
     subscriptions[topic].erase(
         std::remove_if(
             subscriptions[topic].begin(), 

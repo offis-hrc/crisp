@@ -39,10 +39,12 @@ void BaseBackbone::connect() {
         }
     });
 
-    m_manager->namedEndpoints()["Skeleton/Set"].connect([self = shared_from_this()](UserConfigPtr user, RouterMessagePtr msg) {
+    // FIXME for some reason self = shared_from_this() leads to a memory corruption error so we use this->
+    m_manager->namedEndpoints()["Skeleton/Set"].connect([&](UserConfigPtr user, RouterMessagePtr msg) {
+        // const auto& info = typeid(this);
         auto typed = std::make_shared<SkeletonPose>();
         if (msg && typed->ParseFromString(msg->data())) {
-            self->setSkeletonPose(user, typed);
+            this->setSkeletonPose(user,typed);
         }
     });
 
@@ -213,6 +215,7 @@ void BaseBackbone::publishPoseUpdate(std::shared_ptr<Pose> msg) {
 
 // Enpoint [PoseArray/Get]
 void BaseBackbone::publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg) {
+    // LOG_INFO("Sending PoseArray/Get");
     this->send(msg,"PoseArray/Get");
 }
 
