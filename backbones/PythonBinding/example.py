@@ -22,12 +22,53 @@ class CustomCond(crisp.CollisionConditional):
         print("START ", args)
         
 
-    def end(self,args):
+    def on_end(self,args):
         print("END ", args)
         
+class CustomTimer(crisp.TimerConditional):
 
-cond = CustomCond()
-crisp.register("Condition1", cond)
+    def __init__(self, timeout = 1000):
+        super().__init__()
+        self.timeout = timeout
+
+    def on_start(self,args):
+        print("Starting")
+        self.start_time = crisp.time()
+
+    def on_update(self,args):
+        pass
+        # print("update at ", (crisp.time() - self.start_time)*1e-6)
+
+    def on_timeout(self):
+        print(self.name,"PYTHON TIMEOUT")
+        self.setActive(True)
+
+class CustomBool(crisp.BooleanConditional):
+
+    def __init__(self,cond1,cond2):
+        super().__init__()
+        self.condition1 = cond1
+        self.condition2 = cond2
+        self.boolType = "XOR"
+
+    def on_start(self,args):
+        print("Condition started")
+    
+    def on_end(self,args):
+        print("condition ended")
+
+condition1 = CustomTimer(2000)
+condition2 = CustomTimer(5000)
+
+crisp.register("Condition1", condition1)
+crisp.register("Condition2", condition2)
+
+b = CustomBool(condition1,condition2)
+crisp.register("bool", b)
+condition1.start()
+condition2.start()
+
+# crisp.register("boolen", b)
 
 # val = True
 

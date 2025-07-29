@@ -54,12 +54,8 @@ public:
         this->endpointEvents["PoseArray/Get"].connect([this](RouterMessagePtr msg){this->onPoseArrayMsg(msg);});
         this->endpointEvents["Hand/Right/Get"].connect([this](RouterMessagePtr msg){this->onRightHandMessage(msg);});
         this->endpointEvents["Hand/Left/Get"].connect([this](RouterMessagePtr msg){this->onLeftHandMessage(msg);});
-<<<<<<< HEAD
         // Hand/Get sends controller as an array
         this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->onHandMessage(msg);});
-=======
-        //this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage<HandState>(msg);});
->>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
         this->endpointEvents["Time"].connect([this](RouterMessagePtr msg){this->forwardMessage<Time>(msg);});
         this->endpointEvents["Collision/Update"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
         this->endpointEvents["Collision/Started"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
@@ -197,7 +193,6 @@ private:
 
         
         if (data->ParseFromString(msg->data())){
-<<<<<<< HEAD
             // publishGenerelHandUpdate(data);
             int id = data->userid();
             data->set_userid(repr2client[id]);
@@ -211,21 +206,6 @@ private:
             //     }
             // }
 
-=======
-
-            int clientid = -1;
-            for (int i =0;i<client2repr.size();i++) {
-                if (client2repr[i] == data->userid()) {
-                    clientid = i;
-                    break;
-                }
-            }
-            //std::cout << "Getting Message on ID: " << data->userid() << " --> " << clientid<<std::endl;
-
-            data->set_userid(clientid + 1);
-            
-            publishGenerelHandUpdate(data);
->>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
             publishLeftHandUpdate(data);
         }
     }
@@ -233,7 +213,6 @@ private:
     void onRightHandMessage(RouterMessagePtr msg) {
         std::shared_ptr<HandState> data = std::make_shared<HandState>();
         if (data->ParseFromString(msg->data())){
-<<<<<<< HEAD
             int id = data->userid();
             data->set_userid(repr2client[id]);
             // data->set_userid(-1);
@@ -245,21 +224,6 @@ private:
             //         break;
             //     }
             // }
-=======
-
-            // Get actual client id
-            int clientid = -1;
-            for (int i =0;i<client2repr.size();i++) {
-                if (client2repr[i] == data->userid()) {
-                    clientid = i;
-                    break;
-                }
-            }
-            //std::cout << "Getting Message on ID: " << data->userid() << " --> " << clientid<<std::endl;
-
-            data->set_userid(clientid + 1);
-            publishGenerelHandUpdate(data);
->>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
             publishRightHandUpdate(data);
         }
     }
@@ -302,7 +266,7 @@ private:
         if (!user || user->inVR) {return;}
         std::string msgData;
 
-        int id = user->ID - 1;
+        int id = user->ID;
         msg->set_ask(std::to_string(id));
         msg->SerializeToString(&msgData);
 
@@ -314,10 +278,7 @@ private:
         outMsg->SerializeToString(&outData);
 
         if (id >= client2repr.size()){
-            client2repr.reserve(id);
-            while (client2repr.size() < (id + 1)){
-                client2repr.push_back(-1);
-            }
+            client2repr.resize(id + 1, -1);
         }
 
         if (openReprs.empty()){
@@ -326,9 +287,9 @@ private:
         
         else if (user->interactionType == PARTICIPANT) {
             int repr = openReprs.back();
-            info("User joined as Participant " + std::to_string(user->ID) + " -> " + std::to_string(repr));
-            client2repr.at(user->ID) = repr;
-            repr2client[repr] = user->ID;
+            info("User joined as Participant " + std::to_string(id) + " -> " + std::to_string(repr) + " Size: ["+ std::to_string(client2repr.size()) + "]" );
+            client2repr.at(id) = repr;
+            repr2client[repr] = id;
             openReprs.pop_back();
         }
 
@@ -348,7 +309,7 @@ private:
     void userExitVRCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
         if (!user || !user->inVR){return;}
         std::string msgData;
-        int id = user->ID - 1;
+        int id = user->ID;
         msg->set_ask(std::to_string(id));
         msg->SerializeToString(&msgData);
 
@@ -359,18 +320,12 @@ private:
         std::string outData;
         outMsg->SerializeToString(&outData);
 
-<<<<<<< HEAD
-        if (user->interactionType == PARTICIPANT && client2repr[user->ID] >= 0) {
-            info("Participant left " + std::to_string(user->ID) + " -> " + std::to_string(client2repr[user->ID]));
-            int repr = client2repr[user->ID];
-            openReprs.push_back(repr);
-            client2repr[user->ID] = -1;
-            repr2client[repr] = user->ID;
-=======
         if (user->interactionType == PARTICIPANT && client2repr[id] >= 0) {
-            openReprs.push_back(client2repr[id]);
+            info("Participant left " + std::to_string(id) + " -> " + std::to_string(client2repr[user->ID]));
+            int repr = client2repr[id];
+            openReprs.push_back(repr);
             client2repr[id] = -1;
->>>>>>> c4b3ead672ac87403b706e56cd7fd29cf218a662
+            repr2client[repr] = id;
         }
 
         for (auto s : socket->getClients()){
@@ -401,7 +356,7 @@ private:
     void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
         
         // doesnt have hands
-        int id = user->ID - 1;
+        int id = user->ID;
         if (id >= client2repr.size() || !user || !msg) {return;}
         if (client2repr.at(id) < 0){return;}
 
@@ -424,7 +379,7 @@ private:
 
     void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
         // vrsim as mopdel name signifies that it is from a controller or body representation
-        int id = user->ID - 1;
+        int id = user->ID;
         if (id >= client2repr.size() || !user || !msg) {return;}
         if (client2repr.at(id) < 0){return;}
 

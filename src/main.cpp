@@ -27,7 +27,8 @@
 #if defined(PYTHON_INSTALLED)
 #include "PythonInterface.hpp"
 #include <pybind11/embed.h>
-#define PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF
+#include <pybind11/subinterpreter.h>
+// #define PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF
 #endif
 
 #if defined(RECORDER_INSTALLED)
@@ -296,9 +297,10 @@ int main(int argc, char *argv[])
 
 
     #if defined(PYTHON_INSTALLED)
-        pybind11::scoped_interpreter guard;
-        std::vector<sub_interpreter*> pythonInterpreters;
+        py::scoped_interpreter main_interp;
         std::vector<std::thread> pythonThreads;
+        // pybind11::scoped_interpreter guard;
+        std::vector<py::subinterpreter > pythonInterpreters;
     #endif
 
     if (!settings.pythonScripts.empty()) {
@@ -314,14 +316,16 @@ int main(int argc, char *argv[])
                 pythonInterface->setFile(path);
                 backboneManager->registerBackbone(pythonInterface);
 
-                pythonInterpreters.push_back(new sub_interpreter());
+                pythonInterpreters.push_back(py::subinterpreter::create());
 
                 pythonThreads.push_back(
                     std::move(
-                        std::thread(
-                            &Backbone::PythonInterface::worker, 
-                            pythonInterface.get(), 
-                            pythonInterpreters.back()->interp()
+                        // std::thread([pythonInterface]() {
+                        //         pythonInterface->worker();
+                        //     }
+                        std::thread([pythonInterface, interp = &pythonInterpreters.back()]() {
+                                pythonInterface->worker(interp);
+                            }
                         )
                     )
                 );
@@ -335,7 +339,7 @@ int main(int argc, char *argv[])
     }
 
     #if defined(PYTHON_INSTALLED)
-        enable_threads_scope t;
+        // enable_threads_scope t;
     #endif
 
     if (settings.recorderMode >= 0){
@@ -415,9 +419,9 @@ int main(int argc, char *argv[])
     }
     LOG_INFO("Deinitilizing interpreter");
 
-    #if defined(PYTHON_INSTALLED)
-        pybind11::finalize_interpreter();
-    #endif
+    // #if defined(PYTHON_INSTALLED)
+    //     pybind11::finalize_interpreter();
+    // #endif
 
     // server->deinitilize();
     backboneManager->deinitilize();
@@ -426,10 +430,10 @@ int main(int argc, char *argv[])
         for (std::thread& t : pythonThreads) {
             t.join();
         }
-        for (sub_interpreter* ptr: pythonInterpreters){
-            delete ptr;
-        }
-        pythonInterpreters.clear();
+        // for (sub_interpreter* ptr: pythonInterpreters){
+        //     delete ptr;
+        // }
+        // pythonInterpreters.clear();
     #endif
 
     // server->stop();

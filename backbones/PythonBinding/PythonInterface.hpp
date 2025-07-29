@@ -4,6 +4,7 @@
 #include <chrono>
 #include <iostream>
 #include <mutex>
+#include "Crisp/Common/Time.hpp"
 #include "Crisp/Websocket/UserConfig.hpp"
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
 #include "Crisp/Backbone/Backbone.hpp"
@@ -12,9 +13,9 @@
 #include "Conditionals.hpp"
 
 #include <pybind11/embed.h>
-#include <queue>
+#include <pybind11/subinterpreter.h>
 
-#define PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF
+#include <queue>
 
 namespace py = pybind11;
 
@@ -160,17 +161,22 @@ public:
 
     struct PythonWorker {
         PythonInterface* interface;
+        const py::subinterpreter* interp;
+
         py::object json_module;
         py::object script;
 
         std::map<std::string,std::vector<py::function>> m_subs;
         std::map<std::string,std::vector< std::function<void(MsgPtr)> >> m_internalSubs;
 
-        PythonWorker(PythonInterface* interface) : interface(interface) {
+        PythonWorker(PythonInterface* interface, const py::subinterpreter* interp) : interface(interface), interp(interp) {
+            py::subinterpreter_scoped_activate guard(*interp);
 
+            
+            
             py::module_ m = py::module_::create_extension_module(
                 "crisp", nullptr, new py::module_::module_def());
-                
+
             m.def("subscribe", [this](std::string endpoint,  py::function callable) {
                 return this->handleSubscription(endpoint, callable);
             });
@@ -179,15 +185,20 @@ public:
                 return this->handleSend(endpoint, message);
             });
 
-            py::class_<Conditional, ConditionalTrampoling<Conditional>>(m, "Conditional")
+            m.def("time", [this](){return Timer::time();});
+            m.def("dtime", [this](){return Timer::dtime();});
+
+            py::class_<Conditional, ConditionalTrampoline<Conditional>>(m, "Conditional")
                 .def(py::init<>())
+                .def("setActive", &Conditional::setActive)
+                .def_readwrite("name", &Conditional::name)
                 .def("init", &Conditional::init)
                 .def("condition", &Conditional::condition)
                 .def("on_start", &Conditional::on_start)
                 .def("on_update", &Conditional::on_update)
                 .def("on_end", &Conditional::on_end);
 
-            py::class_<PositionConditonal, Conditional, ConditionalTrampoling<PositionConditonal>>(m, "PositionConditonal")
+            py::class_<PositionConditonal, Conditional, ConditionalTrampoline<PositionConditonal>>(m, "PositionConditonal")
                 .def(py::init<>())
                 .def("init", &PositionConditonal::init)
                 .def("condition", &PositionConditonal::condition)
@@ -196,7 +207,7 @@ public:
                 .def("on_end", &PositionConditonal::on_end)
                 .def_readwrite("model", &PositionConditonal::model);
 
-            py::class_<CollisionConditional, Conditional, ConditionalTrampoling<CollisionConditional>>(m, "CollisionConditional")
+            py::class_<CollisionConditional, Conditional, ConditionalTrampoline<CollisionConditional>>(m, "CollisionConditional")
                 .def(py::init<>())
                 .def("init", &CollisionConditional::init)
                 .def("condition", &CollisionConditional::condition)
@@ -206,7 +217,7 @@ public:
                 .def_readwrite("model", &CollisionConditional::model)
                 .def_readwrite("model2", &CollisionConditional::model2);
 
-            py::class_<CollisionAvgConditional, Conditional, ConditionalTrampoling<CollisionAvgConditional>>(m, "CollisionAvgConditional")
+            py::class_<CollisionAvgConditional, Conditional, ConditionalTrampoline<CollisionAvgConditional>>(m, "CollisionAvgConditional")
                 .def(py::init<>())
                 .def("init", &CollisionAvgConditional::init)
                 .def("condition", &CollisionAvgConditional::condition)
@@ -216,7 +227,39 @@ public:
                 .def_readwrite("model", &CollisionAvgConditional::model)
                 .def_readwrite("model2", &CollisionAvgConditional::model2);
 
+            py::class_<TimerConditional, Conditional, TimerTrampoline>(m, "TimerConditional")
+                .def(py::init<>())
+                .def("init", &TimerConditional::init)
+                .def("condition", &TimerConditional::condition)
+                .def("on_start", &TimerConditional::on_start)
+                .def("on_update", &TimerConditional::on_update)
+                .def("on_end", &TimerConditional::on_end)
+                .def("on_timeout", &TimerConditional::on_timeout)
+
+                .def("start", &TimerConditional::start)
+                .def("end", &TimerConditional::end)
+                .def("reset", &TimerConditional::reset)
+
+                .def_readwrite("timeout", &TimerConditional::timeout)
+                .def_readwrite("frequency", &TimerConditional::frequency)
+                .def_readwrite("trackTotal", &TimerConditional::trackTotal)
+                .def_readwrite("timeRunning", &TimerConditional::timeRunning)
+                .def_readwrite("totalTimeRunning", &TimerConditional::totalTimeRunning)
+                .def_property("running", &TimerConditional::getRunning, &TimerConditional::setRunning);
+
+            py::class_<BooleanConditional, Conditional, ConditionalTrampoline<BooleanConditional>>(m, "BooleanConditional")
+                .def(py::init<>())
+                .def("init", &BooleanConditional::init)
+                .def("condition", &BooleanConditional::condition)
+                .def("on_start", &BooleanConditional::on_start)
+                .def("on_update", &BooleanConditional::on_update)
+                .def("on_end", &BooleanConditional::on_end)
+                .def_property("boolType", &BooleanConditional::getType, &BooleanConditional::setType)
+                .def_property("condition1", &BooleanConditional::getCond1, &BooleanConditional::setCond1)
+                .def_property("condition2", &BooleanConditional::getCond2, &BooleanConditional::setCond2);
+
             m.def("register", [this](std::string name,  Conditional* cond) {
+                cond->name = name;
                 this->registerConditional(cond);
             });
 
@@ -225,16 +268,18 @@ public:
         } 
         
         void registerConditional(Conditional* cond){
-            // cond->internal_init(this);
+            if (cond->registered){return;}
             for (auto& pair : cond->tmp_subs){
                 m_internalSubs[pair.first].push_back(std::move(pair.second));
             }
-            // cond->tmp_subs.clear();
+            cond->registered = true;
+            cond->interp = this->interp;
             cond->init();
         }
 
         void init() {
             try {
+                py::subinterpreter_scoped_activate guard(*interp);
                 std::string path = interface->file.parent_path().string();
                 std::stringstream ss;
                 ss << "import sys" << std::endl;
@@ -254,10 +299,8 @@ public:
                 script = py::module_::import(moduleName.c_str());
                 json_module = py::module_::import("json");
                 
-
                 script.attr("__file__") = path;
-    
-                
+                                
             } catch (const py::error_already_set &e) {
                 std::cerr << "Python Error: " << e.what() << std::endl;
             }
@@ -286,6 +329,7 @@ public:
             std::swap( interface->m_buffer, tmp );
             interface->mutex.unlock();
 
+            py::subinterpreter_scoped_activate guard(*interp);
             for (; !tmp.empty(); tmp.pop()){
                 const std::pair<std::string,MsgPtr>& msg = tmp.front();
                 
@@ -323,15 +367,16 @@ public:
 
     friend class PythonWorker;
 
-    void worker(PyInterpreterState* interp){
-        sub_interpreter::thread_scope scope(interp);
-
-        PythonWorker worker = PythonWorker(this);
-
-        // PYBIND11_EMBEDDED_MODULE(vrsim, m) {
-        // }
-
+    void worker(const py::subinterpreter* sub){//PyInterpreterState* interp){
+        
+        // sub_interpreter::thread_scope scope(interp);
+            
+        // py::subinterpreter sub = py::subinterpreter::create();
+        
+        // py::subinterpreter_scoped_activate guard(*sub);
+        PythonWorker worker = PythonWorker(this, sub);
         worker.init();
+
 
         // std::cout << "Threaded scope init" << std::endl;
 
@@ -340,8 +385,8 @@ public:
         while(!stopFlag){        
             
             if (stopFlag){break;}
-
             worker.handleBuffer();
+                
             std::this_thread::sleep_for(std::chrono::milliseconds(1));
 
         }
@@ -353,6 +398,8 @@ private:
     // struct Node {
 
     // };
+
+    // py::subinterpreter sub;
 
     std::mutex mutex;
     std::queue<std::pair<std::string,MsgPtr>> m_buffer;
