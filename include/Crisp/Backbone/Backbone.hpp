@@ -14,7 +14,7 @@
 #include "Model.pb.h"
 #include "HandState.pb.h"
 
-#include "Crisp/Backbone/BackboneManager.hpp"
+// #include "Crisp/Backbone/BackboneManager.hpp"
 
 #include "Crisp/Common/Logging.hpp"
 
@@ -48,7 +48,7 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     /** \internal
     * utilized when registering to pass the manager pointer to the Backbone
     */
-    void setManager(BackboneManager* manager);
+    // void setManager(BackboneManager* manager);
     
     /** \internal
     * when registering the manager sets the unique id for this Backbone  
@@ -70,14 +70,14 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      * \param endpoint the endpoint on which to connect to
      * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
      */
-    void connectInternalPhysics(std::string endpoint, InternalModifieCallback cb);
+    // void connectInternalPhysics(std::string endpoint, InternalModifieCallback cb);
     
     /**
      * \brief Wrappes the internal connection logic and connects a callback to the any Backbone -> client message on that endpoint
      * \param endpoint the endpoint on which to connect to
      * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
      */
-    void connectInternal(std::string endpoint, InternalModifieCallback cb);
+    // void connectInternal(std::string endpoint, InternalModifieCallback cb);
 
 
 
@@ -152,6 +152,12 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      */
     virtual bool isConnected() = 0;
 
+    // === New Callback interface functions ===
+    // These are routed message handlers for specific websocket endpoints.
+
+    virtual void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+
+
 
     // === Callback interface functions ===
     // These are routed message handlers for specific websocket endpoints.
@@ -174,7 +180,8 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     virtual void userConfigChangeCallback(UserConfigPtr oldConfig, UserConfigPtr newConfig) {};
 
     /**
-     * \brief Triggered when a user requests a scene change.
+     * \brief Endpoint [Scene/Change] 
+     * Triggered when a user requests a scene change.
      */
     virtual void onChangeScene(UserConfigPtr user, std::shared_ptr<Request> msg) {};
 
@@ -306,42 +313,42 @@ protected:
     bool is_physics_engine = false;
 
     std::shared_ptr<FileServer> m_fileServer;
-    BackboneManager* m_manager = nullptr;
-    std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_connections;
-    std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_physics_connections;
+    // BackboneManager* m_manager = nullptr;
+    // std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_connections;
+    // std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_physics_connections;
 
     std::shared_ptr<Scene> lastScene;
 
-    template<typename MessageType, typename ClassType>
-    static EventCallback createMessageSerializer(void (ClassType::*method)(UserConfigPtr, std::shared_ptr<MessageType>), ClassType* instance) {
-        // std::string name = typeid(ClassType).name();
-        return [method, instance](UserConfigPtr user, std::shared_ptr<vrsim::msgs::Router> msg) {
+    // template<typename MessageType, typename ClassType>
+    // static EventCallback createMessageSerializer(void (ClassType::*method)(UserConfigPtr, std::shared_ptr<MessageType>), ClassType* instance) {
+    //     // std::string name = typeid(ClassType).name();
+    //     return [method, instance](UserConfigPtr user, std::shared_ptr<vrsim::msgs::Router> msg) {
             
-            // const std::type_info& info = typeid(instance);
+    //         // const std::type_info& info = typeid(instance);
 
-            if (!instance) {
-                std::cerr << "invalid instance" << std::endl;
-                return; 
-            }
-            std::shared_ptr<MessageType> data = std::make_shared<MessageType>();
-            if (msg && data->ParseFromString(msg->data())) {
-                (instance->*method)(user, data);
-            } else {
-                std::cerr << "Failed to parse message data into the specified type." << std::endl;
-            }
-        };
-    }
+    //         if (!instance) {
+    //             std::cerr << "invalid instance" << std::endl;
+    //             return; 
+    //         }
+    //         std::shared_ptr<MessageType> data = std::make_shared<MessageType>();
+    //         if (msg && data->ParseFromString(msg->data())) {
+    //             (instance->*method)(user, data);
+    //         } else {
+    //             std::cerr << "Failed to parse message data into the specified type." << std::endl;
+    //         }
+    //     };
+    // }
 
-    template <typename MsgType, typename ClassType>
-    static InternalModifieCallback createInternalSub(void (ClassType::*method)(const std::string&, std::shared_ptr<MsgType>), ClassType* instance) {
-        return [method, instance] (const std::string& endpoint, MsgPtr msg)  {
-            if (!msg) {return;}
-            std::shared_ptr<MsgType> cmsg;
-            cmsg = std::static_pointer_cast<MsgType>(msg);
-            (instance->*method)(endpoint, cmsg);
-            return;
-        };
-    }
+    // template <typename MsgType, typename ClassType>
+    // static InternalModifieCallback createInternalSub(void (ClassType::*method)(const std::string&, std::shared_ptr<MsgType>), ClassType* instance) {
+    //     return [method, instance] (const std::string& endpoint, MsgPtr msg)  {
+    //         if (!msg) {return;}
+    //         std::shared_ptr<MsgType> cmsg;
+    //         cmsg = std::static_pointer_cast<MsgType>(msg);
+    //         (instance->*method)(endpoint, cmsg);
+    //         return;
+    //     };
+    // }
 
 
 };

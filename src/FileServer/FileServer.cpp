@@ -30,11 +30,11 @@ FileServer::FileServer(std::shared_ptr<WebSocketWrapper> socket) : socket_(socke
     } 
 
     // std::cout << "Executable root path " << this->root << std::endl;
-    if (socket_){
-        socket_->enpointEvents["Request"].connect(FileServer::createMessageSerializer<Request>(
-            &FileServer::requestMsgCallback, this
-        ));
-    }   
+    // if (socket_){
+    //     socket_->enpointEvents["Request"].connect(FileServer::createMessageSerializer<Request>(
+    //         &FileServer::requestMsgCallback, this
+    //     ));
+    // }   
 }
 
 void FileServer::addPath(std::string paths) {

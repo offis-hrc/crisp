@@ -1,5 +1,16 @@
 # CRISP
 
+## Change of Architecture
+This branch changes the signaling endpoint (using rocket previously) to a pure virtual function setup  
+
+![Architecture](documentation/pages/assets/NewArchitecture.png)
+
+Each backbone has a set of virtual function that are named after the endpoint ("/" replaced with "_", Pose/Set is the function receive_Pose\_Set())
+
+### Todo
+- Rewrite the WebsocketWrapper to store the Backbones instead of the Backbone Manager
+- Rewrite Backbone to use the Websocket send function directly
+
 ## Running Step by Step
 1. install docker
 2. run docker compose

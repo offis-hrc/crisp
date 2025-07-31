@@ -6,7 +6,7 @@ var targetR : Transform3D
 
 @export var leftC : XRController3D
 @export var rightC : XRController3D
-
+@export var enabled :bool = true
 
 func _ready():
 	getTargets()
@@ -25,10 +25,11 @@ func getTargets():
 	targetR.origin.y -= 0.4 + randf_range(-1,1)/10
 	targetR.origin.x += randf_range(-1,1)/8
 	targetR.origin.z += randf_range(-1,1)/8
-	
 
 func _physics_process(delta):
-	
+	if not enabled:
+		return
+		
 	if global_position.distance_to(target.origin) < 0.2:
 		getTargets()
 	
@@ -37,5 +38,3 @@ func _physics_process(delta):
 	global_transform = global_transform.interpolate_with(target, delta*SCALE)
 	leftC.global_transform = leftC.global_transform.interpolate_with(targetL, delta*SCALE)
 	rightC.global_transform = rightC.global_transform.interpolate_with(targetR, delta*SCALE)
-
-	

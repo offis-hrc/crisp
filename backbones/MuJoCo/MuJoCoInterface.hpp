@@ -65,12 +65,14 @@ public:
         this->endpointEvents["CollisionAvg/Ended"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
         
-        InternalModifieCallback sceneChange = [&] (const std::string& endpoint, MsgPtr msg) {
-            if (!msg) {return;}
-            this->onChangeScene(nullptr, std::static_pointer_cast<Request>(msg));
-            return;
-        };
-        m_manager->connectInternal(this->getID(),"Scene/Change",sceneChange);
+        // InternalModifieCallback sceneChange = [&] (const std::string& endpoint, MsgPtr msg) {
+        //     if (!msg) {return;}
+        //     this->onChangeScene(nullptr, std::static_pointer_cast<Request>(msg));
+        //     return;
+        // };
+
+        // REPLACE
+        // m_manager->connectInternal(this->getID(),"Scene/Change",sceneChange);
 
         // this->endpointEvents["Collision/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
@@ -108,12 +110,14 @@ private:
     
     void onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         info("connection established");
-        m_manager->engineConnectedEvent()();
+        // REPLACE
+        // m_manager->engineConnectedEvent()();
     }
 
     void onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         info("connection closed");
-        m_manager->engineDisconnectedEvent()();
+        // REPLACE
+        // m_manager->engineDisconnectedEvent()();
     }
 
     void onLogMessage(RouterMessagePtr msg){

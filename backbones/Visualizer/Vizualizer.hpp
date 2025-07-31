@@ -36,19 +36,19 @@ public:
 
     void start() override {
 
-        std::cout << "STARTING VIZUALIZERRRRR" << std::endl;
-        m_manager->connectInternalPhysics(this->getID(),"Scene/Get",
-            BaseBackbone::createInternalSub<Scene>(&Visualizer::onSceneGet, this)
-        );
-        m_manager->connectInternalPhysics(this->getID(),"Scene/Change",
-            BaseBackbone::createInternalSub<Request>(&Visualizer::onSceneChange, this)    
-        );
-        m_manager->connectInternalPhysics(this->getID(),"Pose/Get",
-            BaseBackbone::createInternalSub<Pose>(&Visualizer::onPose, this)    
-        );
-        m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",
-            BaseBackbone::createInternalSub<PoseArray>(&Visualizer::onPoseArray, this)
-        );
+        // REPLACE
+        // m_manager->connectInternalPhysics(this->getID(),"Scene/Get",
+        //     BaseBackbone::createInternalSub<Scene>(&Visualizer::onSceneGet, this)
+        // );
+        // m_manager->connectInternalPhysics(this->getID(),"Scene/Change",
+        //     BaseBackbone::createInternalSub<Request>(&Visualizer::onSceneChange, this)    
+        // );
+        // m_manager->connectInternalPhysics(this->getID(),"Pose/Get",
+        //     BaseBackbone::createInternalSub<Pose>(&Visualizer::onPose, this)    
+        // );
+        // m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",
+        //     BaseBackbone::createInternalSub<PoseArray>(&Visualizer::onPoseArray, this)
+        // );
 
         running = true;
         renderThread = std::thread(&Visualizer::raylibWorker, this);

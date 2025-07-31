@@ -40,7 +40,7 @@
 #endif
 
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
-#include "Crisp/Backbone/BackboneManager.hpp"
+// #include "Crisp/Backbone/BackboneManager.hpp"
 #include "Crisp/FileServer/FileServer.hpp"
 
 #include "Crisp/Common/Logging.hpp"
@@ -221,51 +221,20 @@ int main(int argc, char *argv[])
 
     LOG_INFO(ss.str());
 
-    // std::cout << "==== Settings ====" << std::endl;
-    // std::cout << "Port: " << settings.port << std::endl;
-    // std::cout << "Engine: " << settings.engine << std::endl;
-    // if (!settings.rootPaths.empty()) {
-    //     std::cout << "Paths:" << std::endl;
-    //     for (auto s : settings.rootPaths){
-    //         std::cout << "\t> " << s << std::endl;
-    //     }
-    // }
-    // if (!settings.pythonScripts.empty()) {
-    //     std::cout << "Python Scripts:" << std::endl;
-    //     for (auto s : settings.pythonScripts){
-    //         std::cout << "\t> " << s << std::endl;
-    //     }    
-    // }
-
-    // if (settings.recorderMode == -1) {
-    //     std::cout << "Recoding: /" << std::endl;
-    // }
-    // else if (settings.recorderMode == 0){
-    //     std::cout << "Replaying: " << settings.recorderFile << std::endl;
-    // }
-    // else {
-    //     std::string mode = "BOTH";
-    //     if (settings.recorderMode == 1) {mode = "ENGINE";}
-    //     if (settings.recorderMode == 2) {mode = "CLIENT";}
-    //     std::cout << "Recording ["<<mode<<"]: " << settings.recorderFile << std::endl;
-    // }
-    // std::cout << "==================" << std::endl;
-
 
 
     // ------------------------
     // Initilize Main Components 
     // ------------------------
     std::shared_ptr<WebSocketWrapper> socket = std::make_shared<WebSocketWrapper>(settings.port);
-    socket->start();
+    
     
     std::shared_ptr<FileServer> fileServer = std::make_shared<FileServer>(socket);
     for (auto s : settings.rootPaths){
         fileServer->addPath(s);
     }
-    std::shared_ptr<Backbone::BackboneManager> backboneManager = std::make_shared<Backbone::BackboneManager>(socket,fileServer);
-
-    
+    // std::shared_ptr<Backbone::BackboneManager> socket = std::make_shared<Backbone::BackboneManager>(socket,fileServer);
+    // socket->setManager(socket.get());
 
     std::shared_ptr<Backbone::BaseBackbone> server;
     if (settings.engine == "gazeboclassic") {
@@ -296,94 +265,94 @@ int main(int argc, char *argv[])
     }
 
 
-    #if defined(PYTHON_INSTALLED)
-        py::scoped_interpreter main_interp;
-        std::vector<std::thread> pythonThreads;
-        // pybind11::scoped_interpreter guard;
-        std::vector<py::subinterpreter > pythonInterpreters;
-    #endif
+    // #if defined(PYTHON_INSTALLED)
+    //     py::scoped_interpreter main_interp;
+    //     std::vector<std::thread> pythonThreads;
+    //     // pybind11::scoped_interpreter guard;
+    //     std::vector<py::subinterpreter > pythonInterpreters;
+    // #endif
 
-    if (!settings.pythonScripts.empty()) {
-        #if defined(PYTHON_INSTALLED)
-            for (auto script : settings.pythonScripts) {
-                fs::path path = fileServer->findFile(script);
-                if (!path.has_filename()) {
-                    std::cout << "No filename for python path " << path << std::endl;
-                    continue;
-                }
-                std::cout << "Starting python script "<< path << std::endl;
-                std::shared_ptr<Backbone::PythonInterface> pythonInterface = std::make_shared<Backbone::PythonInterface>(fileServer);
-                pythonInterface->setFile(path);
-                backboneManager->registerBackbone(pythonInterface);
+    // if (!settings.pythonScripts.empty()) {
+    //     #if defined(PYTHON_INSTALLED)
+    //         for (auto script : settings.pythonScripts) {
+    //             fs::path path = fileServer->findFile(script);
+    //             if (!path.has_filename()) {
+    //                 std::cout << "No filename for python path " << path << std::endl;
+    //                 continue;
+    //             }
+    //             std::cout << "Starting python script "<< path << std::endl;
+    //             std::shared_ptr<Backbone::PythonInterface> pythonInterface = std::make_shared<Backbone::PythonInterface>(fileServer);
+    //             pythonInterface->setFile(path);
+    //             socket->registerBackbone(pythonInterface);
 
-                pythonInterpreters.push_back(py::subinterpreter::create());
+    //             pythonInterpreters.push_back(py::subinterpreter::create());
 
-                pythonThreads.push_back(
-                    std::move(
-                        // std::thread([pythonInterface]() {
-                        //         pythonInterface->worker();
-                        //     }
-                        std::thread([pythonInterface, interp = &pythonInterpreters.back()]() {
-                                pythonInterface->worker(interp);
-                            }
-                        )
-                    )
-                );
-            }    
+    //             pythonThreads.push_back(
+    //                 std::move(
+    //                     // std::thread([pythonInterface]() {
+    //                     //         pythonInterface->worker();
+    //                     //     }
+    //                     std::thread([pythonInterface, interp = &pythonInterpreters.back()]() {
+    //                             pythonInterface->worker(interp);
+    //                         }
+    //                     )
+    //                 )
+    //             );
+    //         }    
         
-        // server = std::make_shared<Backbone::GZSimInterface>(fileServer);
-        #else
-            std::cerr << "Python API not installed\n";
-            return EXIT_FAILURE;
-        #endif 
-    }
+    //     // server = std::make_shared<Backbone::GZSimInterface>(fileServer);
+    //     #else
+    //         std::cerr << "Python API not installed\n";
+    //         return EXIT_FAILURE;
+    //     #endif 
+    // }
 
-    #if defined(PYTHON_INSTALLED)
-        // enable_threads_scope t;
-    #endif
+    // #if defined(PYTHON_INSTALLED)
+    //     // enable_threads_scope t;
+    // #endif
 
-    if (settings.recorderMode >= 0){
-        #if defined(RECORDER_INSTALLED)
-        std::shared_ptr<Backbone::Recorder> recorder = std::make_shared<Backbone::Recorder>(fileServer);
+    // if (settings.recorderMode >= 0){
+    //     #if defined(RECORDER_INSTALLED)
+    //     std::shared_ptr<Backbone::Recorder> recorder = std::make_shared<Backbone::Recorder>(fileServer);
         
-        // fs::path path = fileServer->tryCreatePath(settings.recorderFile);
-        // recorder->setMode(Backbone::Recorder::RECORD_BOTH);
+    //     // fs::path path = fileServer->tryCreatePath(settings.recorderFile);
+    //     // recorder->setMode(Backbone::Recorder::RECORD_BOTH);
 
-        fs::path path;
-        if (settings.recorderMode == 0) {
-            path = fileServer->findFile(settings.recorderFile);
-            if (path.empty()){
-                std::cerr << "[WARNING] replay file " << settings.recorderFile << " cant be found" << std::endl;
-                exit(1);
-            }
-        }
-        else {
-            path = fileServer->tryCreatePath(settings.recorderFile);
-        }
+    //     fs::path path;
+    //     if (settings.recorderMode == 0) {
+    //         path = fileServer->findFile(settings.recorderFile);
+    //         if (path.empty()){
+    //             std::cerr << "[WARNING] replay file " << settings.recorderFile << " cant be found" << std::endl;
+    //             exit(1);
+    //         }
+    //     }
+    //     else {
+    //         path = fileServer->tryCreatePath(settings.recorderFile);
+    //     }
 
-        recorder->setFile(settings.recorderFile);
-        recorder->setMode(
-            static_cast<Backbone::Recorder::Mode>(settings.recorderMode)
-        );
-        backboneManager->registerBackbone(recorder);
+    //     recorder->setFile(settings.recorderFile);
+    //     recorder->setMode(
+    //         static_cast<Backbone::Recorder::Mode>(settings.recorderMode)
+    //     );
+    //     socket->registerBackbone(recorder);
         
-        #else
-            std::cerr << "Recorder not installed\n";
-            return EXIT_FAILURE;
-        #endif 
-    }
+    //     #else
+    //         std::cerr << "Recorder not installed\n";
+    //         return EXIT_FAILURE;
+    //     #endif 
+    // }
 
-    // Add vizualize to cmd
-    if (false) {
-        #if defined(VISUALIZER_INSTALLED)
-        std::shared_ptr<Backbone::Visualizer> visualizer = std::make_shared<Backbone::Visualizer>(fileServer);
-        backboneManager->registerBackbone(visualizer);
+    // // Add vizualize to cmd
+    // if (false) {
+    //     #if defined(VISUALIZER_INSTALLED)
+    //     std::shared_ptr<Backbone::Visualizer> visualizer = std::make_shared<Backbone::Visualizer>(fileServer);
+    //     socket->registerBackbone(visualizer);
         
-        #else
-            std::cerr << "visualizer not installed\n";
-            return EXIT_FAILURE;
-        #endif 
-    }
+    //     #else
+    //         std::cerr << "visualizer not installed\n";
+    //         return EXIT_FAILURE;
+    //     #endif 
+    // }
 
 
     if (!server){
@@ -391,18 +360,9 @@ int main(int argc, char *argv[])
         return EXIT_FAILURE;
     }
 
-    // std::cout << "== Registering Physics server == " << std::endl;
-
-    backboneManager->registerBackbone(server);
-    Timer::Get()->initilize(backboneManager);
-    backboneManager->start();
-
-    // server->initilize();
-
-
-    // #if INTEGRATE_ROS
-    //     std::shared_ptr<RosInterface::Interface> ros = std::make_shared<RosInterface::Interface>(socket,fileServer);
-    // #endif
+    socket->registerBackbone(server);
+    // Timer::Get()->initilize(socket);
+    socket->start();
 
     // ------------------------
     // Run program
@@ -424,17 +384,17 @@ int main(int argc, char *argv[])
     // #endif
 
     // server->deinitilize();
-    backboneManager->deinitilize();
+    socket->deinitilize();
 
-    #if defined(PYTHON_INSTALLED)
-        for (std::thread& t : pythonThreads) {
-            t.join();
-        }
-        // for (sub_interpreter* ptr: pythonInterpreters){
-        //     delete ptr;
-        // }
-        // pythonInterpreters.clear();
-    #endif
+    // #if defined(PYTHON_INSTALLED)
+    //     for (std::thread& t : pythonThreads) {
+    //         t.join();
+    //     }
+    //     // for (sub_interpreter* ptr: pythonInterpreters){
+    //     //     delete ptr;
+    //     // }
+    //     // pythonInterpreters.clear();
+    // #endif
 
     // server->stop();
     // gazebo::client::shutdown();

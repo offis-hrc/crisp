@@ -98,15 +98,17 @@ public:
     void initilize() override {
         // Load File here
         std::cout << "Sarting Recording with filename " << this->file << "\nand mode " << this->mode << std::endl;
-        m_manager->engineConnectedEvent().connect(std::bind(&Recorder::onEngineConnect, this));
-        m_manager->engineDisconnectedEvent().connect(std::bind(&Recorder::onEngineDisconnect, this));
+        // REPLACE
+        // m_manager->engineConnectedEvent().connect(std::bind(&Recorder::onEngineConnect, this));
+        // m_manager->engineDisconnectedEvent().connect(std::bind(&Recorder::onEngineDisconnect, this));
 
     }
 
     void start() override {
         std::cout << "START" << std::endl;
         if (mode == Mode::REPLAY) {
-            engineID = m_manager->getPhysicsEngine()->getID();
+            // REPLACE
+            // engineID = m_manager->getPhysicsEngine()->getID();
             std::cout << "Engine ID: " << engineID << std::endl;;
             m_input.open(this->file, std::ios::in | std::ios::binary);
             m_input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&m_input);
@@ -149,19 +151,20 @@ public:
                     return ;
                 }
             };
-            m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
+            // REPLACE
+            // m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
         }
 
         InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
@@ -174,7 +177,8 @@ public:
         };
 
         std::cout << "Connecting " << std::endl;
-        m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
+        // REPLACE
+        // m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
 
         m_start_time = std::chrono::steady_clock::now();
         if (mode == Mode::REPLAY) {
@@ -376,7 +380,9 @@ private:
             if (msg->clientid() == -1 && !engineRunning){
                 MsgPtr genericMsg = this->convertToMsg(msg);
                 // std::cout << "I am sending from engine" << std::endl;
-                if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
+
+                // REPLACE
+                // if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
             }
             else {
                 if (msg->endpoint() == "Config") {
@@ -386,7 +392,9 @@ private:
                     msg->clientid(),
                     nullptr
                 );
-                m_manager->sendInternal(user,msg);
+                
+                // REPLACE
+                // m_manager->sendInternal(user,msg);
             }
 
 
