@@ -179,7 +179,8 @@ func _buildModel(_name,attr):
 		else:
 			print("Parent not found " , _p[-2] , "  --  ", _p)
 	
-	elif (attr.has("isCollision") and attr["isCollision"]) and not _graph.getLink(_p[0])["isStatic"]:
+	# also give static shapes a collision model for teleportation
+	elif (attr.has("isCollision") and attr["isCollision"]):# and not _graph.getLink(_p[0])["isStatic"]:
 		var parent = find_correct_parent(_p,_p[-1])
 		var root = find_correct_root(_p,_p[-1])
 		

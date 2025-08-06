@@ -12,6 +12,7 @@ using namespace vrsim::msgs;
 
 using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
 
+// TODO rework Time
 struct Timer {
 
     Timer() {
@@ -43,6 +44,14 @@ struct Timer {
     //     manager->engineDisconnectedEvent().connect(onDisconnect);
 
     // }
+
+    static void SetTime(uint64_t t){
+        std::shared_ptr<Timer> instance = Timer::Get();
+        instance->lastSimTime = t;
+        if (instance->startSimTime == 0) {
+            instance->startSimTime = instance->lastSimTime;
+        }
+    }
 
     static const std::shared_ptr<Timer> Get() {
         static std::shared_ptr<Timer> instance = std::make_shared<Timer>();
@@ -88,9 +97,8 @@ struct Timer {
         t->startSimTime = start;
     }
 
-private:
     std::atomic_bool connected = false;
-    // std::shared_ptr<Backbone::BackboneManager> manager;
+private:
 
     // Sim Time handeling
     uint64_t lastSimTime;

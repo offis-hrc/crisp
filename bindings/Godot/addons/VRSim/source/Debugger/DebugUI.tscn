@@ -35,7 +35,7 @@ layout_mode = 2
 
 [node name="TabBar" type="TabBar" parent="Container/MarginContainer/VBoxContainer"]
 layout_mode = 2
-current_tab = 0
+current_tab = 2
 clip_tabs = false
 tab_count = 3
 tab_0/title = "Console"
@@ -43,6 +43,7 @@ tab_1/title = "Settings"
 tab_2/title = "Messages"
 
 [node name="Console" type="Control" parent="Container/MarginContainer/VBoxContainer"]
+visible = false
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -88,7 +89,6 @@ text = "Show Collision Shapes"
 layout_mode = 2
 
 [node name="Statistics" type="Control" parent="Container/MarginContainer/VBoxContainer"]
-visible = false
 layout_mode = 2
 size_flags_vertical = 3
 script = ExtResource("3_hubtu")

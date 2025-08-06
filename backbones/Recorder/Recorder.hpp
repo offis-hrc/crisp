@@ -26,7 +26,7 @@ namespace Backbone {
 
 class Recorder : public BaseBackbone {
 public:
-    Recorder(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer) {};
+    Recorder(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket) {};
     
     std::string getName() {return "Recorder";}
 
@@ -203,61 +203,61 @@ public:
         }
     }
 
-    // Endpoint [VR/Enter]
-    void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
-        this->_route("VR/Enter", msg);
-    };
-    // Endpoint [VR/Exit]
-    void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
-        this->_route("VR/Exit", msg);
-    };
+    // // Endpoint [VR/Enter]
+    // void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    //     this->_route("VR/Enter", msg);
+    // };
+    // // Endpoint [VR/Exit]
+    // void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    //     this->_route("VR/Exit", msg);
+    // };
 
-    // functions to set Poses of a model in the Simulation
-    // Endpoint [Pose/Set]
-    void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
-        this->_route("Pose/Set", msg);
-    };
+    // // functions to set Poses of a model in the Simulation
+    // // Endpoint [Pose/Set]
+    // void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
+    //     this->_route("Pose/Set", msg);
+    // };
 
-    // Endpoint [PoseArray/Set]
-    void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("PoseArray/Set", msg);
-    };
+    // // Endpoint [PoseArray/Set]
+    // void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    //     this->_route("PoseArray/Set", msg);
+    // };
 
-    // (optional) setting of Skeleton Poses in the Simulation
-    // Enpoint [Skeleton/Set]
-    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
-        this->_route("Skeleton/Set", msg);
-    };
+    // // (optional) setting of Skeleton Poses in the Simulation
+    // // Enpoint [Skeleton/Set]
+    // void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+    //     this->_route("Skeleton/Set", msg);
+    // };
 
-    // (optional) ability to create a model in the simulation
-    // Endpoint [Factory/Create]
-    void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
-        this->_route("Factory/Create", msg);
-    };
+    // // (optional) ability to create a model in the simulation
+    // // Endpoint [Factory/Create]
+    // void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
+    //     this->_route("Factory/Create", msg);
+    // };
 
-    // Enpoint [Hand/Set]
-    void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
-        this->_route("Hand/Set", msg);
-    };
+    // // Enpoint [Hand/Set]
+    // void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
+    //     this->_route("Hand/Set", msg);
+    // };
 
-    // Endpoint [Body/Set] decraped
-    void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("Body/Set", msg);
-    };
+    // // Endpoint [Body/Set] decraped
+    // void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    //     this->_route("Body/Set", msg);
+    // };
 
-    // Endpoint [Physics/Joint/Create]
-    void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Create", msg);
-    };
+    // // Endpoint [Physics/Joint/Create]
+    // void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Physics/Joint/Create", msg);
+    // };
 
-    // Endpoint [Physics/Joint/Destroy]
-    void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Destroy", msg);
-    };
+    // // Endpoint [Physics/Joint/Destroy]
+    // void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Physics/Joint/Destroy", msg);
+    // };
 
-    void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Request", msg);
-    };
+    // void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Request", msg);
+    // };
 
 private:
     

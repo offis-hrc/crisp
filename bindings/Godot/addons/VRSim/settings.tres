@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="VRSimSettings" load_steps=2 format=3 uid="uid://bwi3e1r8aaw3w"]
+[gd_resource type="Resource" script_class="VRSimSettings" load_steps=2 format=3]
 
 [ext_resource type="Script" path="res://addons/VRSim/settings.gd" id="1_ddjjt"]
 

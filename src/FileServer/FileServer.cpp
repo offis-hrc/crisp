@@ -185,7 +185,7 @@ void FileServer::sendFile(UserConfigPtr user, const std::string path){
         fileMsg.SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("File/Get");
-        socket_->send(outMsg);
+        socket_->try_send(outMsg);
         this->threadRunning = false;
         return;
     }
@@ -217,7 +217,7 @@ void FileServer::sendFile(UserConfigPtr user, const std::string path){
         fileMsg.SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("File/Get");
-        socket_->send(outMsg);
+        socket_->try_send(outMsg);
         fragment_count++;
     }
     // TODO mutex and check queue length

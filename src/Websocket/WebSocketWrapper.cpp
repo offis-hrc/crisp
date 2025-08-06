@@ -14,6 +14,7 @@
 #include "Collision.pb.h"
 
 #include "Crisp/Common/Logging.hpp"
+#include "Crisp/Common/Time.hpp"
 #include "Crisp/Backbone/Backbone.hpp"
 
 using json = nlohmann::json;
@@ -105,26 +106,60 @@ void WebSocketWrapper::update(){
     }
 }
 
-void WebSocketWrapper::send(UserConfigPtr user, RouterMessagePtr message){
-    if (!message) {
-        LOG_ERROR("got nullptr message");
-        return;
-    };
-    if (!try_send(user, message)){
+#define INTERNAL_ENDPOINT_ROUTER(ENDPOINT,MSG_TYPE, FUNCTION) \
+else if (endpoint == ENDPOINT) { \
+    std::shared_ptr<MSG_TYPE> cmsg = std::static_pointer_cast<MSG_TYPE>(message); \
+    for (auto bb : m_backbones) { \
+        if (bb->getID() == sender) {continue;} \
+        bb->FUNCTION(config, cmsg); \
+    } \
+} \
 
+
+void WebSocketWrapper::send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint) {
+
+    
+    if (endpoint == "Time") {
+        std::shared_ptr<Time> cmsg = std::static_pointer_cast<Time>(message);
+        Timer::Get()->SetTime(cmsg->time());
+        // std::cout << "Time received " << cmsg->time() << std::endl;
+        for (auto bb : m_backbones) {
+            if (bb->getID() == sender) {continue;}
+            bb->receive_Time(config, cmsg);
+        } 
     }
-}
+    // INTERNAL_ENDPOINT_ROUTER("Time"                 , Time,           receive_Time);
+    INTERNAL_ENDPOINT_ROUTER("Scene/Get"            , Scene,          receive_Scene_Get)
+    INTERNAL_ENDPOINT_ROUTER("Pose/Get"             , Pose,           receive_Pose_Get)
+    INTERNAL_ENDPOINT_ROUTER("PoseArray/Get"        , PoseArray,      receive_PoseArray_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Get"             , HandStateArray, receive_Hand_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Right/Get"       , HandState,      receive_Hand_Left_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Left/Get"        , HandState,      receive_Hand_Right_Get)
+    INTERNAL_ENDPOINT_ROUTER("Skeleton/Get"         , SkeletonPose,   receive_Skeleton_Get)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Started"    , CollisionArray, receive_Collision_Started)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Update"     , CollisionArray, receive_Collision_Update)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Ended"      , CollisionArray, receive_Collision_End)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Started" , CollisionArray, receive_CollisionAvg_Started)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Update"  , CollisionArray, receive_CollisionAvg_Update)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Ended"   , CollisionArray, receive_CollisionAvg_End)
 
-void WebSocketWrapper::send(const int userId, RouterMessagePtr message){
-    if (!message) {
-        LOG_ERROR("got nullptr message");
-        return;
-    };
-    if (!try_send(userId, message)){
+        
+    // message was blocked by internal callback
+    if (!message){return;}
 
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    std::string data;
+    message->SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint(endpoint);
+    if (config==nullptr) {
+        this->try_send(outMsg);
     }
-}
+    else {
+        this->try_send(config, outMsg);
+    }
 
+}
 
 MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msgString) {
 
@@ -154,7 +189,7 @@ std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
     return output;
 }
 
-void WebSocketWrapper::send(RouterMessagePtr message){
+void WebSocketWrapper::try_send(RouterMessagePtr message){
     if (!message) {
         std::cout << "got nullptr message to send" << std::endl;
         return;
@@ -310,7 +345,7 @@ do { \
             google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
         } \
         else if (!msg->ParseFromString(data)){ \
-                std::cout << "Error parsing " << ENDPOINT << " messgae" << std::endl; \
+                std::cout << "Error parsing " << ENDPOINT << " message" << std::endl; \
                 return; \
         } \
         for (auto bb : m_backbones) { \
@@ -347,13 +382,42 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
         data = j["data"].dump();
     }
 
-    std::cout << "["<<isJson<<"] Msg on endpoint " << endpoint << "" << std::endl;
+    // std::cout << "["<<isJson<<"] Msg on endpoint " << endpoint << "" << std::endl;
 
-    std::cout << "I have "<< m_backbones.size() << " backbones" << std::endl;
+    // std::cout << "I have "<< m_backbones.size() << " backbones" << std::endl;
 
-    ENDPOINT_ROUTER("VR/Enter", HandState, receive_Hand_Set);
-    ENDPOINT_ROUTER("VR/Exit", HandState, receive_Hand_Set);
-    ENDPOINT_ROUTER("Hand/Set", HandState, receive_Hand_Set);
+    ENDPOINT_ROUTER("VR/Enter"      , Request       , receive_VR_Enter);
+    ENDPOINT_ROUTER("VR/Exit"       , Request       , receive_VR_Exit);
+    ENDPOINT_ROUTER("Pose/Set"      , Pose          , receive_Pose_Set);
+    ENDPOINT_ROUTER("PoseArray/Set" , PoseArray     , receive_PoseArray_Set);
+    ENDPOINT_ROUTER("Skeleton/Set"  , SkeletonPose  , receive_Skeleton_Set);
+    ENDPOINT_ROUTER("Factory/Create", ModelMsg      , receive_Factory_Create);
+    ENDPOINT_ROUTER("Hand/Set"      , HandState     , receive_Hand_Set);
+    ENDPOINT_ROUTER("Body/Set"      , PoseArray     , receive_Body_Set);
+
+    if (endpoint == "Request") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        if (isJson) {
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+        }
+        else if (!msg->ParseFromString(data)){
+                std::cout << "Error parsing Request message" << std::endl; \
+                return;
+        }
+        this->onRequest(user,msg);
+    }
+
+    if (endpoint == "Config") {
+        std::shared_ptr<Config> msg = std::make_shared<Config>();
+        if (isJson) {
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+        }
+        else if (!msg->ParseFromString(data)){
+                std::cout << "Error parsing Config message" << std::endl; \
+                return;
+        }
+        this->onConfig(user,msg);
+    }
 
 
 }
@@ -404,7 +468,12 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
     respMsg->SerializeToString(&data);
     outMsg->set_data(data);
     outMsg->set_endpoint("Info");
-    this->send(config, outMsg);
+    this->try_send(config, outMsg);
+
+    for (auto bb : m_backbones){
+        bb->receive_Client_Open_Connection(config);
+    }
+
 
     // openConnectionEvent(config);
 }
@@ -453,7 +522,11 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
     respMsg->SerializeToString(&data);
     outMsg->set_data(data);
     outMsg->set_endpoint("Info");
-    this->send(config, outMsg);
+    this->try_send(config, outMsg);
+
+    for (auto bb : m_backbones){
+        bb->receive_Client_Close_Connection(config);
+    }
 
 }
 
@@ -483,7 +556,7 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
             respMsg->SerializeToString(&data);
             outMsg->set_data(data);
             outMsg->set_endpoint("Info");
-            this->send(user, outMsg);        
+            this->try_send(user, outMsg);        
         }
         else if (msg->ask() == "userList") {
             std::cout << "user List request" << std::endl;
@@ -519,7 +592,7 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
         respMsg->SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("Info");
-        this->send(user, outMsg);      
+        this->try_send(user, outMsg);      
     }
 }
 
@@ -620,6 +693,18 @@ void WebSocketWrapper::registerBackbone(std::shared_ptr<Backbone::BaseBackbone> 
     m_backbones.push_back(bb);
     bb->initilize();
     LOG_INFO("Registerd Backbone: " + bb->getName());
+}
 
+void WebSocketWrapper::setEngineConnected() {
+    Timer::Get()->connected = true;
+    for (auto bb : m_backbones){
+        bb->receive_Engine_Open_Connection();
+    }
+}
 
+void WebSocketWrapper::setEngineDisconnected(){
+    Timer::Get()->connected = false;
+    for (auto bb : m_backbones){
+        bb->receive_Engine_Close_Connection();
+    }
 }

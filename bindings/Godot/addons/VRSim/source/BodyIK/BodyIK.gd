@@ -74,11 +74,16 @@ func _physics_process(delta: float) -> void:
 	if Time.get_ticks_msec() - last_activation <= wait_period:
 		return
 	last_activation = Time.get_ticks_msec() 
+	
+	global_position = Vector3.ZERO
+	
 	var ts :Array[Transform3D] = []
 	var names :Array[String] = []
 	for bone in bones:
 		#var t = bone.global_transform.rotated(Vector3.RIGHT ,1.5709).rotated(Vector3.UP ,PI)
-		ts.append(_offset_rotation.inverse() * bone.global_transform)
+		var gt = _offset_rotation.inverse() *global_transform * bone.global_transform
+		ts.append(gt)
+		#ts.append(_offset_rotation.inverse() * gt)
 		names.append("mocap_" + bone.name)
 	ts.append(_offset_rotation.inverse() * camera.global_transform)
 	names.append("mocap_head")

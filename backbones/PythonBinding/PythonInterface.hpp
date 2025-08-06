@@ -23,7 +23,7 @@ namespace Backbone {
 
 class PythonInterface : public BaseBackbone {
 public:
-    PythonInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer) {};
+    PythonInterface(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket) {};
 
     std::string getName() {return "Python ("+ this->file.string() +")";}
 
@@ -85,80 +85,83 @@ public:
         std::cout << "["<<this->file<<"] " << line << std::endl;
     }
 
-    // Endpoint [VR/Enter]
-    void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    void receive_VR_Enter(UserConfigPtr user, std::shared_ptr<Request> msg) override {
         this->_route("VR/Enter", msg);
-    };
-    // Endpoint [VR/Exit]
-    void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    }
+    void receive_VR_Exit(UserConfigPtr user, std::shared_ptr<Request> msg) override {
         this->_route("VR/Exit", msg);
-    };
-
-    // functions to set Poses of a model in the Simulation
-    // Endpoint [Pose/Set]
-    void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
+    }
+    void receive_Pose_Set(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
         this->_route("Pose/Set", msg);
-    };
-
-    // Endpoint [PoseArray/Set]
-    void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    }
+    void receive_PoseArray_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
         this->_route("PoseArray/Set", msg);
-    };
-
-    // (optional) setting of Skeleton Poses in the Simulation
-    // Enpoint [Skeleton/Set]
-    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+    }
+    void receive_Skeleton_Set(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
         this->_route("Skeleton/Set", msg);
-    };
-
-    // (optional) ability to create a model in the simulation
-    // Endpoint [Factory/Create]
-    void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
+    }
+    void receive_Factory_Create(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
         this->_route("Factory/Create", msg);
-    };
-
-    // Enpoint [Hand/Set]
-    void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
-        // std::cout << "Hand/Set" << std::endl;
+    }
+    void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
         this->_route("Hand/Set", msg);
-    };
-
-    // Endpoint [Body/Set] decraped
-    void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    }
+    void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
         this->_route("Body/Set", msg);
-    };
-
-    // Endpoint [Physics/Joint/Create]
-    void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Create", msg);
-    };
-
-    // Endpoint [Physics/Joint/Destroy]
-    void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Destroy", msg);
-    };
-
-    void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Request", msg);
-    };
-
-    // void 
+    }
+    
+    void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg)  override {
+        this->_route("Time", msg);
+    }
+    void receive_Scene_Get(UserConfigPtr user, std::shared_ptr<Scene> msg)  override {
+        this->_route("Scene/Get", msg);
+    }
+    void receive_Pose_Get(UserConfigPtr user, std::shared_ptr<Pose> msg)  override {
+        this->_route("Pose/Get", msg);
+    }
+    void receive_PoseArray_Get(UserConfigPtr user, std::shared_ptr<PoseArray> msg)  override {
+        this->_route("PoseArray/Get", msg);
+    }
+    void receive_Hand_Get(UserConfigPtr user, std::shared_ptr<HandStateArray> msg)  override {
+        this->_route("Hand/Get", msg);
+    }
+    void receive_Hand_Left_Get(UserConfigPtr user, std::shared_ptr<HandState> msg)  override {
+        this->_route("Hand/Left/Get", msg);
+    }
+    void receive_Hand_Right_Get(UserConfigPtr user, std::shared_ptr<HandState> msg)  override {
+        this->_route("Hand/Right/Get", msg);
+    }
+    void receive_Skeleton_Get(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg)  override {
+        this->_route("Skeleton/Get", msg);
+    }
+    void receive_Collision_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/Started", msg);
+    }
+    void receive_Collision_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/Update", msg);
+    }
+    void receive_Collision_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/End", msg);
+    }
+    void receive_CollisionAvg_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/Started", msg);
+    }
+    void receive_CollisionAvg_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/Update", msg);
+    }
+    void receive_CollisionAvg_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/End", msg);
+    }
 
     inline void _route(std::string endpoint, MsgPtr msg) {
         if (!msg) {return;}
-
-        // google::protobuf::util::JsonPrintOptions options;
-        // options.always_print_primitive_fields = true;
-        // options.preserve_proto_field_names = true;
-        // std::string output;
-        // google::protobuf::util::MessageToJsonString(*msg,&output,options);
-
         mutex.lock();
         m_buffer.push({endpoint,msg});
         mutex.unlock();
 
         return;
     }
+
 
     struct PythonWorker {
         PythonInterface* interface;

@@ -59,9 +59,12 @@ public:
 
     void start();
 
-    void send(UserConfigPtr user, RouterMessagePtr message);
-    void send(const int userId, RouterMessagePtr message);
-    void send(RouterMessagePtr message);
+    void send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint);
+    void send(size_t sender, MsgPtr message, std::string endpoint);
+
+    // void send(UserConfigPtr user, RouterMessagePtr message);
+    // void send(const int userId, RouterMessagePtr message);
+    // void send(RouterMessagePtr message);
 
     void update();
 
@@ -75,14 +78,24 @@ public:
     void registerBackbone(std::shared_ptr<Backbone::BaseBackbone> bb);
     void deinitilize();
 
+    void setEngineConnected();
+    void setEngineDisconnected();
+
+    void try_send(RouterMessagePtr message);
+    bool try_send(const int userId, RouterMessagePtr message);
+    bool try_send(UserConfigPtr user, RouterMessagePtr message);
+
+    UserConfigPtr getUser(const int id){
+        return clientConfig[id];
+    }
+
 private:
 
     std::vector<std::shared_ptr<Backbone::BaseBackbone>> m_backbones;
 
     std::chrono::time_point<std::chrono::high_resolution_clock> start_time = std::chrono::high_resolution_clock::now();
 
-    bool try_send(const int userId, RouterMessagePtr message);
-    bool try_send(UserConfigPtr user, RouterMessagePtr message);
+
 
     ix::WebSocketServer socket;
     std::map<int,UserConfigPtr> clientConfig;

@@ -176,77 +176,77 @@ void BaseBackbone::pre_start() {
 }
 
 
-void BaseBackbone::send(UserConfigPtr user, RouterMessagePtr message) {
-    // this->m_manager->send(getID(), user, message);
-}
-void BaseBackbone::send(RouterMessagePtr message) {
-    // this->m_manager->send(getID(), message);
-}
-void BaseBackbone::send(const int userId, RouterMessagePtr message) {
-    // this->m_manager->send(getID(),userId, message);
-}
+// void BaseBackbone::send(UserConfigPtr user, RouterMessagePtr message) {
+//     // this->m_manager->send(getID(), user, message);
+// }
+// void BaseBackbone::send(RouterMessagePtr message) {
+//     // this->m_manager->send(getID(), message);
+// }
+// void BaseBackbone::send(const int userId, RouterMessagePtr message) {
+//     // this->m_manager->send(getID(),userId, message);
+// }
 
-void BaseBackbone::send(UserConfigPtr user, MsgPtr message, std::string endpoint) {
-    // this->m_manager->send(getID(), user, message, endpoint);
-}
-void BaseBackbone::send(MsgPtr message, std::string endpoint) {
-    // std::cout << "Sending Message on " << endpoint << std::endl;
-    // this->m_manager->send(getID(), message, endpoint);
-}
-void BaseBackbone::send(const int userId, MsgPtr message, std::string endpoint) {
-    // this->m_manager->send(getID(),userId, message, endpoint);
-}
+// void BaseBackbone::send(UserConfigPtr user, MsgPtr message, std::string endpoint) {
+//     // this->m_manager->send(getID(), user, message, endpoint);
+// }
+// void BaseBackbone::send(MsgPtr message, std::string endpoint) {
+//     // std::cout << "Sending Message on " << endpoint << std::endl;
+//     // this->m_manager->send(getID(), message, endpoint);
+// }
+// void BaseBackbone::send(const int userId, MsgPtr message, std::string endpoint) {
+//     // this->m_manager->send(getID(),userId, message, endpoint);
+// }
 
 // =======================
 // interface of functions 
 // to publish messages
 // =======================
 
-// Enpoint [Scene/Get]
-void BaseBackbone::publishSceneUpdate(std::shared_ptr<Scene> msg) {
-    lastScene = msg;
-    this->send(msg,"Scene/Get");
-}
+// // Enpoint [Scene/Get]
+// void BaseBackbone::publishSceneUpdate(std::shared_ptr<Scene> msg) {
+//     // lastScene = msg;
+//     // this->send(msg,"Scene/Get");
+// }
 
-// Enpoint [Pose/Get]
-void BaseBackbone::publishPoseUpdate(std::shared_ptr<Pose> msg) {
-    this->send(msg,"Pose/Get");
-}
+// // Enpoint [Pose/Get]
+// void BaseBackbone::publishPoseUpdate(std::shared_ptr<Pose> msg) {
+//     // this->send(msg,"Pose/Get");
+// }
 
-// Enpoint [PoseArray/Get]
-void BaseBackbone::publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg) {
-    // LOG_INFO("Sending PoseArray/Get");
-    this->send(msg,"PoseArray/Get");
-}
+// // Enpoint [PoseArray/Get]
+// void BaseBackbone::publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg) {
+//     // LOG_INFO("Sending PoseArray/Get");
+//     // this->send(msg,"PoseArray/Get");
+// }
 
-// Enpoint [Hand/Get]
-void BaseBackbone::publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg) {
-    this->send(msg,"Hand/Get");
-}
+// // Enpoint [Hand/Get]
+// void BaseBackbone::publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg) {
+//     // this->send(msg,"Hand/Get");
+// }
 
 
-// Enpoint [Hand/Right/Get]
-void BaseBackbone::publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local) {
-    if (!local){
-        std::cout << "publish local" << std::endl;
-        this->send(msg->userid(), msg, "Hand/Right/Get");
-    }
-    else {
-        this->send(msg, "Hand/Right/Get");
-    }
-}
+// // Enpoint [Hand/Right/Get]
+// void BaseBackbone::publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local) {
+//     // if (!local){
+//     //     std::cout << "publish local" << std::endl;
+//     //     this->send(msg->userid(), msg, "Hand/Right/Get");
+//     // }
+//     // else {
+//     //     this->send(msg, "Hand/Right/Get");
+//     // }
+// }
 
-// Enpoint [Hand/Left/Get]
-void BaseBackbone::publishLeftHandUpdate(std::shared_ptr<HandState> msg, bool local) {
-    if (!local){
-        this->send(msg->userid(), msg,"Hand/Left/Get");
-    }
-    else {
-        this->send(msg, "Hand/Left/Get");
-    }
-}
+// // Enpoint [Hand/Left/Get]
+// void BaseBackbone::publishLeftHandUpdate(std::shared_ptr<HandState> msg, bool local) {
+//     // if (!local){
+//     //     this->send(msg->userid(), msg,"Hand/Left/Get");
+//     // }
+//     // else {
+//     //     this->send(msg, "Hand/Left/Get");
+//     // }
+// }
 
-// Enpoint [Skeleton/Get]
-void BaseBackbone::publishSkeletonUpdate(std::shared_ptr<SkeletonPose> msg) {
-    this->send(msg, "Skeleton/Get");
-}
+// // Enpoint [Skeleton/Get]
+// void BaseBackbone::publishSkeletonUpdate(std::shared_ptr<SkeletonPose> msg) {
+//     // this->send(msg, "Skeleton/Get");
+// }
