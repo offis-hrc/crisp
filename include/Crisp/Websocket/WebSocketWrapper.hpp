@@ -13,15 +13,18 @@
 // #include <boost/signals2.hpp>
 
 // #include "third-party/protobuf/message.h"
-
+#include <google/protobuf/util/json_util.h> 
 #include <google/protobuf/message.h>
+
 #include "Pose.pb.h"
 #include "Router.pb.h"
 #include "Skeleton.pb.h"
 #include "Scene.pb.h"
 #include "Model.pb.h"
 #include "Request.pb.h"
+#include "HandState.pb.h"
 #include "Config.pb.h"
+#include "Collision.pb.h"
 
 #include "Crisp/Websocket/UserConfig.hpp"
 #include "Crisp/Websocket/Subscription.hpp"
@@ -42,6 +45,10 @@ using MsgPtr = std::shared_ptr<google::protobuf::Message>;
 
 using namespace vrsim::msgs;
 
+namespace Backbone {
+    class BaseBackbone;
+}
+
 class WebSocketWrapper {
 public:
 
@@ -50,40 +57,45 @@ public:
         socket.stop();
     }
 
-    std::string timeStr() {
-        auto now = std::chrono::high_resolution_clock::now();
-        auto t = std::chrono::duration_cast<std::chrono::milliseconds>(now - start_time);
-        std::ostringstream oss;
-        oss << std::fixed << std::setprecision(4) << t.count();
-        return oss.str();
-    }
-
     void start();
-    void send(UserConfigPtr user, RouterMessagePtr message);
-    void send(const int userId, RouterMessagePtr message);
-    void send(RouterMessagePtr message);
+
+    void send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint);
+    void send(size_t sender, MsgPtr message, std::string endpoint);
+
+    // void send(UserConfigPtr user, RouterMessagePtr message);
+    // void send(const int userId, RouterMessagePtr message);
+    // void send(RouterMessagePtr message);
 
     void update();
 
-    connectionSignal openConnectionEvent;
-    connectionSignal closeConnectionEvent;
-    EventSignal generalEvent;
-    std::map<std::string,EventSignal> enpointEvents;
-
     static std::string MessageToJson(RouterMessagePtr msg);
-    static RouterMessagePtr JsonToMessage(std::string msg);
+    // static RouterMessagePtr JsonToMessage(std::string msg);
     static MsgPtr JsonToMessage(std::string endpoint, std::string msg);
-
 
     void sendInternal(UserConfigPtr user, RouterMessagePtr msg);
 
+
+    void registerBackbone(std::shared_ptr<Backbone::BaseBackbone> bb);
+    void deinitilize();
+
+    void setEngineConnected();
+    void setEngineDisconnected();
+
+    void try_send(RouterMessagePtr message);
+    bool try_send(const int userId, RouterMessagePtr message);
+    bool try_send(UserConfigPtr user, RouterMessagePtr message);
+
+    UserConfigPtr getUser(const int id){
+        return clientConfig[id];
+    }
+
 private:
+
+    std::vector<std::shared_ptr<Backbone::BaseBackbone>> m_backbones;
 
     std::chrono::time_point<std::chrono::high_resolution_clock> start_time = std::chrono::high_resolution_clock::now();
 
-    bool try_send(const int userId, RouterMessagePtr message);
-    bool try_send(UserConfigPtr user, RouterMessagePtr message);
-    // std::mutex SendMutex;
+
 
     ix::WebSocketServer socket;
     std::map<int,UserConfigPtr> clientConfig;
@@ -108,26 +120,12 @@ private:
 
     void HandleSubscription(UserConfigPtr user, std::string topic);
     void HandleUnsubscription(UserConfigPtr user, std::string topic);
-    // std::map<std::string,int> stats;
 
-    // using ProtobufFactoryFn = std::function<MsgPtr()>;
-    // const std::unordered_map<std::string, ProtobufFactoryFn> messageFactoryMap = {
-    //     {"Scene/Get", [](){ return std::make_shared<Scene>(); }},
-    //     {"Scene/Change", [](){ return std::make_shared<Request>(); }},
-    //     {"Pose/Get", [](){ return std::make_shared<Pose>(); }},
-    //     {"PoseArray/Get", [](){ return std::make_shared<PoseArray>(); }},
-    //     {"Collision/Update", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"Collision/Started", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"Collision/Ended", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"CollisionAvg/Update", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"CollisionAvg/Started", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"CollisionAvg/Ended", [](){ return std::make_shared<CollisionArray>(); }},
-    //     {"Hand/Get", [](){ return std::make_shared<HandStateArray>(); }},
-    //     {"Hand/Left/Get", [](){ return std::make_shared<HandState>(); }},
-    //     {"Hand/Right/Get", [](){ return std::make_shared<HandState>(); }},
-    //     {"Skeleton/Get", [](){ return std::make_shared<SkeletonPose>(); }},
-    //     {"Info", [](){ return std::make_shared<Response>(); }},
-    // };    
+    google::protobuf::util::JsonParseOptions jsonOptions;
+    
+
+    using FactoryMap = std::unordered_map<std::string, std::function<MsgPtr()>>;
+    static FactoryMap messageFactoryMap;
 
 };
 

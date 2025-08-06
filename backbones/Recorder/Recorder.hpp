@@ -26,7 +26,7 @@ namespace Backbone {
 
 class Recorder : public BaseBackbone {
 public:
-    Recorder(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer) {};
+    Recorder(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket) {};
     
     std::string getName() {return "Recorder";}
 
@@ -98,15 +98,17 @@ public:
     void initilize() override {
         // Load File here
         std::cout << "Sarting Recording with filename " << this->file << "\nand mode " << this->mode << std::endl;
-        m_manager->engineConnectedEvent().connect(std::bind(&Recorder::onEngineConnect, this));
-        m_manager->engineDisconnectedEvent().connect(std::bind(&Recorder::onEngineDisconnect, this));
+        // REPLACE
+        // m_manager->engineConnectedEvent().connect(std::bind(&Recorder::onEngineConnect, this));
+        // m_manager->engineDisconnectedEvent().connect(std::bind(&Recorder::onEngineDisconnect, this));
 
     }
 
     void start() override {
         std::cout << "START" << std::endl;
         if (mode == Mode::REPLAY) {
-            engineID = m_manager->getPhysicsEngine()->getID();
+            // REPLACE
+            // engineID = m_manager->getPhysicsEngine()->getID();
             std::cout << "Engine ID: " << engineID << std::endl;;
             m_input.open(this->file, std::ios::in | std::ios::binary);
             m_input_stream = std::make_unique<google::protobuf::io::IstreamInputStream>(&m_input);
@@ -149,19 +151,20 @@ public:
                     return ;
                 }
             };
-            m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
-            m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
-            m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
+            // REPLACE
+            // m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
+            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
         }
 
         InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
@@ -174,7 +177,8 @@ public:
         };
 
         std::cout << "Connecting " << std::endl;
-        m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
+        // REPLACE
+        // m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
 
         m_start_time = std::chrono::steady_clock::now();
         if (mode == Mode::REPLAY) {
@@ -199,61 +203,61 @@ public:
         }
     }
 
-    // Endpoint [VR/Enter]
-    void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
-        this->_route("VR/Enter", msg);
-    };
-    // Endpoint [VR/Exit]
-    void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
-        this->_route("VR/Exit", msg);
-    };
+    // // Endpoint [VR/Enter]
+    // void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    //     this->_route("VR/Enter", msg);
+    // };
+    // // Endpoint [VR/Exit]
+    // void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) override {
+    //     this->_route("VR/Exit", msg);
+    // };
 
-    // functions to set Poses of a model in the Simulation
-    // Endpoint [Pose/Set]
-    void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
-        this->_route("Pose/Set", msg);
-    };
+    // // functions to set Poses of a model in the Simulation
+    // // Endpoint [Pose/Set]
+    // void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
+    //     this->_route("Pose/Set", msg);
+    // };
 
-    // Endpoint [PoseArray/Set]
-    void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("PoseArray/Set", msg);
-    };
+    // // Endpoint [PoseArray/Set]
+    // void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    //     this->_route("PoseArray/Set", msg);
+    // };
 
-    // (optional) setting of Skeleton Poses in the Simulation
-    // Enpoint [Skeleton/Set]
-    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
-        this->_route("Skeleton/Set", msg);
-    };
+    // // (optional) setting of Skeleton Poses in the Simulation
+    // // Enpoint [Skeleton/Set]
+    // void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+    //     this->_route("Skeleton/Set", msg);
+    // };
 
-    // (optional) ability to create a model in the simulation
-    // Endpoint [Factory/Create]
-    void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
-        this->_route("Factory/Create", msg);
-    };
+    // // (optional) ability to create a model in the simulation
+    // // Endpoint [Factory/Create]
+    // void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
+    //     this->_route("Factory/Create", msg);
+    // };
 
-    // Enpoint [Hand/Set]
-    void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
-        this->_route("Hand/Set", msg);
-    };
+    // // Enpoint [Hand/Set]
+    // void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
+    //     this->_route("Hand/Set", msg);
+    // };
 
-    // Endpoint [Body/Set] decraped
-    void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("Body/Set", msg);
-    };
+    // // Endpoint [Body/Set] decraped
+    // void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+    //     this->_route("Body/Set", msg);
+    // };
 
-    // Endpoint [Physics/Joint/Create]
-    void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Create", msg);
-    };
+    // // Endpoint [Physics/Joint/Create]
+    // void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Physics/Joint/Create", msg);
+    // };
 
-    // Endpoint [Physics/Joint/Destroy]
-    void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Physics/Joint/Destroy", msg);
-    };
+    // // Endpoint [Physics/Joint/Destroy]
+    // void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Physics/Joint/Destroy", msg);
+    // };
 
-    void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
-        this->_route("Request", msg);
-    };
+    // void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+    //     this->_route("Request", msg);
+    // };
 
 private:
     
@@ -376,7 +380,9 @@ private:
             if (msg->clientid() == -1 && !engineRunning){
                 MsgPtr genericMsg = this->convertToMsg(msg);
                 // std::cout << "I am sending from engine" << std::endl;
-                if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
+
+                // REPLACE
+                // if (genericMsg) this->m_manager->send(engineID, genericMsg, msg->endpoint());
             }
             else {
                 if (msg->endpoint() == "Config") {
@@ -386,7 +392,9 @@ private:
                     msg->clientid(),
                     nullptr
                 );
-                m_manager->sendInternal(user,msg);
+                
+                // REPLACE
+                // m_manager->sendInternal(user,msg);
             }
 
 

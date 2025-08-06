@@ -105,6 +105,7 @@
         "fft": "cpp",
         "mprealsupport": "cpp",
         "nnls": "cpp",
-        "*.m": "cpp"
+        "*.m": "cpp",
+        "*.ref": "cpp"
     }
 }

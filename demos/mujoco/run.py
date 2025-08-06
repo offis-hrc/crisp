@@ -6,8 +6,8 @@ import subprocess
 import sys
 
 VISUALIZE = True
-WORLD = "multi_user_world.xml"
-# WORLD = "test.xml"
+# WORLD = "multi_user_world.xml"
+WORLD = "test.xml"
 
 root = pathlib.Path(__file__).absolute().parent.parent
 plugin_build = root / "plugin/build/libMJVRSimPlugin.so"  # Replace with the actual source path

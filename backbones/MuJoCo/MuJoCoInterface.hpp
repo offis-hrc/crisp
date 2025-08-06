@@ -21,7 +21,7 @@ typedef rocket::signal<void(RouterMessagePtr)> MujocoEventSignal;
 class MuJoCoInterface : public BaseBackbone {
 public:
 
-    MuJoCoInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
+    MuJoCoInterface(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket) {};
 
     std::string getName() override {return "MuJoCo";}
 
@@ -33,11 +33,11 @@ public:
         socket->setOnClientMessageCallback([this](std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
             // Route the message to the appropriate function based on its type
             if (msg->type == ix::WebSocketMessageType::Open) {
-                onOpenMessage(connectionState, webSocket, msg);
+                onMuJoCoOpenMessage(connectionState, webSocket, msg);
             } else if (msg->type == ix::WebSocketMessageType::Message) {
-                onTextMessage(connectionState, webSocket, msg);
+                onMuJoCoTextMessage(connectionState, webSocket, msg);
             } else if (msg->type == ix::WebSocketMessageType::Close) {
-                onCloseMessage(connectionState, webSocket, msg);
+                onMuJoCoCloseMessage(connectionState, webSocket, msg);
             }
         });
 
@@ -65,17 +65,6 @@ public:
         this->endpointEvents["CollisionAvg/Ended"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
 
         
-        InternalModifieCallback sceneChange = [&] (const std::string& endpoint, MsgPtr msg) {
-            if (!msg) {return;}
-            this->onChangeScene(nullptr, std::static_pointer_cast<Request>(msg));
-            return;
-        };
-        m_manager->connectInternal(this->getID(),"Scene/Change",sceneChange);
-
-        // this->endpointEvents["Collision/Change"].connect([this](RouterMessagePtr msg){this->forwardMessage<CollisionArray>(msg);});
-
-        // this->endpointEvents["Hand/Get"].connect([this](RouterMessagePtr msg){this->forwardMessage(msg);});
-
         socket->start();
     }
 
@@ -88,8 +77,8 @@ public:
 
 private:
 
-
-    void onTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
+    // == Message Receiver from MuJoCo Simulation ==
+    void onMuJoCoTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
         if (!protobufMsg->ParseFromString(msg->str)) {
             warn("Error reading message");
@@ -100,20 +89,17 @@ private:
         auto iter = endpointEvents.find(protobufMsg->endpoint());
         if (iter != endpointEvents.end()){
             iter->second(protobufMsg);
-        }
-        // endpointEvents[protobufMsg->endpoint()](protobufMsg);
-
-    
+        }    
     }
     
-    void onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
+    void onMuJoCoOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         info("connection established");
-        m_manager->engineConnectedEvent()();
+        publish_Engine_Open_Connection();
     }
 
-    void onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
+    void onMuJoCoCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg){
         info("connection closed");
-        m_manager->engineDisconnectedEvent()();
+        publish_Engine_Close_Connection();
     }
 
     void onLogMessage(RouterMessagePtr msg){
@@ -122,13 +108,11 @@ private:
         info(data->ask());
     }
 
+    // ======
+
     // =========================
     // Outgoing
     // =========================
-
-    // TODO Backbone functions can basicaly be ignored, as we already get the 
-    // message in the correcty type, we can just use _socket->send() directly,
-    // except for
 
     template <typename Msg>
     void forwardMessage(RouterMessagePtr msg) {
@@ -160,7 +144,7 @@ private:
                     data->mutable_poses(i)->set_name(name);
                 }
             }
-            publishPoseArrayUpdate(data);
+            publish_PoseArray_Get(data);
         }
 
     }
@@ -172,19 +156,9 @@ private:
             for (int i=0; i < data->state_size(); i++){
                 int id = data->state(i).userid();
                 data->mutable_state(i)->set_userid(repr2client[id]);
-                // backwards mujoco client id to crisp user id 
-                // (neccessary due to fixed names and the ability for spectators) 
-                // for (int idx = 0; idx < client2repr.size(); idx++){
-                //     if (client2repr[idx] == id){
-                //         data->mutable_state(i)->set_userid(idx);
-                //         break;
-                //     }
-                // }
-
-
             }
 
-            publishGenerelHandUpdate(data);
+            publish_Hand_Get(data);
         }
     }
 
@@ -193,20 +167,9 @@ private:
 
         
         if (data->ParseFromString(msg->data())){
-            // publishGenerelHandUpdate(data);
             int id = data->userid();
             data->set_userid(repr2client[id]);
-            // data->set_userid(-1);
-            // backwards mujoco client id to crisp user id 
-            // (neccessary due to fixed names and the ability for spectators) 
-            // for (int idx = 0; idx < client2repr.size(); idx++){
-            //     if (client2repr[idx] == id){
-            //         data->set_userid(idx);
-            //         break;
-            //     }
-            // }
-
-            publishLeftHandUpdate(data);
+            publish_Hand_Left_Get(data);
         }
     }
 
@@ -215,16 +178,7 @@ private:
         if (data->ParseFromString(msg->data())){
             int id = data->userid();
             data->set_userid(repr2client[id]);
-            // data->set_userid(-1);
-            // backwards mujoco client id to crisp user id 
-            // (neccessary due to fixed names and the ability for spectators) 
-            // for (int idx = 0; idx < client2repr.size(); idx++){
-            //     if (client2repr[idx] == id){
-            //         data->set_userid(idx);
-            //         break;
-            //     }
-            // }
-            publishRightHandUpdate(data);
+            publish_Hand_Right_Get(data);
         }
     }
 
@@ -235,11 +189,10 @@ private:
                 recursive_set_name(data->mutable_models(i));
             }
             
-            this->publishSceneUpdate(data); 
+            // std::cout << "Scene Data" << std::endl;
+            this->publish_Scene_Get(data); 
             
         }
-
-
     }
 
     void recursive_set_name(vrsim::msgs::ModelMsg* msg){
@@ -262,7 +215,7 @@ private:
     // Ingoing
     // =========================
 
-    void userEnterVRCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
+    void receive_VR_Enter(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
         if (!user || user->inVR) {return;}
         std::string msgData;
 
@@ -304,9 +257,16 @@ private:
 
         user->inVR = true;
         user->active = true;
+
+        // publish cashed scene message
+        if (lastScene){publish_Scene_Get(lastScene);}
     }
 
-    void userExitVRCallback(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
+    void receive_Client_Close_Connection(UserConfigPtr user) override {
+        receive_VR_Exit(user , std::make_shared<Request>());
+    }
+
+    void receive_VR_Exit(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
         if (!user || !user->inVR){return;}
         std::string msgData;
         int id = user->ID;
@@ -337,23 +297,22 @@ private:
 
     }
 
-    void onChangeScene(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
-        RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();
-        std::string msgData;
-        msg->SerializeToString(&msgData);
-        outMsg->set_endpoint("Scene/Change");
-        outMsg->set_data(msgData);
+    // void receive_Scene_Change(UserConfigPtr user, std::shared_ptr<Request> msg) override { 
+    //     RouterMessagePtr outMsg = std::make_shared<vrsim::msgs::Router>();
+    //     std::string msgData;
+    //     msg->SerializeToString(&msgData);
+    //     outMsg->set_endpoint("Scene/Change");
+    //     outMsg->set_data(msgData);
 
-        std::string outData;
-        outMsg->SerializeToString(&outData);
+    //     std::string outData;
+    //     outMsg->SerializeToString(&outData);
 
+    //     for (auto s : socket->getClients()){
+    //         s->sendBinary(outData);
+    //     }        
+    // }
 
-        for (auto s : socket->getClients()){
-            s->sendBinary(outData);
-        }        
-    }
-
-    void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
+    void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) override {        
         
         // doesnt have hands
         int id = user->ID;
@@ -377,7 +336,7 @@ private:
         }
     }    
 
-    void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+    void receive_Skeleton_Set(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
         // vrsim as mopdel name signifies that it is from a controller or body representation
         int id = user->ID;
         if (id >= client2repr.size() || !user || !msg) {return;}

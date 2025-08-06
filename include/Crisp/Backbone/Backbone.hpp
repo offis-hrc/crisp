@@ -13,8 +13,9 @@
 #include "Scene.pb.h"
 #include "Model.pb.h"
 #include "HandState.pb.h"
+#include "Time.pb.h"
 
-#include "Crisp/Backbone/BackboneManager.hpp"
+// #include "Crisp/Backbone/BackboneManager.hpp"
 
 #include "Crisp/Common/Logging.hpp"
 
@@ -31,7 +32,7 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     /** 
      * \internal
     */
-    BaseBackbone(std::shared_ptr<FileServer> fileServer) : m_fileServer(fileServer){}
+    BaseBackbone(std::shared_ptr<FileServer> fileServer, std::shared_ptr<WebSocketWrapper> socket) : m_fileServer(fileServer) , m_socket(socket) {}
     virtual ~BaseBackbone() {
         std::cout << "BaseBackbone destroyed: " << this << std::endl;
     }
@@ -48,7 +49,7 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     /** \internal
     * utilized when registering to pass the manager pointer to the Backbone
     */
-    void setManager(BackboneManager* manager);
+    // void setManager(BackboneManager* manager);
     
     /** \internal
     * when registering the manager sets the unique id for this Backbone  
@@ -70,14 +71,14 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      * \param endpoint the endpoint on which to connect to
      * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
      */
-    void connectInternalPhysics(std::string endpoint, InternalModifieCallback cb);
+    // void connectInternalPhysics(std::string endpoint, InternalModifieCallback cb);
     
     /**
      * \brief Wrappes the internal connection logic and connects a callback to the any Backbone -> client message on that endpoint
      * \param endpoint the endpoint on which to connect to
      * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
      */
-    void connectInternal(std::string endpoint, InternalModifieCallback cb);
+    // void connectInternal(std::string endpoint, InternalModifieCallback cb);
 
 
 
@@ -86,44 +87,23 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      * \param user Pointer to the target user's configuration.
      * \param message Shared pointer to the RouterMessage.
      */
-    void send(UserConfigPtr user, RouterMessagePtr message);
+    // void send(UserConfigPtr user, RouterMessagePtr message) {
+    //     m_socket->send(this->getID(),user, message, endpoint);
+    // }
 
     /**
      * \brief Sends a routed message to a user identified by ID.
      * \param userId ID of the target user.
      * \param message Shared pointer to the RouterMessage.
      */
-    void send(const int userId, RouterMessagePtr message);
+    // void send(const int userId, RouterMessagePtr message) {
+    //     m_socket->send(this->getID(),m_socket->getUser(userId), message, endpoint);
+    // }
     
     
-    /**
-     * \brief Sends a protobuf message to a specific user ID with an explicit endpoint.
-     * \param user  Pointer to the target user's configuration.
-     * \param message Protobuf message to be sent.
-     * \param endpoint Endpoint used to route the message.
-     */
-    void send(UserConfigPtr user, MsgPtr message, std::string endpoint);
-
-    /**
-     * \brief Sends a protobuf message to a specific user ID with an explicit endpoint.
-     * \param userId ID of the target user.
-     * \param message Protobuf message to be sent.
-     * \param endpoint Endpoint used to route the message.
-     */
-    void send(const int userId, MsgPtr message, std::string endpoint);
-
-    /**
-     * \brief Sends a routed message to all connected clients.
-     * \param message RouterMessage containing the encoded endpoint.
-     */
-    void send(RouterMessagePtr message);
-    
-    /**
-     * \brief Sends a protobuf message to all connected clients via a specific endpoint.
-     * \param message Message to be sent.
-     * \param endpoint Endpoint used to route the message.
-    */
-    void send(MsgPtr message, std::string endpoint);
+    void send(MsgPtr message, std::string endpoint) {
+        m_socket->send(this->getID(),nullptr, message, endpoint);
+    }
 
     // -----------------------
     // interface of functions to overwrite
@@ -152,100 +132,142 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      */
     virtual bool isConnected() = 0;
 
-
-    // === Callback interface functions ===
+    // === New Callback interface functions ===
     // These are routed message handlers for specific websocket endpoints.
 
-    /**
-     * \brief Endpoint [VR/Enter]
-     * Called when a user enters VR.
-     */
-    virtual void userEnterVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg){};// = 0;
     
-/**
-     * \brief Endpoint [VR/Exit]
-     * Called when a user exits VR.
-     */
-    virtual void userExitVRCallback(UserConfigPtr config, std::shared_ptr<Request> msg) {};
+    // << Special Internal Functions>>
+    // receive_Client_Open_Connection
+    // receive_Client_Close_Connection
+    // receive_Engine_Open_Connection
+    // receive_Engine_Close_Connection
+    // pubhlish_Engine_Open_Connection
+    // pubhlish_Engine_Close_Connection
 
-    /**
-     * \brief Triggered when a user's configuration changes.
-     */
-    virtual void userConfigChangeCallback(UserConfigPtr oldConfig, UserConfigPtr newConfig) {};
+    // << Endpoints >>
+    //  -- Ingoing --
+    // - VR/Enter
+    // - VR/Exit
+    // (- Scene/Change)
+    // - Pose/Set
+    // - PoseArray/Set
+    // - Skeleton/Set
+    // - Factory/Create
+    // - Hand/Set
+    // - Body/Set
+    // (- Physics/Joint/Create)
+    // (- Physics/Joint/Destroy)
 
-    /**
-     * \brief Triggered when a user requests a scene change.
-     */
-    virtual void onChangeScene(UserConfigPtr user, std::shared_ptr<Request> msg) {};
+    //  -- Outgoing --
+    // - Time
+    // - Scene/Get
+    // (- Scene/Change)
+    // - Pose/Get
+    // - PoseArray/Get
+    // - Hand/Get
+    // - Hand/Right/Get
+    // - Hand/Left/Get
+    // - Skeleton/Get
+    // - "Collision/Started"
+    // - "Collision/Update"
+    // - "Collision/Ended"
+    // - "CollisionAvg/Started"
+    // - "CollisionAvg/Update"
+    // - "CollisionAvg/Ended"
 
-    /**
-     * \brief Endpoint [Pose/Set]
-     * Called when a pose message is received.
-     */
-    virtual void setPose(UserConfigPtr user, std::shared_ptr<Pose> msg) {};
 
-    /**
-     * \brief Endpoint [PoseArray/Set]
-     * Called when an array of poses is received.
-     */
-    virtual void setPoseArray(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {};
+    // -- Special --
+    virtual void receive_Client_Open_Connection(UserConfigPtr config) {}
+    virtual void receive_Client_Close_Connection(UserConfigPtr config) {}
+    virtual void receive_Engine_Open_Connection() {}
+    virtual void receive_Engine_Close_Connection() {}
+    void publish_Engine_Open_Connection() {m_socket->setEngineConnected();}
+    void publish_Engine_Close_Connection() {m_socket->setEngineDisconnected();}
 
-    /**
-     * \brief Endpoint [Skeleton/Set]
-     * Called when a skeleton pose is received.
-     */
-    virtual void setSkeletonPose(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) {};
+    // -- Ingoing --
+    virtual void receive_VR_Enter(UserConfigPtr user, std::shared_ptr<Request> msg) {}
+    virtual void receive_VR_Exit(UserConfigPtr user, std::shared_ptr<Request> msg) {}
+    virtual void receive_Pose_Set(UserConfigPtr user, std::shared_ptr<Pose> msg) {}
+    virtual void receive_PoseArray_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
+    virtual void receive_Skeleton_Set(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) {}
+    virtual void receive_Factory_Create(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) {}
+    virtual void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+    virtual void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
+    
+    // -- Outgoing --
+    virtual void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg) {}
+    virtual void receive_Scene_Get(UserConfigPtr user, std::shared_ptr<Scene> msg) {}
+    virtual void receive_Pose_Get(UserConfigPtr user, std::shared_ptr<Pose> msg) {}
+    virtual void receive_PoseArray_Get(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
+    virtual void receive_Hand_Get(UserConfigPtr user, std::shared_ptr<HandStateArray> msg) {}
+    virtual void receive_Hand_Left_Get(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+    virtual void receive_Hand_Right_Get(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+    virtual void receive_Skeleton_Get(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) {}
+    virtual void receive_Collision_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+    virtual void receive_Collision_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+    virtual void receive_Collision_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+    virtual void receive_CollisionAvg_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+    virtual void receive_CollisionAvg_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+    virtual void receive_CollisionAvg_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
 
-    /**
-     * \brief Endpoint [Factory/Create]
-     * Called when a new model should be created in the simulation.
-     */
-    virtual void createModelCallback(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) {};
+    void publish_Time(std::shared_ptr<Time> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Time");
+    }
+    void publish_Scene_Get(std::shared_ptr<Scene> msg, UserConfigPtr user = nullptr) {
+        lastScene = msg;
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Scene/Get");
+    }
+    void publish_Pose_Get(std::shared_ptr<Pose> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Pose/Get");
+    }
+    void publish_PoseArray_Get(std::shared_ptr<PoseArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "PoseArray/Get");
+    }
+    void publish_Hand_Get(std::shared_ptr<HandStateArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Hand/Get");
+    }
+    void publish_Hand_Left_Get(std::shared_ptr<HandState> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Hand/Left/Get");
+    }
+    void publish_Hand_Right_Get(std::shared_ptr<HandState> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Hand/Right/Get");
+    }
+    void publish_Skeleton_Get(std::shared_ptr<SkeletonPose> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Skeleton/Get");
+    }
+    void publish_Collision_Started(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Collision/Start");
+    }
+    void publish_Collision_Update(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Collision/Update");
+    }
+    void publish_Collision_End(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "Collision/End");
+    }
+    void publish_CollisionAvg_Started(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "CollisionAvg/Start");
+    }
+    void publish_CollisionAvg_Update(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "CollisionAvg/Update");
+    }
+    void publish_CollisionAvg_End(std::shared_ptr<CollisionArray> msg, UserConfigPtr user = nullptr) {
+        MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
+        m_socket->send(this->getID(), user, cmsg, "CollisionAvg/End");
+    }
 
-    /**
-     * \brief Endpoint [Hand/Set]
-     * Called when a hand state is received.
-     */
-    virtual void setHandStateCallback(UserConfigPtr user, std::shared_ptr<HandState> msg) {};
-
-    /**
-     * \brief Endpoint [Body/Set]
-     * Called when a full body pose array is received.
-     */
-    virtual void setBodyStateCallback(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {};
-
-    /**
-     * \brief Endpoint [Physics/Joint/Create]
-     * Called to create a physics joint between entities.
-     */
-    virtual void createJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) {};
-
-    /**
-     * \brief Endpoint [Physics/Joint/Destroy]
-     * Called to destroy a physics joint between entities.
-     */
-    virtual void destroyJointCallback(UserConfigPtr user, std::shared_ptr<Request> msg) {};
-
-    /**
-     * \brief Callback for generic request-type messages not tied to a specific endpoint.
-     */
-    virtual void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg) {};
-
-    /**
-     * \brief Callback for generic RouterMessages not handled by another specific endpoint.
-     */
-    virtual void genericMsgCallback(UserConfigPtr user, RouterMessagePtr msg) {};
-
-    /**
-     * \brief Called when a new client connection is opened.
-     *        By default, sends the last known scene via Endpoint [Scene/Get].
-     */
-    virtual void clientOpenConnectionCallback(UserConfigPtr config) {};
-
-    /**
-     * \brief Called when a client connection is closed.
-     */
-    virtual void clientCloseConnectionCallback(UserConfigPtr config) {};
 
 protected:
     // === Publish helpers ===
@@ -257,47 +279,6 @@ protected:
 
     void error(const std::string_view& message) {Log::error(this->getName(), message);}
 
-    /**
-     * \brief Endpoint [Scene/Get]
-     * Publishes a scene update to all clients.
-     */
-    void publishSceneUpdate(std::shared_ptr<Scene> msg);
-
-    /**
-     * \brief Endpoint [Pose/Get]
-     * Publishes a pose update.
-     */
-    void publishPoseUpdate(std::shared_ptr<Pose> msg);
-
-    /**
-     * \brief Endpoint [PoseArray/Get]
-     * Publishes a pose array update.
-     */
-    void publishPoseArrayUpdate(std::shared_ptr<PoseArray> msg);
-
-    /**
-     * \brief Endpoint [Hand/Get]
-     * Publishes a generic hand state update. Optionally scoped to the local user.
-     */
-    void publishGenerelHandUpdate(std::shared_ptr<HandStateArray> msg);
-
-    /**
-     * \brief Endpoint [Hand/Right/Get]
-     * Publishes a right-hand state update. Optionally scoped to the local user.
-     */
-    void publishRightHandUpdate(std::shared_ptr<HandState> msg, bool local = true);
-
-    /**
-     * \brief Endpoint [Hand/Left/Get]
-     * Publishes a left-hand state update. Optionally scoped to the local user.
-     */
-    void publishLeftHandUpdate(std::shared_ptr<HandState> msg, bool local = true);
-
-    /**
-     * \brief Endpoint [Skeleton/Get]
-     * Publishes a skeleton pose update.
-     */
-    void publishSkeletonUpdate(std::shared_ptr<SkeletonPose> msg);
     // ================
     // Internal Parameters
     // ================
@@ -306,43 +287,8 @@ protected:
     bool is_physics_engine = false;
 
     std::shared_ptr<FileServer> m_fileServer;
-    BackboneManager* m_manager = nullptr;
-    std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_connections;
-    std::vector<std::pair<std::string,InternalModifieCallback>> m_internal_physics_connections;
-
+    std::shared_ptr<WebSocketWrapper> m_socket;
     std::shared_ptr<Scene> lastScene;
-
-    template<typename MessageType, typename ClassType>
-    static EventCallback createMessageSerializer(void (ClassType::*method)(UserConfigPtr, std::shared_ptr<MessageType>), ClassType* instance) {
-        // std::string name = typeid(ClassType).name();
-        return [method, instance](UserConfigPtr user, std::shared_ptr<vrsim::msgs::Router> msg) {
-            
-            // const std::type_info& info = typeid(instance);
-
-            if (!instance) {
-                std::cerr << "invalid instance" << std::endl;
-                return; 
-            }
-            std::shared_ptr<MessageType> data = std::make_shared<MessageType>();
-            if (msg && data->ParseFromString(msg->data())) {
-                (instance->*method)(user, data);
-            } else {
-                std::cerr << "Failed to parse message data into the specified type." << std::endl;
-            }
-        };
-    }
-
-    template <typename MsgType, typename ClassType>
-    static InternalModifieCallback createInternalSub(void (ClassType::*method)(const std::string&, std::shared_ptr<MsgType>), ClassType* instance) {
-        return [method, instance] (const std::string& endpoint, MsgPtr msg)  {
-            if (!msg) {return;}
-            std::shared_ptr<MsgType> cmsg;
-            cmsg = std::static_pointer_cast<MsgType>(msg);
-            (instance->*method)(endpoint, cmsg);
-            return;
-        };
-    }
-
 
 };
 }

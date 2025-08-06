@@ -2,7 +2,7 @@
 
 #include <chrono>
 #include <memory>
-#include "Crisp/Backbone/BackboneManager.hpp"
+// #include "Crisp/Backbone/BackboneManager.hpp"
 #include "Crisp/Common/Logging.hpp"
 #include <atomic>
 #include "Time.pb.h"
@@ -12,36 +12,45 @@ using namespace vrsim::msgs;
 
 using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
 
+// TODO rework Time
 struct Timer {
 
     Timer() {
         start_time = steady_clock::now();
     }
 
-    void initilize(std::shared_ptr<Backbone::BackboneManager> manager){
-        // this->manager = manager;
-        InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
-            std::shared_ptr<Time> timeMsg = std::static_pointer_cast<Time>(msg);
-            this->lastSimTime = timeMsg->time();
-            if (this->startSimTime == 0) {
-                this->startSimTime = this->lastSimTime;
-            }
-        };
-        manager->connectInternalPhysics(-1,"Time", timeCb);
+    // void initilize(std::shared_ptr<Backbone::BackboneManager> manager){
+    //     // this->manager = manager;
+    //     InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
+    //         std::shared_ptr<Time> timeMsg = std::static_pointer_cast<Time>(msg);
+    //         this->lastSimTime = timeMsg->time();
+    //         if (this->startSimTime == 0) {
+    //             this->startSimTime = this->lastSimTime;
+    //         }
+    //     };
+    //     manager->connectInternalPhysics(-1,"Time", timeCb);
 
-        std::function<void()> onConnect = [&](){
-            Log::info("Timer", "Engine connected");
-            this->connected = true;
-        };
+    //     std::function<void()> onConnect = [&](){
+    //         Log::info("Timer", "Engine connected");
+    //         this->connected = true;
+    //     };
 
-        std::function<void()> onDisconnect = [&](){
-            Log::info("Timer", "Engine connected");
-            this->connected = true;
-        };
+    //     std::function<void()> onDisconnect = [&](){
+    //         Log::info("Timer", "Engine connected");
+    //         this->connected = true;
+    //     };
 
-        manager->engineConnectedEvent().connect(onConnect);
-        manager->engineDisconnectedEvent().connect(onDisconnect);
+    //     manager->engineConnectedEvent().connect(onConnect);
+    //     manager->engineDisconnectedEvent().connect(onDisconnect);
 
+    // }
+
+    static void SetTime(uint64_t t){
+        std::shared_ptr<Timer> instance = Timer::Get();
+        instance->lastSimTime = t;
+        if (instance->startSimTime == 0) {
+            instance->startSimTime = instance->lastSimTime;
+        }
     }
 
     static const std::shared_ptr<Timer> Get() {
@@ -88,9 +97,8 @@ struct Timer {
         t->startSimTime = start;
     }
 
-private:
     std::atomic_bool connected = false;
-    // std::shared_ptr<Backbone::BackboneManager> manager;
+private:
 
     // Sim Time handeling
     uint64_t lastSimTime;

@@ -79,7 +79,7 @@ func _physics_process(delta: float) -> void:
 	#set_transform(transform.interpolate_with(target_pose,delta*FOLLOW_SPEED))
 	
 	# no interpolation as hands wherem oving slowly
-	set_transform(target_pose)
+	set_global_transform(target_pose)
 	
 	var ghost_dist := global_position.distance_to(ghost_model.global_position)
 	
@@ -88,7 +88,7 @@ func _physics_process(delta: float) -> void:
 		#t = now
 		#Debugger.log("Hand Dist: "+ str(ghost_dist))
 		
-	if ghost_dist < 0.03:
+	if ghost_dist < 0.1:
 		ghost_mesh.visible = false
 	else:
 		ghost_mesh.visible = true

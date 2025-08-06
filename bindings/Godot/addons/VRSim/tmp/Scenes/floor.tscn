@@ -1,4 +1,4 @@
-[gd_scene load_steps=5 format=3 uid="uid://bjuwmq3irsnm"]
+[gd_scene load_steps=6 format=3 uid="uid://bjuwmq3irsnm"]
 
 [ext_resource type="Texture2D" uid="uid://bnpq1v7s5cqbl" path="res://addons/VRSim/tmp/Models/Seamless-Wood-Texture-3.jpg" id="1_24r0m"]
 [ext_resource type="Material" uid="uid://dxt0ybxrrf4my" path="res://addons/VRSim/assets/materials/default.tres" id="2_betu6"]
@@ -11,6 +11,9 @@ albedo_texture = ExtResource("1_24r0m")
 material = ExtResource("2_betu6")
 size = Vector2(20, 20)
 
+[sub_resource type="BoxShape3D" id="BoxShape3D_3yjtf"]
+size = Vector3(20, 0.05, 20)
+
 [node name="floor" type="StaticBody3D"]
 transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 0)
 
@@ -20,3 +23,7 @@ transform = Transform3D(1, 0, 0, 0, -4.37114e-08, 1, 0, -1, -4.37114e-08, 0, 0, 
 transform = Transform3D(1, 0, 0, 0, 0.00159617, -0.999999, 0, 0.999999, 0.00159617, 0, 0, 0)
 material_override = SubResource("StandardMaterial3D_sf8sb")
 mesh = SubResource("PlaneMesh_uy4w6")
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 0.00159617, -0.999999, 0, 0.999999, 0.00159617, 0, 0, 0)
+shape = SubResource("BoxShape3D_3yjtf")

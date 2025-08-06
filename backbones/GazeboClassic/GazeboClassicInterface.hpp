@@ -45,7 +45,7 @@ namespace Backbone {
 class GazeboClassicInterface : public BaseBackbone {
 public:
 
-    GazeboClassicInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
+    GazeboClassicInterface(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket){};
 
     std::string getName() {return "Gazebo-Classic";}
 

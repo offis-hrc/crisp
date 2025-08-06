@@ -53,7 +53,7 @@ void cb(const google::protobuf::Message &_msg,
 class GZSimInterface : public BaseBackbone {
 public:
 
-    GZSimInterface(std::shared_ptr<FileServer> fileServer) : BaseBackbone(fileServer){};
+    GZSimInterface(std::shared_ptr<FileServer> fileServer , std::shared_ptr<WebSocketWrapper> socket) : BaseBackbone(fileServer, socket) {};
 
     std::string getName() {return "GZSim";}
 

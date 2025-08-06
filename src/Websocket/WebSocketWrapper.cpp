@@ -14,8 +14,40 @@
 #include "Collision.pb.h"
 
 #include "Crisp/Common/Logging.hpp"
+#include "Crisp/Common/Time.hpp"
+#include "Crisp/Backbone/Backbone.hpp"
 
 using json = nlohmann::json;
+
+WebSocketWrapper::FactoryMap WebSocketWrapper::messageFactoryMap  = {
+        // Outgoing
+        {"Scene/Get", [](){ return std::make_shared<Scene>(); }},
+        {"Scene/Change", [](){ return std::make_shared<Request>(); }},
+        {"Pose/Get", [](){ return std::make_shared<Pose>(); }},
+        {"PoseArray/Get", [](){ return std::make_shared<PoseArray>(); }},
+        {"Collision/Update", [](){ return std::make_shared<CollisionArray>(); }},
+        {"Collision/Started", [](){ return std::make_shared<CollisionArray>(); }},
+        {"Collision/Ended", [](){ return std::make_shared<CollisionArray>(); }},
+        {"CollisionAvg/Update", [](){ return std::make_shared<CollisionArray>(); }},
+        {"CollisionAvg/Started", [](){ return std::make_shared<CollisionArray>(); }},
+        {"CollisionAvg/Ended", [](){ return std::make_shared<CollisionArray>(); }},
+        {"Hand/Get", [](){ return std::make_shared<HandStateArray>(); }},
+        {"Hand/Left/Get", [](){ return std::make_shared<HandState>(); }},
+        {"Hand/Right/Get", [](){ return std::make_shared<HandState>(); }},
+        {"Skeleton/Get", [](){ return std::make_shared<SkeletonPose>(); }},
+        {"Info", [](){ return std::make_shared<Response>(); }},
+        // Ingoing
+        {"VR/Enter", [](){ return std::make_shared<Request>(); }},
+        {"VR/Exit", [](){ return std::make_shared<Request>(); }},
+        {"Scene/Set", [](){ return std::make_shared<Scene>(); }},
+        {"Scene/Change", [](){ return std::make_shared<Request>(); }},
+        {"Pose/Set", [](){ return std::make_shared<Pose>(); }},
+        {"PoseArray/Set", [](){ return std::make_shared<PoseArray>(); }},
+        {"Body/Set", [](){ return std::make_shared<PoseArray>(); }},
+        {"Hand/Set", [](){ return std::make_shared<HandState>(); }},
+        {"Skeleton/Set", [](){ return std::make_shared<SkeletonPose>(); }},
+        {"Request", [](){ return std::make_shared<Request>(); }},
+    };    
 
 unsigned constexpr const_hash(char const *input) {
     return *input ?
@@ -27,19 +59,8 @@ using namespace vrsim::msgs;
 
 WebSocketWrapper::WebSocketWrapper(int port) : socket(port, "0.0.0.0") {
     LOG_INFO("Websocket Server hosted on 0.0.0.0:" + std::to_string(port));
-    // socket.setOnClientMessageCallback([this](std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
-    //     // Route the message to the appropriate function based on its type
-    //     if (msg->type == ix::WebSocketMessageType::Open) {
-    //         onOpenMessage(connectionState, webSocket, msg);
-    //     } else if (msg->type == ix::WebSocketMessageType::Message) {
-    //         onTextMessage(connectionState, webSocket, msg);
-    //     } else if (msg->type == ix::WebSocketMessageType::Close) {
-    //         onCloseMessage(connectionState, webSocket, msg);
-    //     }
-    //     else if (msg->type == ix::WebSocketMessageType::Error) {
-    //         std::cerr << "[ERROR] " << msg->str << std::endl;
-    //     }
-    // });
+
+    jsonOptions.ignore_unknown_fields = true;
 
     socket.setOnConnectionCallback([this](std::weak_ptr<ix::WebSocket> webSocket, std::shared_ptr<ix::ConnectionState> c) {
         // LOG_INFO("Connection event <" + c->getRemoteIp() + ">" + " ID " + c->getId());
@@ -85,387 +106,90 @@ void WebSocketWrapper::update(){
     }
 }
 
-void WebSocketWrapper::send(UserConfigPtr user, RouterMessagePtr message){
-    if (!message) {
-        LOG_ERROR("got nullptr message");
-        return;
-    };
-    if (!try_send(user, message)){
+#define INTERNAL_ENDPOINT_ROUTER(ENDPOINT,MSG_TYPE, FUNCTION) \
+else if (endpoint == ENDPOINT) { \
+    std::shared_ptr<MSG_TYPE> cmsg = std::static_pointer_cast<MSG_TYPE>(message); \
+    for (auto bb : m_backbones) { \
+        if (bb->getID() == sender) {continue;} \
+        bb->FUNCTION(config, cmsg); \
+    } \
+} \
 
+
+void WebSocketWrapper::send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint) {
+
+    
+    if (endpoint == "Time") {
+        std::shared_ptr<Time> cmsg = std::static_pointer_cast<Time>(message);
+        Timer::Get()->SetTime(cmsg->time());
+        // std::cout << "Time received " << cmsg->time() << std::endl;
+        for (auto bb : m_backbones) {
+            if (bb->getID() == sender) {continue;}
+            bb->receive_Time(config, cmsg);
+        } 
     }
+    // INTERNAL_ENDPOINT_ROUTER("Time"                 , Time,           receive_Time);
+    INTERNAL_ENDPOINT_ROUTER("Scene/Get"            , Scene,          receive_Scene_Get)
+    INTERNAL_ENDPOINT_ROUTER("Pose/Get"             , Pose,           receive_Pose_Get)
+    INTERNAL_ENDPOINT_ROUTER("PoseArray/Get"        , PoseArray,      receive_PoseArray_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Get"             , HandStateArray, receive_Hand_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Right/Get"       , HandState,      receive_Hand_Left_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Left/Get"        , HandState,      receive_Hand_Right_Get)
+    INTERNAL_ENDPOINT_ROUTER("Skeleton/Get"         , SkeletonPose,   receive_Skeleton_Get)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Started"    , CollisionArray, receive_Collision_Started)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Update"     , CollisionArray, receive_Collision_Update)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Ended"      , CollisionArray, receive_Collision_End)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Started" , CollisionArray, receive_CollisionAvg_Started)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Update"  , CollisionArray, receive_CollisionAvg_Update)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Ended"   , CollisionArray, receive_CollisionAvg_End)
+
+        
+    // message was blocked by internal callback
+    if (!message){return;}
+
+    RouterMessagePtr outMsg = std::make_shared<Router>();
+    std::string data;
+    message->SerializeToString(&data);
+    outMsg->set_data(data);
+    outMsg->set_endpoint(endpoint);
+    if (config==nullptr) {
+        this->try_send(outMsg);
+    }
+    else {
+        this->try_send(config, outMsg);
+    }
+
 }
 
-void WebSocketWrapper::send(const int userId, RouterMessagePtr message){
-    if (!message) {
-        LOG_ERROR("got nullptr message");
-        return;
-    };
-    if (!try_send(userId, message)){
+MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msgString) {
 
-    }
+    google::protobuf::util::JsonParseOptions options;
+    options.ignore_unknown_fields = true;
+
+    json j = json::parse(msgString);
+
+    std::string dataString = j["data"].dump();
+
+    MsgPtr msg = messageFactoryMap[endpoint]();
+    google::protobuf::util::JsonStringToMessage(dataString, msg.get(), options);
+    return msg;
+
 }
-
-// TODO send pending messages loop
 
 std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
     std::string endpoint = protobufMsg->endpoint();
     std::string output;
     std::string endpoint_str = "\"endpoint\":\"" + endpoint +"\",";
-    if (endpoint == "Scene/Get") {
-        std::shared_ptr<Scene> msg = std::make_shared<Scene>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Scene/Change") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Pose/Get") {
-        std::shared_ptr<Pose> msg = std::make_shared<Pose>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "PoseArray/Get") {
-        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Collision/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Collision/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Collision/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "CollisionAvg/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "CollisionAvg/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "CollisionAvg/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Hand/Get") {
-        std::shared_ptr<HandStateArray> msg = std::make_shared<HandStateArray>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Hand/Left/Get") {
-        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Hand/Right/Get") {
-        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Skeleton/Get") {
-        std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else if (endpoint == "Info") {
-        std::shared_ptr<Response> msg = std::make_shared<Response>();
-        msg->ParseFromString(protobufMsg->data());
-        google::protobuf::util::JsonPrintOptions options;
-        options.always_print_primitive_fields = true;
-        google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    }
-    else {
-        LOG_ERROR(endpoint + " cant be turned to json");
-        return "";
-
-    }
+    MsgPtr msg = messageFactoryMap[endpoint]();
+    msg->ParseFromString(protobufMsg->data());
+    google::protobuf::util::JsonPrintOptions options;
+    options.always_print_primitive_fields = true;
+    google::protobuf::util::MessageToJsonString(*msg,&output,options);
     output.insert(1,endpoint_str);
     return output;
 }
 
-
-// TODO unneccessary back and forth conversion since the msg serializer is build like this
-// might be an easiery workaround
-RouterMessagePtr WebSocketWrapper::JsonToMessage(std::string msg) {
-    
-    RouterMessagePtr outMsg = std::make_shared<Router>();
-
-    google::protobuf::util::JsonParseOptions options;
-    options.ignore_unknown_fields = true;
-
-    json j = json::parse(msg);
-
-    // std::cout << j["data"].dump() << std::endl;
-    if (!j.contains("data")) {
-        throw std::invalid_argument("JSON does not contain a valid 'data' object.");
-    }
-    std::string endpoint = j["endpoint"];
-    std::string dataMsg = j["data"].dump();
-    std::string data;
-
-    if (endpoint == "Scene/Set") {
-        std::shared_ptr<Scene> msg = std::make_shared<Scene>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    if (endpoint == "Scene/Change") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Pose/Set") {
-        std::shared_ptr<Pose> msg = std::make_shared<Pose>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "PoseArray/Set") {
-        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Body/Set") {
-        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Collision/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Collision/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Collision/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "CollisionAvg/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "CollisionAvg/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "CollisionAvg/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Hand/Set") {
-        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Skeleton/Set") {
-        std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Request") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Physics/Joint/Create") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-    else if (endpoint == "Physics/Joint/Destroy") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        msg->SerializeToString(&data);
-    }
-
-    else { }
-
-    outMsg->set_data(data);
-    outMsg->set_endpoint(endpoint);
-    return outMsg;
-}
-
-MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
-    
-    google::protobuf::util::JsonParseOptions options;
-    options.ignore_unknown_fields = true;
-
-    json j = json::parse(msg);
-
-    // std::cout << j["data"].dump() << std::endl;
-    // if (!j.contains("data")) {
-    //     throw std::invalid_argument("JSON does not contain a valid 'data' object.");
-    // }
-    // std::string endpoint = j["endpoint"];
-    std::string dataMsg = j.dump();
-
-    if (endpoint == "Scene/Set") {
-        std::shared_ptr<Scene> msg = std::make_shared<Scene>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    if (endpoint == "Scene/Change") {
-        // std::cout << "Scene/Change" << std::endl;
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        // std::cout << msg->DebugString() << std::endl;
-        return msg;
-    }
-    else if (endpoint == "Pose/Set") {
-        std::shared_ptr<Pose> msg = std::make_shared<Pose>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "PoseArray/Set") {
-        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Body/Set") {
-        std::shared_ptr<PoseArray> msg = std::make_shared<PoseArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Collision/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Collision/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Collision/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "CollisionAvg/Update") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "CollisionAvg/Started") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "CollisionAvg/Ended") {
-        std::shared_ptr<CollisionArray> msg = std::make_shared<CollisionArray>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Hand/Set") {
-        std::shared_ptr<HandState> msg = std::make_shared<HandState>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Skeleton/Set") {
-        std::shared_ptr<SkeletonPose> msg = std::make_shared<SkeletonPose>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Request") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        
-        return msg;
-    }
-    else if (endpoint == "Physics/Joint/Create") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-    else if (endpoint == "Physics/Joint/Destroy") {
-        std::shared_ptr<Request> msg = std::make_shared<Request>();
-        google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-        return msg;
-    }
-
-    else { }
-    return nullptr;
-    // outMsg->set_data(data);
-    // outMsg->set_endpoint(endpoint);
-    // return outMsg;
-}
-
-// MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msg) {
-
-//     google::protobuf::util::JsonParseOptions options;
-//     options.ignore_unknown_fields = true;
-
-//     json j = json::parse(msg);
-
-//     std::string dataMsg = j.dump();
-
-//     MsgPtr msg = messageFactoryMap[endpoint]();
-//     google::protobuf::util::JsonStringToMessage(dataMsg, msg.get(), options);
-//     return msg;
-
-// }
-
-// std::string WebSocketWrapper::MessageToJson(RouterMessagePtr protobufMsg){
-//     std::string endpoint = protobufMsg->endpoint();
-//     std::string output;
-//     std::string endpoint_str = "\"endpoint\":\"" + endpoint +"\",";
-//     MsgPtr msg = messageFactoryMap[endpoint]();
-//     msg->ParseFromString(protobufMsg->data());
-//     google::protobuf::util::JsonPrintOptions options;
-//     options.always_print_primitive_fields = true;
-//     google::protobuf::util::MessageToJsonString(*msg,&output,options);
-    
-// }
-
-void WebSocketWrapper::send(RouterMessagePtr message){
+void WebSocketWrapper::try_send(RouterMessagePtr message){
     if (!message) {
         std::cout << "got nullptr message to send" << std::endl;
         return;
@@ -587,10 +311,20 @@ bool WebSocketWrapper::try_send(UserConfigPtr user, RouterMessagePtr message) {
     }
 }
 
+void WebSocketWrapper::deinitilize(){
+    for (auto bb : m_backbones) {
+        bb->deinitilize();
+    }
+}
+
 void WebSocketWrapper::start() {
+    for (auto bb : m_backbones){
+            bb->pre_start();
+            bb->start();
+    }
+
     auto res = socket.listen();
     if (!res.first) {
-        // Error handling
         return;
     }
 
@@ -600,54 +334,91 @@ void WebSocketWrapper::start() {
 
     // Run the socket in the background. Server can be stopped by calling socket.stop()
     socket.start();
+
 }
+
+#define ENDPOINT_ROUTER(ENDPOINT, MSG_TYPE, FUNCTION) \
+do { \
+    if (endpoint == ENDPOINT) { \
+        std::shared_ptr<MSG_TYPE> msg = std::make_shared<MSG_TYPE>(); \
+        if (isJson) { \
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+        } \
+        else if (!msg->ParseFromString(data)){ \
+                std::cout << "Error parsing " << ENDPOINT << " message" << std::endl; \
+                return; \
+        } \
+        for (auto bb : m_backbones) { \
+            bb->FUNCTION(user, msg); \
+        } \
+        return;\
+    } \
+} while(0) \
 
 void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
+
+    // Receive message and 
     if (connectionState->isTerminated()) {return;}
-
-    // std::cout << "msg" << std::endl;
-
-    RouterMessagePtr protobufMsg = std::make_shared<vrsim::msgs::Router>();
-    if (!protobufMsg->ParseFromString(msg->str)) {
-        protobufMsg = WebSocketWrapper::JsonToMessage(msg->str);
-    }
-
+    RouterMessagePtr routerMsg = std::make_shared<vrsim::msgs::Router>();
     UserConfigPtr user = clientConfig.at(std::stoi(connectionState->getId()));
-    protobufMsg->set_clientid(user->ID);
-    sendInternal(user, protobufMsg);
-}
+    routerMsg->set_clientid(user->ID);
 
-void WebSocketWrapper::sendInternal(UserConfigPtr user, RouterMessagePtr msg){
-    // return;
+    std::string endpoint;
+    std::string data;
+    bool isJson = false;
 
-    // LOG_INFO("SENDING INTERNAL");
-
-    if (!user || !msg){return;}
-    this->enpointEvents[msg->endpoint()](user,msg);
-    this->generalEvent(user,msg);
-
-    if (msg->endpoint() == "Request") {
-            std::shared_ptr<Request> outMsg = std::make_shared<Request>();
-            outMsg->ParseFromString(msg->data());
-            this->onRequest(user,outMsg);
-    }   
-    else if (msg->endpoint() == "Config") {
-            std::cout << "Received Configuration" << std::endl;
-            std::shared_ptr<Config> outMsg = std::make_shared<Config>();
-            outMsg->ParseFromString(msg->data());
-            this->onConfig(user,outMsg);
+    if (routerMsg->ParseFromString(msg->str)) {
+        endpoint = routerMsg->endpoint();
+        data = routerMsg->data();
     }
-    else if (msg->endpoint() == "VR/Enter"){
-        std::shared_ptr<Request> outMsg = std::make_shared<Request>();
-        outMsg->ParseFromString(msg->data());
-        user->active = true;
-        // setting inVR must be handled by the respective physics engine
+    else{
+        isJson = true;
+        json j = json::parse(msg->str);
+
+        if (!j.contains("data")) {
+            throw std::invalid_argument("JSON does not contain a valid 'data' object.");
+        }
+        endpoint = j["endpoint"];
+        data = j["data"].dump();
     }
-    else if (msg->endpoint() == "VR/Exit"){
-        std::cout << "Exiting VR" << std::endl;
-        user->inVR = false;
-        user->active = false;
-    }    
+
+    // std::cout << "["<<isJson<<"] Msg on endpoint " << endpoint << "" << std::endl;
+
+    // std::cout << "I have "<< m_backbones.size() << " backbones" << std::endl;
+
+    ENDPOINT_ROUTER("VR/Enter"      , Request       , receive_VR_Enter);
+    ENDPOINT_ROUTER("VR/Exit"       , Request       , receive_VR_Exit);
+    ENDPOINT_ROUTER("Pose/Set"      , Pose          , receive_Pose_Set);
+    ENDPOINT_ROUTER("PoseArray/Set" , PoseArray     , receive_PoseArray_Set);
+    ENDPOINT_ROUTER("Skeleton/Set"  , SkeletonPose  , receive_Skeleton_Set);
+    ENDPOINT_ROUTER("Factory/Create", ModelMsg      , receive_Factory_Create);
+    ENDPOINT_ROUTER("Hand/Set"      , HandState     , receive_Hand_Set);
+    ENDPOINT_ROUTER("Body/Set"      , PoseArray     , receive_Body_Set);
+
+    if (endpoint == "Request") {
+        std::shared_ptr<Request> msg = std::make_shared<Request>();
+        if (isJson) {
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+        }
+        else if (!msg->ParseFromString(data)){
+                std::cout << "Error parsing Request message" << std::endl; \
+                return;
+        }
+        this->onRequest(user,msg);
+    }
+
+    if (endpoint == "Config") {
+        std::shared_ptr<Config> msg = std::make_shared<Config>();
+        if (isJson) {
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+        }
+        else if (!msg->ParseFromString(data)){
+                std::cout << "Error parsing Config message" << std::endl; \
+                return;
+        }
+        this->onConfig(user,msg);
+    }
+
 
 }
 
@@ -697,9 +468,14 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
     respMsg->SerializeToString(&data);
     outMsg->set_data(data);
     outMsg->set_endpoint("Info");
-    this->send(config, outMsg);
+    this->try_send(config, outMsg);
 
-    openConnectionEvent(config);
+    for (auto bb : m_backbones){
+        bb->receive_Client_Open_Connection(config);
+    }
+
+
+    // openConnectionEvent(config);
 }
 
 void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
@@ -725,11 +501,11 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
         outMsg->set_data(data);
         outMsg->set_endpoint("VR/Exit");
 
-        this->enpointEvents["VR/Exit"](config,outMsg);
+        // this->enpointEvents["VR/Exit"](config,outMsg);
     }
 
 
-    closeConnectionEvent(config);
+    // closeConnectionEvent(config);
 
     for (auto topic : config->subscribedTopics){
         this->HandleUnsubscription(config,topic);
@@ -746,7 +522,11 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
     respMsg->SerializeToString(&data);
     outMsg->set_data(data);
     outMsg->set_endpoint("Info");
-    this->send(config, outMsg);
+    this->try_send(config, outMsg);
+
+    for (auto bb : m_backbones){
+        bb->receive_Client_Close_Connection(config);
+    }
 
 }
 
@@ -776,7 +556,7 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
             respMsg->SerializeToString(&data);
             outMsg->set_data(data);
             outMsg->set_endpoint("Info");
-            this->send(user, outMsg);        
+            this->try_send(user, outMsg);        
         }
         else if (msg->ask() == "userList") {
             std::cout << "user List request" << std::endl;
@@ -812,7 +592,7 @@ void WebSocketWrapper::onRequest(UserConfigPtr user, std::shared_ptr<Request> ms
         respMsg->SerializeToString(&data);
         outMsg->set_data(data);
         outMsg->set_endpoint("Info");
-        this->send(user, outMsg);      
+        this->try_send(user, outMsg);      
     }
 }
 
@@ -900,4 +680,31 @@ void WebSocketWrapper::HandleUnsubscription(UserConfigPtr user, std::string topi
             subscriptions[topic].end()
     );
 
+}
+
+void WebSocketWrapper::registerBackbone(std::shared_ptr<Backbone::BaseBackbone> bb) {
+    
+    // if (bb->isPhysicsEngine() && getPhysicsEngine()){
+    //     std::cerr << "Cant run two physics Interfaces" << std::endl;
+    //     exit(EXIT_FAILURE);
+    // } 
+    
+    bb->setID(m_backbones.size());
+    m_backbones.push_back(bb);
+    bb->initilize();
+    LOG_INFO("Registerd Backbone: " + bb->getName());
+}
+
+void WebSocketWrapper::setEngineConnected() {
+    Timer::Get()->connected = true;
+    for (auto bb : m_backbones){
+        bb->receive_Engine_Open_Connection();
+    }
+}
+
+void WebSocketWrapper::setEngineDisconnected(){
+    Timer::Get()->connected = false;
+    for (auto bb : m_backbones){
+        bb->receive_Engine_Close_Connection();
+    }
 }

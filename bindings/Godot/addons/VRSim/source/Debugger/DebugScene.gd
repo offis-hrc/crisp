@@ -18,7 +18,7 @@ func _ready():
 	if leftLaser == null or rightLaser == null:
 		print("Error finding Lasers")
 	leftController.button_pressed.connect(_onBtn.bind(leftLaser))
-	rightController.button_pressed.connect(_onBtn.bind(rightLaser))
+	#rightController.button_pressed.connect(_onBtn.bind(rightLaser))
 	
 	interface.process_mode = Node.PROCESS_MODE_ALWAYS
 	add_child(interface)
