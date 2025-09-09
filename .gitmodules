@@ -13,9 +13,6 @@
 [submodule "bindings/Godot/addons/VRSim/addons/GodotXRHandPoseDetector"]
 	path = bindings/Godot/addons/VRSim/addons/GodotXRHandPoseDetector
 	url = https://github.com/Malcolmnixon/GodotXRHandPoseDetector.git
-[submodule "bindings/Godot/addons/GodotXRHandPoseDetector"]
-	path = bindings/Godot/addons/GodotXRHandPoseDetector
-	url = https://github.com/Malcolmnixon/GodotXRHandPoseDetector.git
 [submodule "third-party/protobuf"]
 	path = third-party/protobuf
 	url = git@github.com:protocolbuffers/protobuf.git
