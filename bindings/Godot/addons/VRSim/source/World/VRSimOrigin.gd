@@ -125,7 +125,7 @@ func _poseMsgCb(msg : VRSimMessages.Pose):
 		recipient.set_global_transform(t)
 
 # World Building
-func _buildModel(_name,attr):	
+func _buildModel(_name:String,attr):	
 	
 	# Case 1 Scene Known
 	
@@ -165,7 +165,8 @@ func _buildModel(_name,attr):
 		return
 
 	var _p = _name.split("::")
-		
+	
+	# Neither collision body or visual
 	if (not attr.has("isCollision") or not attr["isCollision"]) and (not attr.has("isVisual") or not attr["isVisual"]):
 		var parent = find_correct_parent(_p,_p[-1])
 		
@@ -179,8 +180,8 @@ func _buildModel(_name,attr):
 		else:
 			print("Parent not found " , _p[-2] , "  --  ", _p)
 	
-	# also give static shapes a collision model for teleportation
-	elif (attr.has("isCollision") and attr["isCollision"]):# and not _graph.getLink(_p[0])["isStatic"]:
+	# is collision model, dont give vrsim internal models collision shapes 
+	elif (attr.has("isCollision") and attr["isCollision"]) and not _name.begins_with("vrsim_"):# and not _graph.getLink(_p[0])["isStatic"]:
 		var parent = find_correct_parent(_p,_p[-1])
 		var root = find_correct_root(_p,_p[-1])
 		
@@ -208,9 +209,8 @@ func _buildModel(_name,attr):
 			modelDictionary[_name] = base
 		else:
 			print("Parent not found " , _p[-2] , "  --  ", _p)
-		
-		#parent.print_tree_pretty()
-	
+			
+	# is vizual model
 	elif (attr.has("isVisual") and attr["isVisual"]):
 		#print("creating visual for ", _name)
 		

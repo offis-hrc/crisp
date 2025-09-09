@@ -75,13 +75,14 @@ func _physics_process(delta: float) -> void:
 		return
 	last_activation = Time.get_ticks_msec() 
 	
-	global_position = Vector3.ZERO
+	set_from_camera()
+	#global_position = Vector3.ZERO
 	
 	var ts :Array[Transform3D] = []
 	var names :Array[String] = []
 	for bone in bones:
 		#var t = bone.global_transform.rotated(Vector3.RIGHT ,1.5709).rotated(Vector3.UP ,PI)
-		var gt = _offset_rotation.inverse() *global_transform * bone.global_transform
+		var gt = _offset_rotation.inverse() * global_transform * bone.global_transform
 		ts.append(gt)
 		#ts.append(_offset_rotation.inverse() * gt)
 		names.append("mocap_" + bone.name)
@@ -96,9 +97,6 @@ func _physics_process(delta: float) -> void:
 		BoneHand_Left.set_global_transform(LeftHandTargetOverride.global_transform)
 	if RightHandTargetOverride:
 		BoneHand_Right.set_global_transform(RightHandTargetOverride.global_transform)
-	
-	set_from_camera()
-
 
 func set_from_camera():
 	if not camera:

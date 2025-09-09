@@ -256,7 +256,7 @@ private:
         }
 
         user->inVR = true;
-        user->active = true;
+        // user->active = true;
 
         // publish cashed scene message
         if (lastScene){publish_Scene_Get(lastScene);}
@@ -293,8 +293,6 @@ private:
         }
 
         user->inVR = false;
-        user->active = false;
-
     }
 
     // void receive_Scene_Change(UserConfigPtr user, std::shared_ptr<Request> msg) override { 

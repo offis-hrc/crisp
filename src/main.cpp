@@ -67,6 +67,7 @@ struct Settings {
     int recorderMode = -1;
     std::string recorderFile = "";
     std::string replay_info = "";
+    bool gui;
     
 };
 
@@ -98,6 +99,12 @@ int main(int argc, char *argv[])
         .required()
         .help("specify the websocket port")    
         .store_into(settings.port);
+
+    program.add_argument("--gui")
+        .default_value(false)
+        .implicit_value(true)
+        .help("enable GUI vizualization")    
+        .store_into(settings.gui);
 
     program.add_argument("-r","--root-path")
         .default_value<std::vector<std::string>>({})
@@ -343,7 +350,7 @@ int main(int argc, char *argv[])
     }
 
     // Add vizualize to cmd
-    if (false) {
+    if (settings.gui) {
         #if defined(VISUALIZER_INSTALLED)
         std::shared_ptr<Backbone::Visualizer> visualizer = std::make_shared<Backbone::Visualizer>(fileServer, socket);
         socket->registerBackbone(visualizer);
@@ -374,14 +381,10 @@ int main(int argc, char *argv[])
 
     while (!stop)
     {
-        // socket->update();
         std::this_thread::sleep_for(std::chrono::milliseconds(2));
     }
     LOG_INFO("Deinitilizing interpreter");
 
-    // #if defined(PYTHON_INSTALLED)
-    //     pybind11::finalize_interpreter();
-    // #endif
 
     // server->deinitilize();
     socket->deinitilize();
@@ -390,10 +393,7 @@ int main(int argc, char *argv[])
     //     for (std::thread& t : pythonThreads) {
     //         t.join();
     //     }
-    //     // for (sub_interpreter* ptr: pythonInterpreters){
-    //     //     delete ptr;
-    //     // }
-    //     // pythonInterpreters.clear();
+    //     pythonInterpreters.clear();
     // #endif
 
     // server->stop();

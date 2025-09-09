@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://huepl5y4fck3"]
+[gd_scene load_steps=9 format=3 uid="uid://huepl5y4fck3"]
 
 [ext_resource type="Script" uid="uid://mujj2ob6kh0b" path="res://addons/VRSim/source/Main/main.gd" id="1_ymx7d"]
 [ext_resource type="Script" uid="uid://c3ve3mi2x5fda" path="res://addons/VRSim/source/Main/debug_camera_movement.gd" id="3_46axm"]
 [ext_resource type="PackedScene" uid="uid://duswlqtlv3re2" path="res://addons/VRSim/source/Main/FullXR.tscn" id="4_2rbkg"]
 [ext_resource type="Script" uid="uid://b2yna4ppnvi05" path="res://addons/VRSim/source/Debugger/DebugScene.gd" id="4_j1okg"]
+[ext_resource type="PackedScene" uid="uid://c5bwddd52q26b" path="res://addons/VRSim/source/BodyIK/BodyIK.tscn" id="5_r1cu8"]
 
 [sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_o840t"]
 
@@ -29,9 +30,6 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.0225391)
 script = ExtResource("3_46axm")
 enabled = false
 
-[node name="BodyIK" parent="FullXR" index="4"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.51, 0, 0)
-
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0sqfc")
 
@@ -43,5 +41,10 @@ rightController = NodePath("../FullXR/XRRightController")
 
 [node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 0.789684, 0.613514, 0, -0.613514, 0.789684, 0, 5.53657, 3.12982)
+
+[node name="BodyIK" parent="." node_paths=PackedStringArray("camera", "LeftHandTargetOverride", "RightHandTargetOverride") instance=ExtResource("5_r1cu8")]
+camera = NodePath("../FullXR/XRCamera3D")
+LeftHandTargetOverride = NodePath("../FullXR/XRLeftController")
+RightHandTargetOverride = NodePath("../FullXR/XRRightController")
 
 [editable path="FullXR"]

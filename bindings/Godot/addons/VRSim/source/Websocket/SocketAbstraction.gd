@@ -28,6 +28,8 @@ var _ready_state : WebSocketPeer.State
 var _outBuffer : Array[String] = []
 var _inBuffer : Array[Dictionary] = []
 
+var last_connect_msg = ""
+
 # ======================
 # Accesors
 # ======================
@@ -108,8 +110,11 @@ func _connect():
 	var t = "Spectator"
 	if participant:
 		t = "Participant"
-		
-	Debugger.log("Connecting to ["+socket_addr+"] as " + t)
+	
+	var msg = "Connecting to ["+socket_addr+"] as " + t
+	if last_connect_msg != msg:
+		last_connect_msg = msg
+		Debugger.log(msg)
 	
 	#if err == OK:
 		#print("Connected to Socket on : [",socket_addr,"]")
@@ -134,7 +139,7 @@ func _process(delta):
 			"url" : url,
 			"port" : ":" + str(port) if port != 0 else ""
 		})
-		Debugger.log("Connected")
+		#Debugger.log("Connected")
 		_connected = true
 		_connecting = false
 	elif _ready_state == WebSocketPeer.STATE_CONNECTING:
@@ -161,6 +166,5 @@ func _handle_closed():
 	var reason = _socket.get_close_reason()
 	var s = "WebSocket closed with code: %d, reason %s. Clean: %s" % [code, reason, code != -1]
 	Debugger.log(s,Debugger.LOG_LEVEL.WARNING)
-	print("WebSocket closed with code: %d, reason %s. Clean: %s" % [code, reason, code != -1])
 	_connected = false
 	_connecting = false

@@ -17,6 +17,8 @@
 #include "Crisp/Common/Time.hpp"
 #include "Crisp/Backbone/Backbone.hpp"
 
+#include "Crisp/Websocket/Statistics.hpp"
+
 using json = nlohmann::json;
 
 WebSocketWrapper::FactoryMap WebSocketWrapper::messageFactoryMap  = {
@@ -118,6 +120,8 @@ else if (endpoint == ENDPOINT) { \
 
 void WebSocketWrapper::send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint) {
 
+
+    Statistics::Instance()->message_count[endpoint] += 1;
     
     if (endpoint == "Time") {
         std::shared_ptr<Time> cmsg = std::static_pointer_cast<Time>(message);
@@ -382,10 +386,8 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
         data = j["data"].dump();
     }
 
-    // std::cout << "["<<isJson<<"] Msg on endpoint " << endpoint << "" << std::endl;
-
-    // std::cout << "I have "<< m_backbones.size() << " backbones" << std::endl;
-
+    Statistics::Instance()->message_count[endpoint] += 1;
+    
     ENDPOINT_ROUTER("VR/Enter"      , Request       , receive_VR_Enter);
     ENDPOINT_ROUTER("VR/Exit"       , Request       , receive_VR_Exit);
     ENDPOINT_ROUTER("Pose/Set"      , Pose          , receive_Pose_Set);
@@ -448,6 +450,7 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
         std::stoi(connectionState->getId()),
         connectionState
     );
+    config->connected = true;
     config->messageType = encodingType;
     config->interactionType = interactionType;
 
@@ -504,6 +507,7 @@ void WebSocketWrapper::onCloseMessage(std::shared_ptr<ix::ConnectionState> conne
         // this->enpointEvents["VR/Exit"](config,outMsg);
     }
 
+    config->connected = false;
 
     // closeConnectionEvent(config);
 
@@ -649,7 +653,7 @@ void WebSocketWrapper::HandleSubscription(UserConfigPtr user, std::string topic)
 
     std::shared_ptr<Subscriber> subPtr = std::make_shared<Subscriber>();
 
-    std::cout << "Created subscriber at: " << subPtr.get() << std::endl;
+    // std::cout << "Created subscriber at: " << subPtr.get() << std::endl;
 
     subPtr->ClientID = user->ID;
     subPtr->endpoint = topic;

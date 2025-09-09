@@ -240,7 +240,7 @@ option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" ON)
 option(BUILD_GZ_SIM "Build GZ Sim Interface" OFF)
 option(BUILD_PYTHON "Build Python Interface" ON)
 option(BUILD_RECORDER "Build Message Recorder" ON)
-option(BUILD_VISUALIZER "Build Scene Viszualizer" OFF)
+option(BUILD_VISUALIZER "Build Scene Viszualizer" ON)
 
 
 

@@ -105,7 +105,6 @@ public:
     }
 
     void start() override {
-        std::cout << "START" << std::endl;
         if (mode == Mode::REPLAY) {
             // REPLACE
             // engineID = m_manager->getPhysicsEngine()->getID();
@@ -201,6 +200,75 @@ public:
             m_output.close();
             std::cout << "[Recorder] Flushed and closed" << std::endl;
         }
+    }
+
+
+    void receive_VR_Enter(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+        this->_route("VR/Enter", msg);
+    }
+    void receive_VR_Exit(UserConfigPtr user, std::shared_ptr<Request> msg) override {
+        this->_route("VR/Exit", msg);
+    }
+    void receive_Pose_Set(UserConfigPtr user, std::shared_ptr<Pose> msg) override {
+        this->_route("Pose/Set", msg);
+    }
+    void receive_PoseArray_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+        this->_route("PoseArray/Set", msg);
+    }
+    void receive_Skeleton_Set(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) override {
+        this->_route("Skeleton/Set", msg);
+    }
+    void receive_Factory_Create(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) override {
+        this->_route("Factory/Create", msg);
+    }
+    void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
+        this->_route("Hand/Set", msg);
+    }
+    void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
+        this->_route("Body/Set", msg);
+    }
+    
+    void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg)  override {
+        this->_route("Time", msg);
+    }
+    void receive_Scene_Get(UserConfigPtr user, std::shared_ptr<Scene> msg)  override {
+        this->_route("Scene/Get", msg);
+    }
+    void receive_Pose_Get(UserConfigPtr user, std::shared_ptr<Pose> msg)  override {
+        this->_route("Pose/Get", msg);
+    }
+    void receive_PoseArray_Get(UserConfigPtr user, std::shared_ptr<PoseArray> msg)  override {
+        this->_route("PoseArray/Get", msg);
+    }
+    void receive_Hand_Get(UserConfigPtr user, std::shared_ptr<HandStateArray> msg)  override {
+        this->_route("Hand/Get", msg);
+    }
+    void receive_Hand_Left_Get(UserConfigPtr user, std::shared_ptr<HandState> msg)  override {
+        this->_route("Hand/Left/Get", msg);
+    }
+    void receive_Hand_Right_Get(UserConfigPtr user, std::shared_ptr<HandState> msg)  override {
+        this->_route("Hand/Right/Get", msg);
+    }
+    void receive_Skeleton_Get(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg)  override {
+        this->_route("Skeleton/Get", msg);
+    }
+    void receive_Collision_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/Started", msg);
+    }
+    void receive_Collision_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/Update", msg);
+    }
+    void receive_Collision_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("Collision/End", msg);
+    }
+    void receive_CollisionAvg_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/Started", msg);
+    }
+    void receive_CollisionAvg_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/Update", msg);
+    }
+    void receive_CollisionAvg_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg)  override {
+        this->_route("CollisionAvg/End", msg);
     }
 
     // // Endpoint [VR/Enter]

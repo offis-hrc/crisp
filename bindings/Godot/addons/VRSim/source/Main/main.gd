@@ -17,8 +17,11 @@ var activeScene = null
 var active_scene = "lobby"
 
 func _setSimHandsVisibility(vis = false):
-	var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
-	if SimHandModels[0] == null or SimHandModels[1]:
+	
+	#var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
+	var SimHandModels = [get_node_or_null("FullXR/Controller/RightController/HandModel"),get_node_or_null("FullXR/Controller/LeftController/HandModel")]
+	
+	if SimHandModels[0] == null or SimHandModels[1] == null:
 		return 
 	if vis:
 		SimHandModels[0].visible = true
@@ -55,17 +58,16 @@ func _ready():
 		add_child(camera)
 		camera.make_current()
 	
-
-
-
-
 	SignalBus.changeScene.connect(_request_scene_change)
 
+	VRSimSocket.disconnected.connect(_on_socket_disconnect)
+	VRSimSocket.disconnected.connect(_on_socket_connect)
+
 	if not (openxr_interface and openxr_interface.is_initialized()):
-		#var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
-		#settings.participant = false
-		#ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
 		VRSimSocket.start()
+		#var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		#settings.participant = true
+		#ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
 		_change_to_sim()
 	else:
 		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
@@ -74,13 +76,13 @@ func _ready():
 
 
 
-	if not Engine.is_editor_hint() and not (openxr_interface and openxr_interface.is_initialized()):
-		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
-		var type = "spectator" 
-		if settings.participant:
-			type = "participant" 
-		var msg = {"id" : 77, "type" : "VR/Enter", "ask" : type}
-		VRSimSocket.send("VR/Enter", msg)
+	#if not Engine.is_editor_hint() and not (openxr_interface and openxr_interface.is_initialized()):
+		#var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		#var type = "spectator" 
+		#if settings.participant:
+			#type = "participant" 
+		#var msg = {"id" : 77, "type" : "VR/Enter", "ask" : type}
+		#VRSimSocket.send("VR/Enter", msg)
 	#if OS.is_sandboxed()
 	
 
@@ -100,6 +102,7 @@ func _request_scene_change(request_scene:String):
 func _change_to_lobby():
 	
 	if SimScene.is_inside_tree():
+		SceneRoot.clear()
 		SceneRoot.remove_child(SimScene)
 
 	if spectatorScene.is_inside_tree():
@@ -136,18 +139,31 @@ func _on_sim_finish_loading():
 	Debugger.log("Finished synchronization")
 
 func _change_to_sim():
-	print("changing to scene")
+	#print("changing to scene")
+	if SimScene.is_initialized:
+		SimScene.clear()
+		
 	SimScene.start_loading.connect(_on_sim_start_loading)
 	SimScene.finished_loading.connect(_on_sim_finish_loading)
 	
-	if SimScene.is_initialized:
-		SimScene.clear()
 
 	SceneRoot.add_child(SimScene)
 	SimScene.visible = false
 
 	SimScene.initilize()
-	
+
+func _on_socket_connect():
+	if not Engine.is_editor_hint() and not (openxr_interface and openxr_interface.is_initialized()):
+		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
+		var type = "spectator" 
+		if settings.participant:
+			type = "participant" 
+		var msg = {"id" : 77, "type" : "VR/Enter", "ask" : type}
+		VRSimSocket.send("VR/Enter", msg)
+		_change_to_sim()
+
+func _on_socket_disconnect():
+	_change_to_lobby()
 
 # Debug move stuff
 var base_offset = [randf() * 1 - 0.5,randf() * 1 - 0.5]

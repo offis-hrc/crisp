@@ -1,8 +1,8 @@
 [gd_scene load_steps=7 format=3 uid="uid://duswlqtlv3re2"]
 
 [ext_resource type="Script" uid="uid://r8r8c2a5rmvh" path="res://addons/VRSim/source/Main/XRController.gd" id="1_2kfj1"]
-[ext_resource type="PackedScene" uid="uid://c5bwddd52q26b" path="res://addons/VRSim/source/BodyIK/BodyIK.tscn" id="1_tw734"]
 [ext_resource type="PackedScene" uid="uid://diyu06cw06syv" path="res://addons/godot-xr-tools/player/player_body.tscn" id="2_fien3"]
+[ext_resource type="Script" uid="uid://bbnq5f7umepqa" path="res://addons/VRSim/source/Controller/XRMovementControl.gd" id="3_50hsu"]
 [ext_resource type="PackedScene" uid="uid://cqhw276realc" path="res://addons/godot-xr-tools/functions/function_pointer.tscn" id="4_u1vkk"]
 [ext_resource type="PackedScene" uid="uid://fiul51tsyoop" path="res://addons/godot-xr-tools/functions/function_teleport.tscn" id="5_50hsu"]
 [ext_resource type="Material" path="res://addons/godot-xr-tools/materials/pointer.tres" id="5_krjuc"]
@@ -19,16 +19,25 @@ fp_right = NodePath("XRRightController/FunctionPointer")
 [node name="XRCamera3D" type="XRCamera3D" parent="."]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.1, 0)
 
-[node name="XRLeftController" type="XRController3D" parent="."]
+[node name="XRLeftController" type="XRController3D" parent="." node_paths=PackedStringArray("target", "reference")]
 tracker = &"left_hand"
+script = ExtResource("3_50hsu")
+scaling = Vector2(0.02, 0.02)
+target = NodePath("..")
+reference = NodePath("../XRCamera3D")
 
 [node name="FunctionPointer" parent="XRLeftController" instance=ExtResource("4_u1vkk")]
 show_laser = 2
 laser_length = 1
 laser_material = ExtResource("5_krjuc")
 
-[node name="XRRightController" type="XRController3D" parent="."]
+[node name="XRRightController" type="XRController3D" parent="." node_paths=PackedStringArray("target", "reference")]
 tracker = &"right_hand"
+script = ExtResource("3_50hsu")
+mode = 1
+scaling = Vector2(0.03, 0.03)
+target = NodePath("..")
+reference = NodePath("../XRCamera3D")
 
 [node name="FunctionPointer" parent="XRRightController" instance=ExtResource("4_u1vkk")]
 show_laser = 2
@@ -37,8 +46,3 @@ laser_material = ExtResource("5_krjuc")
 
 [node name="FunctionTeleport" parent="XRRightController" instance=ExtResource("5_50hsu")]
 teleport_button_action = "ax_button"
-
-[node name="BodyIK" parent="." node_paths=PackedStringArray("camera", "LeftHandTargetOverride", "RightHandTargetOverride") instance=ExtResource("1_tw734")]
-camera = NodePath("../XRCamera3D")
-LeftHandTargetOverride = NodePath("../XRLeftController")
-RightHandTargetOverride = NodePath("../XRRightController")

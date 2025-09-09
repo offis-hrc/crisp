@@ -37,7 +37,7 @@ struct UserConfig {
     // TODO rework to include multiple models
     InteractionType interactionType = InteractionType::PARTICIPANT;
 
-    bool active = true;
+    bool connected = true;
     bool inVR = false;
     Throttle throttle;
     EncodingType messageType = EncodingType::JSON;

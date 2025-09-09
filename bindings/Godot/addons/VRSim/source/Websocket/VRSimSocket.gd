@@ -38,6 +38,8 @@ var clientID :int= -1
 signal connected
 signal disconnected
 
+var was_disconnected = false
+
 func _ready():
 	_socket.name = "SocketAbstraction"
 	add_child(_socket)
@@ -63,6 +65,15 @@ func start():
 	_socket.participant = settings.participant
 	
 	_socket.forceTryConnect()
+
+	print("Starting Timer")
+	var timer := Timer.new()
+	timer.wait_time = 0.5
+	timer.timeout.connect(_try_connect)
+	add_child(timer)
+	timer.start()
+	
+
 
 func stop():
 	_socket.stop()
@@ -98,13 +109,26 @@ var last_t = Time.get_ticks_msec()
 func isConnected():
 	return _socket.isConnected()
 
+func _try_connect():
+	#print(">> timer")
+	if not _socket.isConnected():
+		#print("\tSocket not connected")
+		_socket.forceTryConnect()
+	#else:
+		#print("\tSocket connected")
+		
 func _process(delta):
 	if not _socket.isConnected():
 		if last_connected:
 			last_connected = false
+			was_disconnected = true
 			disconnected.emit()
+		
+		#if was_disconnected:
+			#_socket.forceTryConnect()
+		#print("Not connected")
 		return
-	
+			
 	if last_connected == false:
 		last_connected = true
 		# Request user id info
@@ -114,6 +138,7 @@ func _process(delta):
 			"ask" : "userID"
 		}
 		send("Request",msg)
+		connected.emit()
 	
 	for msg in _socket.getMessages():
 		#print(msg["endpoint"])
