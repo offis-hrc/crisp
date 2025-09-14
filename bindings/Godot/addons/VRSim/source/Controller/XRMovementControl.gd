@@ -35,7 +35,7 @@ func _process(delta):
 		var local_dir := Vector3(-joystick.x,0,joystick.y)
 		var target_transform = reference.global_transform.translated_local(local_dir)
 		var world_dir :Vector3 = reference.global_position - target_transform.origin
-
+		world_dir.y = 0
 		target.global_position += world_dir
 
 		

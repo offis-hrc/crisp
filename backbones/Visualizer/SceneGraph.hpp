@@ -16,45 +16,48 @@ struct SceneGraph {
 
     }
 
-    // ~SceneGraph(){
-    //     for (const auto& [name, model] : models) {
-    //         // std::cout << "Drawing " << name << std::endl;
-    //         // DrawModel(model, {0.0,0.0,0.0},1,WHITE);
-    //         if (model.isModel){
+    ~SceneGraph(){deinit();}
 
-    //         }
-    //         else {
-    //             // std::cout << "Drawing model " << name << std::endl;
-    //             delete model.mesh;
-    //         }
-    //     }
-    // }
+    void deinit(){
+        if (closed) {return;}
+        for (const auto& [name, model] : models) {
+            UnloadModel(model);
+        }
+        closed = true;
+    }
     
-    void updateScene(std::shared_ptr<vrsim::msgs::Scene> msg){
+    void onSceneMsg(std::shared_ptr<vrsim::msgs::Scene> msg){
         std::lock_guard<std::mutex> lock(mutex);
         sceneMsg = msg;
-        dirty = true;
-        // for (const auto& modelMsg : msg->models()){
-        //     consumeModelMsg(modelMsg);
-        // }
-        // mutex.unlock();
+        dirtyScene = true;
     }
 
+    void onPoseMsg(std::shared_ptr<vrsim::msgs::PoseArray> msg){
+        std::lock_guard<std::mutex> lock(mutex);
+        poseMsg = msg;
+        dirtyPose = true;
+    }
 
     void draw() {
         std::lock_guard<std::mutex> lock(mutex);
+        std::cout << "Drawing " << std::this_thread::get_id() << std::endl;
         Vector3 position = { 0.0f, 0.0f, 0.0f };
         for (const auto& [name, model] : models) {
-            DrawModel(model, position, 1.0f, BLACK);
+            DrawModel(model, position, 1.0f, WHITE);
         }
     }
 
     void update() {
         std::lock_guard<std::mutex> lock(mutex);
-        if (dirty) {
+        std::cout << "updating " << std::this_thread::get_id() << std::endl;
+        if (dirtyScene) {
             for (const auto& modelMsg : sceneMsg->models()){
                 consumeModelMsg(modelMsg);
             }
+            dirtyScene = false;
+        }
+        if (dirtyPose){
+            dirtyPose = false;
         }
     }
 
@@ -116,6 +119,7 @@ private:
         consumePose(transform, position, orientation);
     }
 
+    // Consuming Geoms
     void consumeBox(const vrsim::msgs::ModelMsg& msg) {
         // std::cout << "Adding box "<< msg.name() << std::endl; 
         float sx = msg.box().size().x();
@@ -123,35 +127,40 @@ private:
         float sz = msg.box().size().z(); 
         std::cout << "\t Box Size: " << sx << "|" << sy << "|" << sz << std::endl; 
         
-        // M model; 
+
+        float px = msg.position().x();
+        float py = msg.position().y();
+        float pz = msg.position().z();
+        std::cout << "\t Box Pos " << px << "|" << py << "|" << pz << std::endl; 
+
+        float qx = msg.orientation().x();
+        float qy = msg.orientation().y();
+        float qz = msg.orientation().z();  
+        float qw = msg.orientation().w();  
+
+
+        std::cout << "Loading " << std::this_thread::get_id() << std::endl;
         Model model = LoadModelFromMesh(GenMeshCube(2.0f, 1.0f, 2.0f));
         consumeMaterial(model.materials[0], msg.material());
 
-
-        
         models.emplace(msg.name(), model);
-        
-        
-        // model.mesh = new Mesh{0}; 
-        // *model.mesh = GenMeshCube(1.0,1.0,1.0);
+    }
 
-        // UploadMesh(model.mesh, true);
-        // consumePose(model.transform, msg.position(), msg.orientation());
-        // model.material = LoadMaterialDefault();
-        // Matrix m = model.transform;
-        // std::cout << "[ " << m.m0  << ", " << m.m1  << ", " << m.m2  << ", " << m.m3  << " ]" << std::endl;
-        // std::cout << "[ " << m.m4  << ", " << m.m5  << ", " << m.m6  << ", " << m.m7  << " ]" << std::endl;
-        // std::cout << "[ " << m.m8  << ", " << m.m9  << ", " << m.m10 << ", " << m.m11 << " ]" << std::endl;
-        // std::cout << "[ " << m.m12 << ", " << m.m13 << ", " << m.m14 << ", " << m.m15 << " ]" << std::endl;
-
-
+    void setTransform(Model& model, float x, float y, float z, float qx, float qy, float qz, float qw){
+        Matrix translation = MatrixTranslate(x, y, z);
+        Matrix rotation = QuaternionToMatrix({qx,qy,qz,qw});
+        model.transform = MatrixMultiply(rotation, translation);
     }
 
     void consumeCylinder(const vrsim::msgs::ModelMsg& msg) {
         std::cout << "Adding box " << std::endl; 
     }
 
-    bool dirty = false;
+    bool closed = false;
+
+    bool dirtyScene = false;
     std::shared_ptr<vrsim::msgs::Scene> sceneMsg;
 
+    bool dirtyPose = false;
+    std::shared_ptr<vrsim::msgs::PoseArray> poseMsg;
 };

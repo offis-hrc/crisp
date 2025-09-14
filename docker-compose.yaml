@@ -26,47 +26,48 @@ services:
     container_name: nginx
     ports:
       - "8080:8080"  # Expose Nginx on port 8080
-
+    depends_on:
+      - crisp
     volumes:
       - ./nginx.conf:/etc/nginx/nginx.conf  # Mount the custom Nginx config
 
-  # mujoco-ros-container:
-  #   build:
-  #     context: ./demos/Ros2-MuJoCo-Docker
-  #     dockerfile: combined/Dockerfile
-  #     # dockerfile: demos\Ros2-MuJoCo-Docker\combined\Dockerfile
-  #     # context: ./
-  #     # args:
-  #       # CONTEXT_PATH: ./demos/Ros2-MuJoCo-Docker
-  #   # networks:
-  #   #   - ros
+  mujoco-ros-container:
+    build:
+      context: ./demos/Ros2-MuJoCo-Docker
+      dockerfile: combined/Dockerfile
+      # dockerfile: demos\Ros2-MuJoCo-Docker\combined\Dockerfile
+      # context: ./
+      # args:
+        # CONTEXT_PATH: ./demos/Ros2-MuJoCo-Docker
+    # networks:
+    #   - ros
     
-  #   container_name: mujoco-ros
-  #   stdin_open: true # docker run -i
-  #   tty: true # docker run -t 
-  #   privileged: true
+    container_name: mujoco-ros
+    stdin_open: true # docker run -i
+    tty: true # docker run -t 
+    privileged: true
 
-  #   environment:
-  #     - 'DISPLAY=:0'
-  #     - 'QT_X11_NO_MITSHM=1'
-  #     - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-  #     - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-  #     - 'WAYLAND_DISPLAY=wayland-0'
+    environment:
+      - 'DISPLAY=:0'
+      - 'QT_X11_NO_MITSHM=1'
+      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
+      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
+      - 'WAYLAND_DISPLAY=wayland-0'
 
-  #   volumes:
-  #     - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-  #     - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes:
+      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
+      - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-  #     - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/ros/src/mujoco_ros2_control'
-  #     - './demos/Ros2-MuJoCo-Docker/combined/src/:/root/workdir/ros/src'
-  #     # - './models:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
-  #     - './models/demo_world:/root/workdir/ros/src/mujoco/worlds/scenario'
-  #     - './models/MuJoCo:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
+      - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/ros/src/mujoco_ros2_control'
+      - './demos/Ros2-MuJoCo-Docker/combined/src/:/root/workdir/ros/src'
+      # - './models:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
+      - './models/demo_world:/root/workdir/ros/src/mujoco/worlds/scenario'
+      - './models/MuJoCo:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
 
-  #     - './backbones/MuJoCo/plugin:/root/workdir/plugin'
+      - './backbones/MuJoCo/plugin:/root/workdir/plugin'
       
-  #     # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
-  #     # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
+      # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
+      # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
 
   # ros-controller:
   #   image: ros:humble
