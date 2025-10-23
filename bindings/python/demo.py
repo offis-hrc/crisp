@@ -4,7 +4,7 @@
 import asyncio
 from VRSimBindings import messages
 # from VRSimBindings.VRSimBindings import VRSimWebSocket
-# from time import sleep
+from time import sleep
 # from random import randint
 # subRequest = messages.Request()
 # subRequest.id = 1
@@ -27,8 +27,8 @@ def printer(msg):
 # from scipy.spatial.transform import Rotation as R
 # import numpy as np
 
-# currentR = R.from_quat([0, 0, 0, 1])
-# deltaR = R.from_quat([0, 0, 0.03 ,1])
+currentR = R.from_quat([0, 0, 0, 1])
+deltaR = R.from_quat([0, 0, 0.03 ,1])
 
 PoseMessage = messages.Pose()
 PoseMessage.name = "PythonUser"
@@ -47,8 +47,6 @@ if __name__ == "__main__":
         sleep(0.5)
 
     socket.configure({
-        "userName" : "PythonUser",
-        "actorModel" : "Hands.dae",
         "throttle" : "1",
         "throttle-Scene/Get" : "100" 
     })

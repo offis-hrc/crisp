@@ -120,34 +120,9 @@ else if (endpoint == ENDPOINT) { \
 
 void WebSocketWrapper::send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint) {
 
-
     Statistics::Instance()->message_count[endpoint] += 1;
     
-    if (endpoint == "Time") {
-        std::shared_ptr<Time> cmsg = std::static_pointer_cast<Time>(message);
-        Timer::Get()->SetTime(cmsg->time());
-        // std::cout << "Time received " << cmsg->time() << std::endl;
-        for (auto bb : m_backbones) {
-            if (bb->getID() == sender) {continue;}
-            bb->receive_Time(config, cmsg);
-        } 
-    }
-    // INTERNAL_ENDPOINT_ROUTER("Time"                 , Time,           receive_Time);
-    INTERNAL_ENDPOINT_ROUTER("Scene/Get"            , Scene,          receive_Scene_Get)
-    INTERNAL_ENDPOINT_ROUTER("Pose/Get"             , Pose,           receive_Pose_Get)
-    INTERNAL_ENDPOINT_ROUTER("PoseArray/Get"        , PoseArray,      receive_PoseArray_Get)
-    INTERNAL_ENDPOINT_ROUTER("Hand/Get"             , HandStateArray, receive_Hand_Get)
-    INTERNAL_ENDPOINT_ROUTER("Hand/Right/Get"       , HandState,      receive_Hand_Left_Get)
-    INTERNAL_ENDPOINT_ROUTER("Hand/Left/Get"        , HandState,      receive_Hand_Right_Get)
-    INTERNAL_ENDPOINT_ROUTER("Skeleton/Get"         , SkeletonPose,   receive_Skeleton_Get)
-    INTERNAL_ENDPOINT_ROUTER("Collision/Started"    , CollisionArray, receive_Collision_Started)
-    INTERNAL_ENDPOINT_ROUTER("Collision/Update"     , CollisionArray, receive_Collision_Update)
-    INTERNAL_ENDPOINT_ROUTER("Collision/Ended"      , CollisionArray, receive_Collision_End)
-    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Started" , CollisionArray, receive_CollisionAvg_Started)
-    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Update"  , CollisionArray, receive_CollisionAvg_Update)
-    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Ended"   , CollisionArray, receive_CollisionAvg_End)
-
-        
+    internal_routing(sender,config,message,endpoint);    
     // message was blocked by internal callback
     if (!message){return;}
 
@@ -163,6 +138,43 @@ void WebSocketWrapper::send(size_t sender, UserConfigPtr config, MsgPtr message,
         this->try_send(config, outMsg);
     }
 
+}
+
+void WebSocketWrapper::internal_routing(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint) {
+        if (endpoint == "Time") {
+        std::shared_ptr<Time> cmsg = std::static_pointer_cast<Time>(message);
+        Timer::Get()->SetTime(cmsg->time());
+        // std::cout << "Time received " << cmsg->time() << std::endl;
+        for (auto bb : m_backbones) {
+            if (bb->getID() == sender) {continue;}
+            bb->receive_Time(config, cmsg);
+        } 
+    }
+
+    INTERNAL_ENDPOINT_ROUTER("VR/Enter"             , Request       , receive_VR_Enter)
+    INTERNAL_ENDPOINT_ROUTER("VR/Exit"              , Request       , receive_VR_Exit)
+    INTERNAL_ENDPOINT_ROUTER("Request"              , Request       , receive_Request)
+    INTERNAL_ENDPOINT_ROUTER("Pose/Set"             , Pose          , receive_Pose_Set)
+    INTERNAL_ENDPOINT_ROUTER("PoseArray/Set"        , PoseArray     , receive_PoseArray_Set)
+    INTERNAL_ENDPOINT_ROUTER("Skeleton/Set"         , SkeletonPose  , receive_Skeleton_Set)
+    INTERNAL_ENDPOINT_ROUTER("Factory/Create"       , ModelMsg      , receive_Factory_Create)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Set"             , HandState     , receive_Hand_Set)
+    INTERNAL_ENDPOINT_ROUTER("Body/Set"             , PoseArray     , receive_Body_Set)
+    INTERNAL_ENDPOINT_ROUTER("Scene/Get"            , Scene,          receive_Scene_Get)
+    INTERNAL_ENDPOINT_ROUTER("Pose/Get"             , Pose,           receive_Pose_Get)
+    INTERNAL_ENDPOINT_ROUTER("PoseArray/Get"        , PoseArray,      receive_PoseArray_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Get"             , HandStateArray, receive_Hand_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Right/Get"       , HandState,      receive_Hand_Left_Get)
+    INTERNAL_ENDPOINT_ROUTER("Hand/Left/Get"        , HandState,      receive_Hand_Right_Get)
+    INTERNAL_ENDPOINT_ROUTER("Skeleton/Get"         , SkeletonPose,   receive_Skeleton_Get)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Started"    , CollisionArray, receive_Collision_Started)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Update"     , CollisionArray, receive_Collision_Update)
+    INTERNAL_ENDPOINT_ROUTER("Collision/Ended"      , CollisionArray, receive_Collision_End)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Started" , CollisionArray, receive_CollisionAvg_Started)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Update"  , CollisionArray, receive_CollisionAvg_Update)
+    INTERNAL_ENDPOINT_ROUTER("CollisionAvg/Ended"   , CollisionArray, receive_CollisionAvg_End)
+
+    // std::cout << "INTERNAL ROUTING DONE " << std::endl;
 }
 
 MsgPtr WebSocketWrapper::JsonToMessage(std::string endpoint, std::string msgString) {
@@ -273,7 +285,7 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
         if ((readyState != ix::ReadyState::Open)) {
             return false;
         }
-        if (user->second->messageType == EncodingType::PROTOBUF){
+        if (user->second->messageType == MessageType::PROTOBUF){
             std::string data;
             message->SerializeToString(&data);
             websocket->second.sendBinary(data);
@@ -285,7 +297,7 @@ bool WebSocketWrapper::try_send(const int userId, RouterMessagePtr message) {
         return true;
     }
     catch (std::exception& e){
-        std::cerr << "Exception caught : " << e.what() << std::endl;
+        std::cerr << "Exception caught : " << e.what() << "  || " << userId<< std::endl;
         return false;
     }
 }
@@ -298,7 +310,7 @@ bool WebSocketWrapper::try_send(UserConfigPtr user, RouterMessagePtr message) {
         if ((readyState != ix::ReadyState::Open)) {
             return false;
         }
-        if (user->messageType == EncodingType::PROTOBUF){
+        if (user->messageType == MessageType::PROTOBUF){
             std::string data;
             message->SerializeToString(&data);
             websocket.sendBinary(data);
@@ -310,7 +322,7 @@ bool WebSocketWrapper::try_send(UserConfigPtr user, RouterMessagePtr message) {
         return true;
     }
     catch (std::exception& e){
-        std::cerr << "Exception caught : " << e.what() << std::endl;
+        std::cerr << "Exception caught : " << e.what() << "  || " << user->ID << std::endl;
         return false;
     }
 }
@@ -390,6 +402,7 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
     
     ENDPOINT_ROUTER("VR/Enter"      , Request       , receive_VR_Enter);
     ENDPOINT_ROUTER("VR/Exit"       , Request       , receive_VR_Exit);
+    ENDPOINT_ROUTER("Request"       , Request       , receive_Request);
     ENDPOINT_ROUTER("Pose/Set"      , Pose          , receive_Pose_Set);
     ENDPOINT_ROUTER("PoseArray/Set" , PoseArray     , receive_PoseArray_Set);
     ENDPOINT_ROUTER("Skeleton/Set"  , SkeletonPose  , receive_Skeleton_Set);
@@ -420,21 +433,19 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
         }
         this->onConfig(user,msg);
     }
-
-
 }
 
 void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
     
-    EncodingType encodingType = EncodingType::JSON;
+    MessageType messageType = MessageType::JSON;
     InteractionType interactionType = InteractionType::PARTICIPANT;
 
     LOG_INFO("Headers:");
     for (auto it : msg->openInfo.headers)
     {
         if (it.first == "Encoding"){
-            if (it.second == "Json"){encodingType = EncodingType::JSON;}
-            else if (it.second == "Proto"){encodingType = EncodingType::PROTOBUF;}
+            if (it.second == "Json"){messageType = MessageType::JSON;}
+            else if (it.second == "Proto"){messageType = MessageType::PROTOBUF;}
             std::cout << "\t" << it.first << ": " << it.second << std::endl;
         }
         else if (it.first == "Interaction"){
@@ -451,7 +462,7 @@ void WebSocketWrapper::onOpenMessage(std::shared_ptr<ix::ConnectionState> connec
         connectionState
     );
     config->connected = true;
-    config->messageType = encodingType;
+    config->messageType = messageType;
     config->interactionType = interactionType;
 
     clientConfig.emplace(config->ID  , config);
@@ -604,10 +615,6 @@ void WebSocketWrapper::onConfig(UserConfigPtr user, std::shared_ptr<Config> msg)
     std::cout << "<<< Config >>>" << std::endl;
     for (auto & config : msg->configuration()){
         std::string key = config.first;
-        if (key.rfind("userName", 0) == 0){
-            std::cout << "Config for userName ->" << config.second << std::endl;
-            user->userName = config.second;
-        }
         else if (key.rfind("interactionType", 0) == 0){
             std::cout << "Config for interactionType ->" << config.second << std::endl;
             int val = std::stoi(config.second);

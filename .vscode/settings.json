@@ -1,5 +1,6 @@
 {
     "files.associations": {
+        ".fantomasignore": "ignore",
         "vector": "cpp",
         "algorithm": "cpp",
         "any": "cpp",
@@ -106,6 +107,11 @@
         "mprealsupport": "cpp",
         "nnls": "cpp",
         "*.m": "cpp",
-        "*.ref": "cpp"
+        "*.ref": "cpp",
+        "memory_resource": "cpp",
+        "string_view": "cpp",
+        "hash_map": "cpp",
+        "numbers": "cpp",
+        "semaphore": "cpp"
     }
 }

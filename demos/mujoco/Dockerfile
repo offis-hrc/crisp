@@ -3,6 +3,31 @@ FROM python:3.10-slim
 WORKDIR /root/workdir
 
 RUN apt-get update && apt-get upgrade -y
+# RUN apt-get update && \
+#     apt-get install -y --no-install-recommends \
+#     libgl1 \
+#     libglew-dev \
+#     libglfw3 \
+#     libglfw3-dev \
+#     libosmesa6 \
+#     libxrandr2 \
+#     libxrandr-dev \
+#     libxinerama1 \
+#     libxinerama-dev \
+#     libxcursor1 \
+#     libxcursor-dev \
+#     libxi6 \
+#     libxi-dev \
+#     x11-apps \
+#     wget \
+#     ca-certificates \
+#     cmake \
+#     build-essential \
+#     git \
+#     protobuf-compiler \
+#     libprotobuf-dev \
+#     openssl \ 
+#     && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN apt-get update -q \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y \
     curl \
@@ -13,14 +38,14 @@ RUN apt-get update -q \
     git \
     zlib1g-dev\
     libgl1-mesa-dev \
-    libgl1-mesa-glx \
+    # libgl1-mesa-glx \
     libglew-dev \
     libosmesa6-dev \
-    software-properties-common \
+    build-essential \
     net-tools \
     virtualenv \
     wget \
-    xpra \
+    # xpra \
     xserver-xorg-dev \
     libglfw3 \
     libglfw3-dev \
@@ -30,7 +55,6 @@ RUN apt-get update -q \
     libxrandr-dev\
     libxinerama1 \
     libxcursor1 \
-    vim \
     libxinerama-dev \ 
     libxcursor-dev \
     libxi-dev \
@@ -40,9 +64,9 @@ RUN apt-get update -q \
     libbenchmark-dev libgtest-dev\
     protobuf-compiler libprotobuf-dev \
 	python3-pip \
-    cmake -y
-    # && apt-get clean \
-    # && rm -rf /var/lib/apt/lists/*
+    cmake \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 RUN apt-get update && apt-get upgrade -y
 

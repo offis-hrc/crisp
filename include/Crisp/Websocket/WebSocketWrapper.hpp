@@ -59,12 +59,32 @@ public:
 
     void start();
 
+    /**
+     * @brief Sends a message to a specific user over a websocket endpoint.
+     *
+     * This function transmits the given `message` to the `config` user.
+     * The `sender` identifies which backbone initiated the send.
+     *
+     * @param sender ID of the backbone sending the message.
+     * @param config Pointer to the target user's configuration.
+     * @param message Shared pointer to the message to send.
+     * @param endpoint The websocket topic or endpoint to which the message is sent.
+     */
     void send(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint);
-    void send(size_t sender, MsgPtr message, std::string endpoint);
 
-    // void send(UserConfigPtr user, RouterMessagePtr message);
-    // void send(const int userId, RouterMessagePtr message);
-    // void send(RouterMessagePtr message);
+    /**
+     * @brief Handles internal routing of messages to other backbones.
+     *
+     * This handles the intenral routing of messages to other backbones. 
+     * Every message send is routed to virtual callback functions of the other registered backbones
+     * This allows, for example, monitoring the physics engine intenraly 
+     * 
+     * @param sender ID of the backbone routing the message.
+     * @param config Pointer to the target user's configuration.
+     * @param message Shared pointer to the message to route.
+     * @param endpoint The websocket topic or endpoint to route the message to.
+     */
+    void internal_routing(size_t sender, UserConfigPtr config, MsgPtr message, std::string endpoint);
 
     void update();
 
@@ -72,7 +92,9 @@ public:
     // static RouterMessagePtr JsonToMessage(std::string msg);
     static MsgPtr JsonToMessage(std::string endpoint, std::string msg);
 
-    void sendInternal(UserConfigPtr user, RouterMessagePtr msg);
+    // void sendInternal(UserConfigPtr user, RouterMessagePtr msg);
+
+    // void route_message()
 
 
     void registerBackbone(std::shared_ptr<Backbone::BaseBackbone> bb);

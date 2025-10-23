@@ -28,13 +28,6 @@ FileServer::FileServer(std::shared_ptr<WebSocketWrapper> socket) : socket_(socke
     if (!vrsim_root_path.empty()) {
         this->root = vrsim_root_path.parent_path();
     } 
-
-    // std::cout << "Executable root path " << this->root << std::endl;
-    // if (socket_){
-    //     socket_->enpointEvents["Request"].connect(FileServer::createMessageSerializer<Request>(
-    //         &FileServer::requestMsgCallback, this
-    //     ));
-    // }   
 }
 
 void FileServer::addPath(std::string paths) {
@@ -153,76 +146,62 @@ std::string FileServer::read(const fs::path path) {
     return content;        
 }
 
-void FileServer::requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg){
-    if (msg->type() == "File"){
-        if (this->threadRunning == false){
-            if (this->sendThread.joinable()) {
-                this->sendThread.join();
-            }
-            this->threadRunning = true;
-            const std::string filePath = msg->ask();
-            this->sendThread = std::thread(&FileServer::sendFile, this, user, filePath);
-        }
-        else {
-            // TODO mutex and append to queue
-        }
-    }
+// void FileServer::requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg){
+// }
 
-}
-
-void FileServer::sendFile(UserConfigPtr user, const std::string path){
+// void FileServer::sendFile(UserConfigPtr user, const std::string path){
     
-    // chunk size of 0.1 MB 
-    long long chunkSize = static_cast<long long>(0.2 * 1024 * 1024);
+//     // chunk size of 0.1 MB 
+//     long long chunkSize = static_cast<long long>(0.2 * 1024 * 1024);
 
-    std::ifstream fileStream;
-    fileStream.open(path, std::ios::binary);
-    if (!fileStream.is_open()) {
-        File fileMsg;
-        fileMsg.set_name("404");
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        fileMsg.SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("File/Get");
-        socket_->try_send(outMsg);
-        this->threadRunning = false;
-        return;
-    }
+//     std::ifstream fileStream;
+//     fileStream.open(path, std::ios::binary);
+//     if (!fileStream.is_open()) {
+//         File fileMsg;
+//         fileMsg.set_name("404");
+//         RouterMessagePtr outMsg = std::make_shared<Router>();
+//         std::string data;
+//         fileMsg.SerializeToString(&data);
+//         outMsg->set_data(data);
+//         outMsg->set_endpoint("File/Get");
+//         socket_->try_send(outMsg);
+//         this->threadRunning = false;
+//         return;
+//     }
 
-    long long fileSize = fs::file_size(path);
-    unsigned int fragment_count = 0;
-    int total_fragment_count = static_cast<int>(std::ceil(fileSize/chunkSize));
-    LOG_INFO("Sending File " + path + "(Size "+ std::to_string(fileSize/1024.0/1024.0) + " MB) over " + std::to_string(total_fragment_count) + " fragments");
+//     long long fileSize = fs::file_size(path);
+//     unsigned int fragment_count = 0;
+//     int total_fragment_count = static_cast<int>(std::ceil(fileSize/chunkSize));
+//     LOG_INFO("Sending File " + path + "(Size "+ std::to_string(fileSize/1024.0/1024.0) + " MB) over " + std::to_string(total_fragment_count) + " fragments");
 
 
-    // TODO why are more chunks send than needed ?
-    for (long long i = 0; i < fileSize; i += chunkSize) {
-        long long remainingBytes = fileSize - i;
-        long long bytesToRead = std::min<long long>(chunkSize, remainingBytes);
+//     // TODO why are more chunks send than needed ?
+//     for (long long i = 0; i < fileSize; i += chunkSize) {
+//         long long remainingBytes = fileSize - i;
+//         long long bytesToRead = std::min<long long>(chunkSize, remainingBytes);
 
-        std::vector<char> buffer(bytesToRead);
-        fileStream.read(buffer.data(), bytesToRead);
-        std::string byteString(buffer.begin(), buffer.end());
+//         std::vector<char> buffer(bytesToRead);
+//         fileStream.read(buffer.data(), bytesToRead);
+//         std::string byteString(buffer.begin(), buffer.end());
 
-        File fileMsg;
-        fileMsg.set_name(path);
-        fileMsg.set_total_fragments(total_fragment_count);
-        fileMsg.set_current_fragment(fragment_count);
-        fileMsg.set_chunk_size(bytesToRead);
-        fileMsg.set_chunk(byteString);
+//         File fileMsg;
+//         fileMsg.set_name(path);
+//         fileMsg.set_total_fragments(total_fragment_count);
+//         fileMsg.set_current_fragment(fragment_count);
+//         fileMsg.set_chunk_size(bytesToRead);
+//         fileMsg.set_chunk(byteString);
 
-        RouterMessagePtr outMsg = std::make_shared<Router>();
-        std::string data;
-        fileMsg.SerializeToString(&data);
-        outMsg->set_data(data);
-        outMsg->set_endpoint("File/Get");
-        socket_->try_send(outMsg);
-        fragment_count++;
-    }
-    // TODO mutex and check queue length
-    // if something in queue, recursivly call this method
-    // _sending = true;
-    this->threadRunning = false;
-    return;
-}
+//         RouterMessagePtr outMsg = std::make_shared<Router>();
+//         std::string data;
+//         fileMsg.SerializeToString(&data);
+//         outMsg->set_data(data);
+//         outMsg->set_endpoint("File/Get");
+//         socket_->try_send(outMsg);
+//         fragment_count++;
+//     }
+//     // TODO mutex and check queue length
+//     // if something in queue, recursivly call this method
+//     // _sending = true;
+//     this->threadRunning = false;
+//     return;
+// }

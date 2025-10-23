@@ -3,9 +3,25 @@
 #include <string>
 #include <cstring>
 
-// Compare two string by theire domain seperated with "::"
-// when one string is shorter it is enough if the domains match
-// body_1::geometry is equal to body_1::geometry::visual
+/**
+ * @brief Compare two hierarchical domain strings separated by "::".
+ *
+ * This function compares two strings representing hierarchical domains
+ * (e.g., "body_1::geometry") and returns true if their initial domains match.
+ * If one string is shorter, it is considered equal as long as all its domains
+ * match the corresponding initial domains of the longer string.
+ *
+ * Example:
+ * @code
+ * domainCompare("body_1::geometry", "body_1::geometry::visual"); // returns true
+ * domainCompare("body_1::geometry", "body_2::geometry");         // returns false
+ * @endcode
+ *
+ * @param a First domain string.
+ * @param b Second domain string.
+ * @return true if the initial domains match, false otherwise.
+ */
+
 bool domainCompare(const std::string& a, const std::string& b) {
     size_t i = 0;
     size_t minLen = std::min(a.size(), b.size());

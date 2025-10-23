@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://bn3p8w4awnw3x"]
 
-[ext_resource type="Script" path="res://addons/VRSim/source/Lobby/Lobby.gd" id="1_2opo0"]
+[ext_resource type="Script" uid="uid://ckpf4f1lg3qnf" path="res://addons/VRSim/source/Lobby/Lobby.gd" id="1_2opo0"]
 [ext_resource type="PackedScene" uid="uid://clujaf3u776a3" path="res://addons/godot-xr-tools/objects/viewport_2d_in_3d.tscn" id="2_fy54s"]
 [ext_resource type="PackedScene" uid="uid://c3q8mn742a6fk" path="res://addons/VRSim/source/Lobby/Keyboard.tscn" id="2_tyx01"]
 [ext_resource type="PackedScene" uid="uid://4rdffyidmt4k" path="res://addons/VRSim/source/Lobby/LobbyUI.tscn" id="3_x10qt"]

@@ -247,8 +247,6 @@ func _get_full_path(node : Node3D):
 	
 	#return _name
 
-	
-
 func _send_hand_state():
 	# Fields to set:
 	#bool right = 2;
@@ -285,5 +283,5 @@ func _send_hand_state():
 	else:
 		msg["grabedObject"] = ""
 	
-	
+	#print(msg)
 	VRSimSocket.send("Hand/Set", msg)

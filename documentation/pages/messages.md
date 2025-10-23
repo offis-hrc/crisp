@@ -6,7 +6,16 @@
 message Router {
   string endpoint = 1;
   bytes data = 2;
-  int32 clientID =3;
+  int32 clientID = 3;
+  int64 timestamp = 4;
+}
+```
+
+## Time
+
+```protobuf
+message Time {
+    int64 time = 1;
 }
 ```
 
@@ -58,7 +67,7 @@ message quaternion {
 message Pose {
 	string name = 1;
 	vector3 position = 2;
-    quaternion orientation = 3;
+  quaternion orientation = 3;
 }
 
 message PoseArray {
@@ -69,7 +78,7 @@ message PoseArray {
 ## Model
 
 ```protobuf
-message Model {
+message ModelMsg {
 
   string name = 1;
 
@@ -88,16 +97,10 @@ message Model {
       EllipsoidGeometry elipsoid = 16;
   }
   bool empty = 10;
-  
-  // nested model structure is mirrored from simulation to vr
-  repeated Model models = 11;
-  
-  // is_static denotes that a model should not move
+	repeated ModelMsg models = 11;    
   bool is_static = 12;
-  
-  // denotes that this model should be treated as a collision model only
   bool is_collision = 13;
-  Material material = 14;
+  MaterialMsg material = 14;
 }
 
 message ColorMsg {
@@ -107,12 +110,12 @@ message ColorMsg {
   float a = 5;
 }
 
-message Material {
+message MaterialMsg {
   ColorMsg ambient  = 1;
   ColorMsg diffuse  = 2;
   ColorMsg specular = 3;
   ColorMsg emissive = 4;
-  bool lighting  = 5;
+  bool lighting  = 5;  
 }
 
 message Light {
@@ -187,6 +190,10 @@ message HandState {
         SkeletonPose skeleton_value = 8;
     }
 }
+
+message HandStateArray {
+    repeated HandState state = 1;
+}
 ```
 
 ## Scene
@@ -202,14 +209,27 @@ message Scene {
 
 ```protobuf
 message BonePose {
-    string bone = 1;
+  string name = 1;
 	vector3 position = 2;
-    quaternion orientation = 3;
-    bool global = 4;
+  quaternion orientation = 3;    
+  bool global = 4;
 }
 
 message SkeletonPose {
-    string model = 1;
-    repeated BonePose bones = 2; 
+  string model = 1;
+  repeated BonePose bones = 2; 
+}
+```
+## Collision
+
+```protobuf
+message Collision {
+    Pose model1 = 1;
+    Pose model2 = 2;
+    float depth = 4;
+}
+
+message CollisionArray {
+    repeated Collision collision = 1;
 }
 ```

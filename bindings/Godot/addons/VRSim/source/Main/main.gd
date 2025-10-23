@@ -60,8 +60,8 @@ func _ready():
 	
 	SignalBus.changeScene.connect(_request_scene_change)
 
+	VRSimSocket.connected.connect(_on_socket_connect)
 	VRSimSocket.disconnected.connect(_on_socket_disconnect)
-	VRSimSocket.disconnected.connect(_on_socket_connect)
 
 	if not (openxr_interface and openxr_interface.is_initialized()):
 		VRSimSocket.start()
@@ -153,6 +153,7 @@ func _change_to_sim():
 	SimScene.initilize()
 
 func _on_socket_connect():
+	# if we are not in VR but local, then force join to VR
 	if not Engine.is_editor_hint() and not (openxr_interface and openxr_interface.is_initialized()):
 		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 		var type = "spectator" 

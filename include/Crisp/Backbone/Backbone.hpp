@@ -25,37 +25,39 @@ using namespace vrsim::msgs;
 
 namespace Backbone {
     
-    
+/**
+ * @brief Base class for all backbone components.
+ *
+ * For a conceptual overview, see @ref backbone "Backbone Implementation".
+ */    
 class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     public:
 
     /** 
-     * \internal
+     * @internal
     */
     BaseBackbone(std::shared_ptr<FileServer> fileServer, std::shared_ptr<WebSocketWrapper> socket) : m_fileServer(fileServer) , m_socket(socket) {}
-    virtual ~BaseBackbone() {
-        std::cout << "BaseBackbone destroyed: " << this << std::endl;
-    }
+    ~BaseBackbone() {}
 
-    /** \internal
+    /** @internal
     */
     void connect();
     
-    /** \internal
+    /** @internal
     */
     void pre_start();
 
     // === Utility functions 
-    /** \internal
+    /** @internal
     * utilized when registering to pass the manager pointer to the Backbone
     */
     // void setManager(BackboneManager* manager);
     
-    /** \internal
+    /** @internal
     * when registering the manager sets the unique id for this Backbone  
     */
     void setID(const int id);
-    /** \internal
+    /** @internal
      */
     int getID();
 
@@ -67,40 +69,10 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     bool isPhysicsEngine() {return is_physics_engine;}
 
     /**
-     * \brief Wrappes the internal connection logic and connects a callback to the physics engines Backbone -> client messages on that endpoint
-     * \param endpoint the endpoint on which to connect to
-     * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
+     * \brief Wrappes the socket->send version, sends a broadcast message to all clients
+     * \param message the message to be send
+     * \param endpoint the endpoint to send the message on
      */
-    // void connectInternalPhysics(std::string endpoint, InternalModifieCallback cb);
-    
-    /**
-     * \brief Wrappes the internal connection logic and connects a callback to the any Backbone -> client message on that endpoint
-     * \param endpoint the endpoint on which to connect to
-     * \param cb std::function<void(const std::string&, MsgPtr)> accepting the message endpoint and a generic MsgPtr = std::shared_ptr<google::protobuf::Message>;
-     */
-    // void connectInternal(std::string endpoint, InternalModifieCallback cb);
-
-
-
-    /**
-     * \brief Sends a routed message to a specific user.
-     * \param user Pointer to the target user's configuration.
-     * \param message Shared pointer to the RouterMessage.
-     */
-    // void send(UserConfigPtr user, RouterMessagePtr message) {
-    //     m_socket->send(this->getID(),user, message, endpoint);
-    // }
-
-    /**
-     * \brief Sends a routed message to a user identified by ID.
-     * \param userId ID of the target user.
-     * \param message Shared pointer to the RouterMessage.
-     */
-    // void send(const int userId, RouterMessagePtr message) {
-    //     m_socket->send(this->getID(),m_socket->getUser(userId), message, endpoint);
-    // }
-    
-    
     void send(MsgPtr message, std::string endpoint) {
         m_socket->send(this->getID(),nullptr, message, endpoint);
     }
@@ -130,7 +102,7 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
      * \brief Returns whether the Backbone is currently connected to its underlying system.
      *        Especially relevant for physics engine Backbones.
      */
-    virtual bool isConnected() = 0;
+    virtual bool isConnected() {return true;};
 
     // === New Callback interface functions ===
     // These are routed message handlers for specific websocket endpoints.
@@ -141,8 +113,8 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     // receive_Client_Close_Connection
     // receive_Engine_Open_Connection
     // receive_Engine_Close_Connection
-    // pubhlish_Engine_Open_Connection
-    // pubhlish_Engine_Close_Connection
+    // publish_Engine_Open_Connection
+    // publish_Engine_Close_Connection
 
     // << Endpoints >>
     //  -- Ingoing --
@@ -168,47 +140,213 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     // - Hand/Right/Get
     // - Hand/Left/Get
     // - Skeleton/Get
-    // - "Collision/Started"
-    // - "Collision/Update"
-    // - "Collision/Ended"
-    // - "CollisionAvg/Started"
-    // - "CollisionAvg/Update"
-    // - "CollisionAvg/Ended"
+    // - Collision/Started
+    // - Collision/Update
+    // - Collision/Ended
+    // - CollisionAvg/Started
+    // - CollisionAvg/Update
+    // - CollisionAvg/Ended
 
 
     // -- Special --
+    /**
+     * @brief Called when a VR client establishes a connection.
+     *
+     * This function is triggered whenever a VR user connects to the system.
+     * Derived classes can override this to perform setup tasks specific to the
+     * connecting client (e.g., allocate resources, load scene data, etc.).
+     *
+     * @param config Configuration data describing the connected user.
+     */
     virtual void receive_Client_Open_Connection(UserConfigPtr config) {}
+
+    /**
+     * @brief Called when a VR client disconnects.
+     *
+     * This function is triggered when a previously connected VR user disconnects
+     * from the system. Derived classes can override this to clean up resources
+     * or perform shutdown tasks related to the user.
+     *
+     * @param config Configuration data describing the disconnected user.
+     */
     virtual void receive_Client_Close_Connection(UserConfigPtr config) {}
+
+    /**
+     * @brief Called when the physics engine starts.
+     *
+     * This indicates that the physics engine has opened a connection and is now
+     * active. Derived classes can override this to perform tasks that depend
+     * on a running physics engine (e.g., initialize simulation state).
+     */
     virtual void receive_Engine_Open_Connection() {}
+
+    /**
+     * @brief Called when the physics engine stops.
+     *
+     * This indicates that the physics engine has closed its connection and is no
+     * longer active. Derived classes can override this to perform cleanup or
+     * gracefully stop simulation processes.
+     */
     virtual void receive_Engine_Close_Connection() {}
-    void publish_Engine_Open_Connection() {m_socket->setEngineConnected();}
-    void publish_Engine_Close_Connection() {m_socket->setEngineDisconnected();}
+
+    /**
+     * @brief Publishes an engine connection event.
+     *
+     * Notifies the system that the physics engine is now connected.
+     * Internally, this sets the engine connection flag in the backbone’s socket.
+     *
+     * @see receive_Engine_Open_Connection()
+     */
+    void publish_Engine_Open_Connection() { m_socket->setEngineConnected(); }
+
+    /**
+     * @brief Publishes an engine disconnection event.
+     *
+     * Notifies the system that the physics engine has been disconnected.
+     * Internally, this clears the engine connection flag in the backbone’s socket.
+     *
+     * @see receive_Engine_Close_Connection()
+     */
+    void publish_Engine_Close_Connection() { m_socket->setEngineDisconnected(); }
 
     // -- Ingoing --
+
+    /**
+     * @brief Handles an incoming VR enter request.
+     * @note Endpoint: **VR/Enter**
+     */
     virtual void receive_VR_Enter(UserConfigPtr user, std::shared_ptr<Request> msg) {}
+
+    /**
+     * @brief Handles an incoming VR exit request.
+     * @note Endpoint: **VR/Exit**
+     */
     virtual void receive_VR_Exit(UserConfigPtr user, std::shared_ptr<Request> msg) {}
+
+    /**
+     * @brief Handles a generic incoming request message.
+     * @note Endpoint: **Request**
+     */
+    virtual void receive_Request(UserConfigPtr user, std::shared_ptr<Request> msg) {}
+
+    /**
+     * @brief Handles an incoming single pose update.
+     * @note Endpoint: **Pose/Set**
+     */
     virtual void receive_Pose_Set(UserConfigPtr user, std::shared_ptr<Pose> msg) {}
+
+    /**
+     * @brief Handles an incoming pose array update.
+     * @note Endpoint: **PoseArray/Set**
+     */
     virtual void receive_PoseArray_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
+
+    /**
+     * @brief Handles an incoming skeleton pose update.
+     * @note Endpoint: **Skeleton/Set**
+     */
     virtual void receive_Skeleton_Set(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) {}
+
+    /**
+     * @brief Handles a factory create request for new models or entities.
+     * @note Endpoint: **Factory/Create**
+     */
     virtual void receive_Factory_Create(UserConfigPtr user, std::shared_ptr<ModelMsg> msg) {}
+
+    /**
+     * @brief Handles an incoming hand state update.
+     * @note Endpoint: **Hand/Set**
+     */
     virtual void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
-    virtual void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
-    
+        
     // -- Outgoing --
+
+    /**
+     * @brief Receives the current simulation time message.
+     * @note Endpoint: **Time**
+     */
     virtual void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg) {}
+
+    /**
+     * @brief Handles a scene retrieval request.
+     * @note Endpoint: **Scene/Get**
+     */
     virtual void receive_Scene_Get(UserConfigPtr user, std::shared_ptr<Scene> msg) {}
+
+    /**
+     * @brief Handles a pose retrieval request.
+     * @note Endpoint: **Pose/Get**
+     */
     virtual void receive_Pose_Get(UserConfigPtr user, std::shared_ptr<Pose> msg) {}
+
+    /**
+     * @brief Handles a pose array retrieval request.
+     * @note Endpoint: **PoseArray/Get**
+     */
     virtual void receive_PoseArray_Get(UserConfigPtr user, std::shared_ptr<PoseArray> msg) {}
+
+    /**
+     * @brief Handles a hand state array retrieval request.
+     * @note Endpoint: **Hand/Get**
+     */
     virtual void receive_Hand_Get(UserConfigPtr user, std::shared_ptr<HandStateArray> msg) {}
+
+    /**
+     * @brief Handles a left hand state retrieval request.
+     * @note Endpoint: **Hand/Left/Get**
+     */
     virtual void receive_Hand_Left_Get(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+
+    /**
+     * @brief Handles a right hand state retrieval request.
+     * @note Endpoint: **Hand/Right/Get**
+     */
     virtual void receive_Hand_Right_Get(UserConfigPtr user, std::shared_ptr<HandState> msg) {}
+
+    /**
+     * @brief Handles a skeleton pose retrieval request.
+     * @note Endpoint: **Skeleton/Get**
+     */
     virtual void receive_Skeleton_Get(UserConfigPtr user, std::shared_ptr<SkeletonPose> msg) {}
+
+    /**
+     * @brief Handles a collision start event.
+     * @note Endpoint: **Collision/Started**
+     */
     virtual void receive_Collision_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+    /**
+     * @brief Handles a collision update event.
+     * @note Endpoint: **Collision/Update**
+     */
     virtual void receive_Collision_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+    /**
+     * @brief Handles a collision end event.
+     * @note Endpoint: **Collision/End**
+     */
     virtual void receive_Collision_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+    /**
+     * @brief Handles an averaged collision start event.
+     * @note Endpoint: **CollisionAvg/Started**
+     */
     virtual void receive_CollisionAvg_Started(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+    /**
+     * @brief Handles an averaged collision update event.
+     * @note Endpoint: **CollisionAvg/Update**
+     */
     virtual void receive_CollisionAvg_Update(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+    /**
+     * @brief Handles an averaged collision end event.
+     * @note Endpoint: **CollisionAvg/End**
+     */
     virtual void receive_CollisionAvg_End(UserConfigPtr user, std::shared_ptr<CollisionArray> msg) {}
+
+
+    // -- Publish Helpers --
 
     void publish_Time(std::shared_ptr<Time> msg, UserConfigPtr user = nullptr) {
         MsgPtr cmsg = std::static_pointer_cast<google::protobuf::Message>(msg);
@@ -270,13 +408,9 @@ class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
 
 
 protected:
-    // === Publish helpers ===
-    // Used internally by Backbone implementations to emit messages via routed websocket.
-
+    // === Logging helpers ===
     void info(const std::string_view& message) {Log::info(this->getName(), message);}
-
     void warn(const std::string_view& message) {Log::warn(this->getName(), message);}
-
     void error(const std::string_view& message) {Log::error(this->getName(), message);}
 
     // ================

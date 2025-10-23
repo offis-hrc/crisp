@@ -51,13 +51,17 @@ There are currently multiplie "features" that a frontend needs to implement to p
 
 ### Connecting the websocket & Parsing Messages
 The engine needs to be capable of connecting a Websocket with crisp, the websocket is unsecured. as stated above crisp expects and Encoding style and a Participation style as handshake arguments.
-**Message Parsing**
-The Messages received and send are either Json or Protobuf encoded. If they are Json encoded the message needs to be converted from a string to the relevant dictionary/map representation´
+**Hand Shake Arguments**  
+- "Encoding": "Json" / "Protobuf"  
+- "Interaction" : "Spectator" / "Participant"  
+
+**Message Parsing**  
+The Messages received and send are either Json or Protobuf encoded. If they are Json encoded the message needs to be converted from a string to the relevant dictionary/map representation
 ```python
 import json
 msg = json.loads(string_message)
 ```
-When utilizing the Protobuf encoding there are two decoding steps that utilize the platform specific protobuf implementation
+When utilizing the Protobuf encoding there are two decoding steps that utilize the platform specific Protobuf implementation
 ```python
 msgContainer = Router()
 msgContainer.ParseFromString(string_message)
@@ -68,7 +72,7 @@ if msgContainer.endpoint == "Pose/Array":
 ...
 ```
 
-when a client connects they should subscribe to "Info" endpoint on which a message with the client id will be sent. This client id can be used to identify if a message was intended to be received by this client.
+When a client connects they should subscribe to "Info" endpoint on which a message with the client ID will be sent. This client ID can be used to identify if a message was intended to be received by this client.
 
 **Subscribing**
 Subscribing is done by sending a Request message in the form of
@@ -82,20 +86,20 @@ msg = Router()
 msg.endpoint = "Request"
 msg.data = message.SerializeToString()
 ```
-only after subscribing will the server send messages on that endpoint.
+Only after subscribing will the server send messages on that endpoint.
 
-### World Cloning and Syncronisation
-The scene endpoint "Scene/Get" is used to receive scene messages. The scene message needs to be parsed and the appropriate model need sto be created. Furthermore models will be identified by the unique hierachical name. This name is used both in the Pose messages and Scene messages. So the general process can be:
-1. Subscribe to Scene/Get
-    1.1 Create a new model based the geometry and material
-    1.2 models are strictly collision or visual, which is defined by the "is_collision" attribute
-    1.2 A model can have the attribute is_static which signifies that they will never move during the simulation
-    1.3 Add the model to the world
-    1.4 for each child model repeat
-2. Subscribe to PoseArray/Get
-    2.1 For each pose in the message find the model based on the name
-    2.2 if the name begins with "vrsim_" they are internal models and might not be needed, i.e. poses for the hands which are handled by the seperate HandState/Get endpoint
-    2.3 set the new pose for the model
+### World Cloning and Synchronization
+The scene endpoint "Scene/Get" is used to receive scene messages. The scene message needs to be parsed and the appropriate model needs to be created. Furthermore, models will be identified by the unique hierarchical name. This name is used both in the Pose messages and Scene messages. So the general process can be:
+1. Subscribe to Scene/Get  
+    1.1 Create a new model based on the geometry and material  
+    1.2 models are strictly collision or visual, which is defined by the "is_collision" attribute  
+    1.2 A model can have the attribute is_static which signifies that they will never move during the simulation  
+    1.3 Add the model to the world  
+    1.4 for each child model repeat  
+2. Subscribe to PoseArray/Get  
+    2.1 For each pose in the message find the model based on the name  
+    2.2 if the name begins with "vrsim_" they are internal models and might not be needed, i.e. poses for the hands which are handled by the seperate HandState/Get endpoint  
+    2.3 set the new pose for the model  
 
 ### World Interaction
 World interaction can be done in multiple ways, depending on the VR Environment and the Physics Engine capabilities. 

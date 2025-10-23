@@ -147,15 +147,15 @@ The docker uses a custom implementation of [mujoco_ros2_control](https://github.
 cd ros
 colcon build
 mkdir /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin
-cd plugin
+cd ../plugin
+rm -d -r build
 cmake -Bbuild && cmake --build build -j12
 cd ..
 cp plugin/build/libMJVRSimPlugin.so ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
-# cp mujoco/mujoco-3.2.5/bin/mujoco_plugin/libsdf.so install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libsdf.so
 ```
 
 lauch the interactive marker example to control the Panda robot with moveit
 
 ```bash
-ros2 launch interactive_marker interactive_marker.launch.py
+ros2 launch interactive_marker panda_robot.launch.py
 ```

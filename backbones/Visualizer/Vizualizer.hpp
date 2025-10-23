@@ -221,8 +221,6 @@ private:
                             model.transform = node->transform.global;
                         }
                         
-                        
-
                         DrawModel(model, position, 1.0f, WHITE);
                     }
 

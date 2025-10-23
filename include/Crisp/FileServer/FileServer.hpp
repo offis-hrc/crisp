@@ -117,13 +117,8 @@ public:
     std::string read(const fs::path path);
 
 private:
-    void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg);
+    // void requestMsgCallback(UserConfigPtr user, std::shared_ptr<Request> msg);
     
-    // untested and unused
-    void sendFile(UserConfigPtr user, const std::string path);
-
-    void receiveFileCallback(UserConfigPtr user, std::shared_ptr<File> msg){}
-
     template<typename MessageType, typename ClassType>
     static EventCallback createMessageSerializer(void (ClassType::*method)(UserConfigPtr, std::shared_ptr<MessageType>), ClassType* instance) {
         return [method, instance](UserConfigPtr user, std::shared_ptr<vrsim::msgs::Router> msg) {

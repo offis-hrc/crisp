@@ -6,7 +6,9 @@ This project provides a structured bridge between various simulation environment
 
 - [Architecture](architecture.md)
     - [List of Protobuf Message](messages.md)
-- [Implementing a Backbone](backbone.md)
-- [Implementing a Frontend](frontend.md)
 - [Auxiliary Systems](auxiliary_systems.md)
-- [Example Scenario](scenario.md)
+- [Bindings](bindings.md)
+- [Example Demo](scenario.md)
+- Development
+    - [Implementing a Frontend](frontend.md)
+    - [Implementing a Backbone](backbone.md)

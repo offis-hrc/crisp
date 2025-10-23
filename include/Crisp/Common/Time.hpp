@@ -9,43 +9,35 @@
 
 using namespace std::chrono;
 using namespace vrsim::msgs;
-
-using InternalModifieCallback = std::function<void(const std::string&, MsgPtr)>;
-
-// TODO rework Time
+/**
+ * @struct Timer
+ * @brief Hybrid timing utility that switches between system and simulation time.
+ *
+ * The `Timer` class provides an interface to get the current timestamp. 
+ * When a physics engine is running it uses the simulation time, otherwise it used the system time. 
+ * This allows other components to use consistent time functions regardless of whether
+ * a simulation is running or not.
+ *
+ */
 struct Timer {
 
+    /**
+     * @internal
+     */
     Timer() {
         start_time = steady_clock::now();
     }
 
-    // void initilize(std::shared_ptr<Backbone::BackboneManager> manager){
-    //     // this->manager = manager;
-    //     InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
-    //         std::shared_ptr<Time> timeMsg = std::static_pointer_cast<Time>(msg);
-    //         this->lastSimTime = timeMsg->time();
-    //         if (this->startSimTime == 0) {
-    //             this->startSimTime = this->lastSimTime;
-    //         }
-    //     };
-    //     manager->connectInternalPhysics(-1,"Time", timeCb);
-
-    //     std::function<void()> onConnect = [&](){
-    //         Log::info("Timer", "Engine connected");
-    //         this->connected = true;
-    //     };
-
-    //     std::function<void()> onDisconnect = [&](){
-    //         Log::info("Timer", "Engine connected");
-    //         this->connected = true;
-    //     };
-
-    //     manager->engineConnectedEvent().connect(onConnect);
-    //     manager->engineDisconnectedEvent().connect(onDisconnect);
-
-    // }
-
-    static void SetTime(uint64_t t){
+    /**
+     * @brief Updates the current simulation time from a physics engine message.
+     *
+     * This method is typically called when receiving a `Time` message from
+     * the physics engine. If this is the first time update, it also records
+     * the starting simulation time.
+     *
+     * @param t Simulation timestamp in microseconds.
+     */
+    static void SetTime(uint64_t t) {
         std::shared_ptr<Timer> instance = Timer::Get();
         instance->lastSimTime = t;
         if (instance->startSimTime == 0) {
@@ -53,18 +45,34 @@ struct Timer {
         }
     }
 
+    /**
+     * @brief Get the singleton instance of the Timer.
+     *
+     * @return Shared pointer to the static Timer instance.
+     *
+     * The timer is shared across all components
+     */
     static const std::shared_ptr<Timer> Get() {
         static std::shared_ptr<Timer> instance = std::make_shared<Timer>();
         return instance;
     }
 
-    // get time in microseconds
+    /**
+     * @brief Get the current time in microseconds.
+     *
+     * - If a physics engine is connected, returns the
+     *   latest simulation time from the `Time` endpoint.
+     * - Otherwise, returns the current system time in microseconds since epoch.
+     *
+     * @return Current time in microseconds.
+     *
+     * @see dtime(), SetTime()
+     */
     static uint64_t time() {
         auto t = Timer::Get();
-        if (t->connected){
+        if (t->connected) {
             return t->lastSimTime;
-        }
-        else {
+        } else {
             auto now = std::chrono::steady_clock::now();
             return duration_cast<microseconds>(
                 time_point_cast<microseconds>(now).time_since_epoch()
@@ -72,19 +80,35 @@ struct Timer {
         }
     }
 
-    // get time in microseconds
+    /**
+     * @brief Get the elapsed time (delta) in microseconds.
+     *
+     * - If a physics engine is connected, returns the time difference between
+     * - Otherwise, returns the elapsed system time since the timer was created or reset.
+     *
+     * @return Elapsed time (Δt) in microseconds.
+     *
+     * @see time(), reset(), setStart()
+     */
     static uint64_t dtime() {
         auto t = Timer::Get();
-        if (t->connected){
-            // std::cout << "Is connected\n\t" << t->lastSimTime << "\n\t"  << t->startSimTime << std::endl;
+        if (t->connected) {
             return t->lastSimTime - t->startSimTime;
-        }
-        else {
+        } else {
             auto now = steady_clock::now();
             return duration_cast<microseconds>(now - t->start_time).count();
         }
     }
 
+    /**
+     * @brief Resets the timer reference points.
+     *
+     * Logs a reset event and resets both the simulation and system time origins:
+     * - Simulation start time = last simulation time.
+     * - System start time = current system time.
+     *
+     * @see Log::info(), setStart()
+     */
     static void reset() {
         Log::info("Timer", "resetting");
         auto t = Timer::Get();
@@ -92,19 +116,31 @@ struct Timer {
         t->start_time = steady_clock::now();
     }
 
-    static void setStart(uint64_t start){
+    /**
+     * @brief Sets the starting simulation time manually.
+     *
+     * Used to synchronize the internal timer to a known simulation start time.
+     *
+     * @param start Simulation start timestamp in microseconds.
+     */
+    static void setStart(uint64_t start) {
         auto t = Timer::Get();
         t->startSimTime = start;
     }
 
+    /** @internal
+     * @brief Indicates whether the timer is synchronized with a physics engine.
+     *
+     * When `true`, time and delta calculations are based on simulation time
+     * received via `Time` endpoint messages.
+     */
     std::atomic_bool connected = false;
+
 private:
+    // === Simulation time handling ===
+    uint64_t lastSimTime;       ///< Last simulation timestamp in microseconds.
+    uint64_t startSimTime = 0;  ///< Initial simulation timestamp in microseconds.
 
-    // Sim Time handeling
-    uint64_t lastSimTime;
-    uint64_t startSimTime = 0;
-
-
-    // System Time handeling
-    steady_clock::time_point start_time;
+    // === System time handling ===
+    steady_clock::time_point start_time; ///< System start time reference.
 };
