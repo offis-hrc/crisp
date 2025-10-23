@@ -7,37 +7,7 @@ import json
 import os
 from datetime import datetime
 from pathlib import Path
-
-class Scoring:
-    def __init__(self):
-        self.data = {
-            "score": 0.0,
-            "history": []
-        }
-        self.start_time = time.time()
-        timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
-        path = Path(os.path.join(os.path.dirname(os.path.realpath(__file__)),"log"))
-        path.mkdir(parents=True, exist_ok=True)
-        self.filepath = os.path.join(path,f"score_{timestamp}.json")
-        print(f"SCORING FILE : {self.filepath}")
-        self._write_file()
-
-    def __call__(self, event: str, num: float):            
-        elapsed = time.time() - self.start_time
-        self.data["history"].append({
-            "event": event, 
-            "value": num,
-            "time": round(elapsed, 3)}
-        )
-
-        self.data["score"] += num
-        self._write_file()
-
-    def _write_file(self):
-        with open(self.filepath, "w") as f:
-            json.dump(self.data, f, indent=2)
-
-score = Scoring()
+from System import *
 
 
 # def debugPrint(msgs):
@@ -69,20 +39,8 @@ class OnFloorCondition(crisp.CollisionAvgConditional):
             name = msg["model2"]["name"]
         else:
             name = msg["model1"]["name"]
-        # print("["  ,name , "] Fell on Floor condition: ")
+        print("["  ,name , "] Fell on Floor condition: ")
 
-# class InPotCondition(crisp.CollisionAvgConditional):
-    
-#     def __init__(self):
-#         super().__init__()
-#         self.model = "Pot::In_Pot"
-
-#     def on_start(self, msg):
-#         if msg["model1"]["name"].startswith("Pot"):
-#             name = msg["model2"]["name"]
-#         else:
-#             name = msg["model1"]["name"]
-#         print("["  ,name , "] in Pot: ", msg)
 
 class InPotCondition(crisp.CollisionAvgConditional):
     

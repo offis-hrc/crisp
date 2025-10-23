@@ -28,7 +28,7 @@ namespace Backbone {
 /**
  * @brief Base class for all backbone components.
  *
- * For a conceptual overview, see @ref backbone "Backbone Implementation".
+ * For a conceptual overview, see @ref backbone_dev "Backbone Implementation".
  */    
 class BaseBackbone : public std::enable_shared_from_this<BaseBackbone> {
     public:

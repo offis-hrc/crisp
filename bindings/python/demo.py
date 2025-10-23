@@ -1,38 +1,21 @@
 #!/usr/bin/env python
 
-
-import asyncio
-from VRSimBindings import messages
-# from VRSimBindings.VRSimBindings import VRSimWebSocket
+from CrispBindings import messages
 from time import sleep
-# from random import randint
-# subRequest = messages.Request()
-# subRequest.id = 1
-# subRequest.type = "Subscribe"
-# subRequest.ask = "Scene/Get"
-# msg = messages.Router()
-# msg.endpoint = "Request"
-# msg.data = subRequest.SerializeToString()
+from scipy.spatial.transform import Rotation as R
 
-def printer_and_request(message):
-    for model in message.models:
-        try:
-            print(model.mesh.filename)
-            socket.requestFile(model.mesh.filename)
-        except:
-            pass
+
 def printer(msg):
     print(msg)
 
-# from scipy.spatial.transform import Rotation as R
+
 # import numpy as np
 
 currentR = R.from_quat([0, 0, 0, 1])
 deltaR = R.from_quat([0, 0, 0.03 ,1])
 
 PoseMessage = messages.Pose()
-PoseMessage.name = "PythonUser"
-
+PoseMessage.name = "Box1"
 RouterMessage = messages.Router()
 RouterMessage.ParseFromString(b'\n\x07Request\x12\x17\x08c\x12\tSubscribe\x1a\x08Hand/Get')
 
