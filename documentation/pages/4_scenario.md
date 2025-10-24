@@ -59,11 +59,11 @@ The ROS2 environment uses:
 
 The demos are packaged via **Docker Compose**, which includes:  
 
-- Crsip bridge container  
+- CRISP bridge container  
 - Nginx server (Windows)  
 - Demo container
 
-**Crisp Bridge**
+**CRISP Bridge**
 
 ensure the all subdirectories are pulled
 ```bash
