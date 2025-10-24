@@ -21,10 +21,10 @@ class ExecuteTreeClient(Node):
     def goal_response_callback(self, future):
         goal_handle = future.result()
         if not goal_handle.accepted:
-            self.get_logger().info('Goal rejected 😞')
+            self.get_logger().info('Goal rejected')
             return
 
-        self.get_logger().info('Goal accepted 🎉')
+        self.get_logger().info('Goal accepted')
         self._get_result_future = goal_handle.get_result_async()
         self._get_result_future.add_done_callback(self.get_result_callback)
 

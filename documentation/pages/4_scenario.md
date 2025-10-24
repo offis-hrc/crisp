@@ -46,7 +46,7 @@ The faster the task is completed, the better the score.
 - **Time penalty:** -2 points every 30 seconds
 
 
-## Demos
+# Demos
 
 A **MuJoCo demo world** is implemented according to the scenario above. It can be run:
 
@@ -128,7 +128,7 @@ cd ros
 colcon build
 mkdir /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin
 cp /root/workdir/plugin/build/libMJVRSimPlugin.so /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
-source install/setub.bash
+source install/setup.bash
 ```
 
 launching the desired robot
@@ -137,4 +137,35 @@ launching the desired robot
 ros2 launch interactive_marker panda_robot.launch.py
 # or Google Robot
 ros2 launch interactive_marker google_robot.launch.py
+```
+
+connecting with the crisp bridge might take a bit longer for the ros environment
+
+### Behavior Tree
+A demo behavior tree controller is implemented in the ros-controller docker, it is only a simple demo on how the robots could be controlled
+
+```bash
+cd root/workdir
+apt update -y && apt upgrade -y
+source /opt/ros/humble/setup.bash
+apt-get install libboost-all-dev -y
+rosdep fix-permissions
+rosdep update
+rosdep install --from-paths src --ignore-src -y
+```
+
+```bash
+source install/setup.bash
+ros2 launch robot_controller bt_controller.launch.py
+```
+
+in another cmd
+```bash
+source install/setup.bash
+
+# for panda
+ros2 run robot_controller panda_controller
+
+#for google robot
+ros2 run robot_controller google_controller
 ```

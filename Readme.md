@@ -62,7 +62,13 @@ The following command line arguments can be used:
 - `-s`,`--python-script`
     - (repeatable) specify a python script to execute
 
+## Documentation
 
+The documentation is build with Doxygen:
+```bash
+cd documentation
+doxygen
+```
 
 ## Docker support
 
@@ -139,19 +145,56 @@ docker exec -it mujoco-ros bash
 Currently building the mujoco plugin as a ros package is a work in progress, thus it needs to be manulay build and copied into the colcon build directory.
 The docker uses a custom implementation of [mujoco_ros2_control](https://github.com/moveit/mujoco_ros2_control/tree/main) that adds plugin loading to load the Crisp-Mujoco plugin.
 
+building the plugin
+```bash
+# docker compose is set up with volumes, if a previous plugin/build directory exists it needs to be deleted first
+cd plugin
+rm -d -r build
+cmake -Bbuild 
+cmake --build build -j12
+cd ..
+```
+
 ```bash
 cd ros
 colcon build
 mkdir /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin
-cd ../plugin
-rm -d -r build
-cmake -Bbuild && cmake --build build -j12
-cd ..
-cp plugin/build/libMJVRSimPlugin.so ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
+cp /root/workdir/plugin/build/libMJVRSimPlugin.so /root/workdir/ros/install/mujoco_ros2_control/lib/mujoco_ros2_control/mujoco_plugin/libMJVRSimPlugin.so
+source install/setup.bash
 ```
 
-lauch the interactive marker example to control the Panda robot with moveit
+launching the desired robot
+```bash
+# Panda Robot
+ros2 launch interactive_marker panda_robot.launch.py
+# or Google Robot
+ros2 launch interactive_marker google_robot.launch.py
+```
+
+A demo behavior tree controller is implemented in the ros-controller docker, it is only a simple demo on how the robots could be controlled
 
 ```bash
-ros2 launch interactive_marker panda_robot.launch.py
+cd root/workdir
+apt update -y && apt upgrade -y
+source /opt/ros/humble/setup.bash
+apt-get install libboost-all-dev -y
+rosdep fix-permissions
+rosdep update
+rosdep install --from-paths src --ignore-src -y
+```
+
+```bash
+source install/setup.bash
+ros2 launch robot_controller bt_controller.launch.py
+```
+
+in another cmd
+```bash
+source install/setup.bash
+
+# for panda
+ros2 run robot_controller panda_controller
+
+#for google robot
+ros2 run robot_controller google_controller
 ```

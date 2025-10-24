@@ -67,7 +67,7 @@ struct Subscriber {
     int ClientID;
     std::string endpoint;
     Throttle throttle;
-    MessageType type = Protobuf;
+    MessageType type = PROTOBUF;
     bool paused = false;
 };
 /**

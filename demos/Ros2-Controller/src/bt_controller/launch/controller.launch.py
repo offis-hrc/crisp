@@ -8,13 +8,13 @@ from launch_ros.actions import Node
 def generate_launch_description():
 
     config = os.path.join(
-        get_package_share_directory('bt_controller'),
+        get_package_share_directory('behavior_tree_controller'),
         'config',
         'bt_executor.yaml'
     )
 
     bt_executor = Node(
-        package="bt_controller",
+        package="behavior_tree_controller",
         executable="bt_executor",
         output="screen",
         parameters = [config]

@@ -118,66 +118,7 @@ public:
 
         if (mode == Mode::RECORD_ENGINE || mode == Mode::RECORD_BOTH){
             std::cout << "[Recorder] Recoding Engine messages "<< std::endl;
-            InternalModifieCallback cb = [&] (const std::string& endpoint, MsgPtr msg) {
-                try {
-                    if (!msg) {return;}
-                    // std::cout << "Recoding internal message:: " << endpoint << std::endl;
-    
-                    writeLock.lock();
-                    RouterMessagePtr outMsg = std::make_shared<Router>();
-                    std::string data;
-                    msg->SerializeToString(&data);
-                    outMsg->set_data(data);
-                    outMsg->set_endpoint(endpoint);
-                    outMsg->set_clientid(-1);
-                    
-                    uint64_t elapsed = lastSimTime - startSimTime;
-                    if (elapsed == std::numeric_limits<uint64_t>::max()){
-                        elapsed = 0;
-                    }
-                    outMsg->set_timestamp(elapsed);
-
-                    // auto now = std::chrono::steady_clock::now();
-                    // auto elapsed = std::chrono::duration_cast<std::chrono::milliseconds>(now - m_start_time).count();
-                    // outMsg->set_timestamp(static_cast<uint64_t>(elapsed));
-
-                    bool res = google::protobuf::util::SerializeDelimitedToOstream(*outMsg, &m_output);
-                    m_output.flush();
-                    writeLock.unlock();
-    
-                }
-                catch (...) {
-                    return ;
-                }
-            };
-            // REPLACE
-            // m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
-            // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
         }
-
-        InternalModifieCallback timeCb = [&] (const std::string& endpoint, MsgPtr msg) {
-            std::shared_ptr<Time> timeMsg = std::static_pointer_cast<Time>(msg);
-            this->lastSimTime = timeMsg->time();
-            if (this->startSimTime == 0) {
-                this->startSimTime = this->lastSimTime;
-            }
-            std::cout << "elapsed " << (lastSimTime - startSimTime) << std::endl;
-        };
-
-        // std::cout << "Connecting " << std::endl;
-        // REPLACE
-        // m_manager->connectInternalPhysics(this->getID(),"Time", timeCb);
 
         m_start_time = std::chrono::steady_clock::now();
         if (mode == Mode::REPLAY) {
@@ -223,10 +164,6 @@ public:
     void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
         this->_route("Hand/Set", msg);
     }
-    void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("Body/Set", msg);
-    }
-    
     void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg)  override {
         this->_route("Time", msg);
     }

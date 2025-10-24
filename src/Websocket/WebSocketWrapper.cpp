@@ -159,7 +159,6 @@ void WebSocketWrapper::internal_routing(size_t sender, UserConfigPtr config, Msg
     INTERNAL_ENDPOINT_ROUTER("Skeleton/Set"         , SkeletonPose  , receive_Skeleton_Set)
     INTERNAL_ENDPOINT_ROUTER("Factory/Create"       , ModelMsg      , receive_Factory_Create)
     INTERNAL_ENDPOINT_ROUTER("Hand/Set"             , HandState     , receive_Hand_Set)
-    INTERNAL_ENDPOINT_ROUTER("Body/Set"             , PoseArray     , receive_Body_Set)
     INTERNAL_ENDPOINT_ROUTER("Scene/Get"            , Scene,          receive_Scene_Get)
     INTERNAL_ENDPOINT_ROUTER("Pose/Get"             , Pose,           receive_Pose_Get)
     INTERNAL_ENDPOINT_ROUTER("PoseArray/Get"        , PoseArray,      receive_PoseArray_Get)
@@ -408,7 +407,6 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
     ENDPOINT_ROUTER("Skeleton/Set"  , SkeletonPose  , receive_Skeleton_Set);
     ENDPOINT_ROUTER("Factory/Create", ModelMsg      , receive_Factory_Create);
     ENDPOINT_ROUTER("Hand/Set"      , HandState     , receive_Hand_Set);
-    ENDPOINT_ROUTER("Body/Set"      , PoseArray     , receive_Body_Set);
 
     if (endpoint == "Request") {
         std::shared_ptr<Request> msg = std::make_shared<Request>();
@@ -615,7 +613,7 @@ void WebSocketWrapper::onConfig(UserConfigPtr user, std::shared_ptr<Config> msg)
     std::cout << "<<< Config >>>" << std::endl;
     for (auto & config : msg->configuration()){
         std::string key = config.first;
-        else if (key.rfind("interactionType", 0) == 0){
+        if (key.rfind("interactionType", 0) == 0){
             std::cout << "Config for interactionType ->" << config.second << std::endl;
             int val = std::stoi(config.second);
             if (val == 0 || val == 1){

@@ -17,8 +17,6 @@
 #include "Crisp/Websocket/WebSocketWrapper.hpp"
 #include "Crisp/Common/Logging.hpp"
 
-#include "File.pb.h"
-
 using namespace vrsim::msgs;
 namespace fs = std::filesystem;
 

@@ -52,7 +52,6 @@ set (msgs
     ${CMAKE_SOURCE_DIR}/messages/Vector.proto
     ${CMAKE_SOURCE_DIR}/messages/Request.proto
     ${CMAKE_SOURCE_DIR}/messages/Config.proto
-    ${CMAKE_SOURCE_DIR}/messages/File.proto
     ${CMAKE_SOURCE_DIR}/messages/HandState.proto
 )
 

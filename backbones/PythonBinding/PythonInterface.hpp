@@ -36,41 +36,7 @@ public:
         }
     }
 
-    void start() override {
-        InternalModifieCallback cb = [&] (const std::string& endpoint, MsgPtr msg) {
-            if (!msg) {return;}
-
-            // google::protobuf::util::JsonPrintOptions options;
-            // options.always_print_primitive_fields = true;
-            // options.preserve_proto_field_names = true;
-            // std::string output;
-            // google::protobuf::util::MessageToJsonString(*msg,&output,options);
-
-            mutex.lock();
-            m_buffer.push({endpoint,msg});
-            mutex.unlock();
-
-            return;
-        };
-
-        // REPLACE
-        // m_manager->connectInternalPhysics(this->getID(),"Scene/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Scene/Change",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Pose/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"PoseArray/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Hand/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Hand/Right/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Hand/Left/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Skeleton/Get",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Collision/Update",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Collision/Started",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"Collision/Ended",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Update",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Started",cb);
-        // m_manager->connectInternalPhysics(this->getID(),"CollisionAvg/Ended",cb);
-        // this->workerThread = std::thread(&PythonInterface::worker, this);
-
-    }
+    void start() override {}
 
     void deinitilize() override {
         this->log("Stoping Worker");
@@ -105,11 +71,7 @@ public:
     }
     void receive_Hand_Set(UserConfigPtr user, std::shared_ptr<HandState> msg) override {
         this->_route("Hand/Set", msg);
-    }
-    void receive_Body_Set(UserConfigPtr user, std::shared_ptr<PoseArray> msg) override {
-        this->_route("Body/Set", msg);
-    }
-    
+    }    
     void receive_Time(UserConfigPtr user, std::shared_ptr<Time> msg)  override {
         this->_route("Time", msg);
     }

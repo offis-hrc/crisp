@@ -1,13 +1,10 @@
-#ifndef VRSIM_FILE_MANAGER_HH
-#define VRSIM_FILE_MANAGER_HH
+#pragma once
 // ----------------------------------------------
 //                  File Server
 // The Fileserver handels all relevant local files,
 // it is resonsible for finding local files like plugins, models, etc
 // and can also send them to a client over File msgs
 // ----------------------------------------------
-
-#include "File.pb.h"
 
 #include <filesystem>
 #include <thread>
@@ -145,6 +142,3 @@ private:
     std::vector<fs::path> searchPaths;
 
 };
-
-
-#endif
