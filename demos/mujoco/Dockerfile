@@ -3,31 +3,6 @@ FROM python:3.10-slim
 WORKDIR /root/workdir
 
 RUN apt-get update && apt-get upgrade -y
-# RUN apt-get update && \
-#     apt-get install -y --no-install-recommends \
-#     libgl1 \
-#     libglew-dev \
-#     libglfw3 \
-#     libglfw3-dev \
-#     libosmesa6 \
-#     libxrandr2 \
-#     libxrandr-dev \
-#     libxinerama1 \
-#     libxinerama-dev \
-#     libxcursor1 \
-#     libxcursor-dev \
-#     libxi6 \
-#     libxi-dev \
-#     x11-apps \
-#     wget \
-#     ca-certificates \
-#     cmake \
-#     build-essential \
-#     git \
-#     protobuf-compiler \
-#     libprotobuf-dev \
-#     openssl \ 
-#     && apt-get clean && rm -rf /var/lib/apt/lists/*
 RUN apt-get update -q \
     && DEBIAN_FRONTEND=noninteractive apt-get install -y \
     curl \

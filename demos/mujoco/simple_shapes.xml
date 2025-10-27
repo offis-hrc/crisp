@@ -17,19 +17,30 @@
     </plugin>
   </extension>
 
-    <worldbody>
-        <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
-        
-        <body name="floor">
-            <geom size="10 10 0.05" type="plane" material="groundplane"/>
-        </body>
-        
-        <body name="cube" pos="0 0 5">
-            <freejoint/>
-            <geom size="1 2 3" type="box" pos="0 0 1"/>
-            <geom size="1 3 1" type="box" pos="0 1 0"/>
-        </body>
+<worldbody>
+    <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
+    
+    <body name="floor">
+        <geom size="10 10 0.05" type="plane" material="groundplane"/>
+    </body>
+    
+    <body name="cube" pos="0 5 0">
+        <freejoint/>
+        <geom size="1 2 3" type="box" pos="0 0 1"/>
+        <geom size="1 3 1" type="box" pos="0 1 0"/>            
+    </body>
 
-    </worldbody>
+    <!-- New cylinder -->
+    <body name="cylinder" pos="2 0 0">
+      <freejoint/>
+        <geom size="0.5 1" type="cylinder" pos="0 0 0.5" rgba="0.8 0.3 0.3 1"/>
+    </body>
+
+    <!-- New sphere -->
+    <body name="sphere" pos="-2 0 0">
+        <freejoint/>
+        <geom size="0.7" type="sphere" pos="0 0 0.7" rgba="0.3 0.3 0.8 1"/>
+    </body>
+</worldbody>
 
 </mujoco>

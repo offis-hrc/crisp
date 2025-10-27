@@ -1,0 +1,37 @@
+<mujoco model="world">
+  <compiler angle="radian" autolimits="true"/>
+  <!-- <option
+    timestep="0.005"
+    integrator="implicitfast"
+  >
+    <flag    
+      multiccd="enable"
+      nativeccd="enable"
+    />
+  </option>
+   -->
+
+  <asset>
+  </asset>
+
+
+  <extension>
+    <plugin plugin="mujoco.vrsim.websocket">
+      <instance name="websocket">
+        <config key="url" value="crisp"/>
+        <config key="port" value="11532"/>
+      </instance>
+    </plugin>
+  </extension>
+
+  <include file="world/world.xml"/>
+
+  <worldbody>
+
+  </worldbody>
+
+  <equality>
+
+  </equality>
+
+</mujoco>

@@ -8,8 +8,8 @@ extends Control
 var last_t = Time.get_ticks_msec()
 
 func _ready():
-	url_line.text_submitted.connect(_new_url)
-	port_line.text_submitted.connect(_new_port)
+	url_line.text_changed.connect(_new_url)
+	port_line.text_changed.connect(_new_port)
 	$HBoxContainer/SyncWorldButton.disabled = true
 	$HBoxContainer/SyncWorldButton.button_up.connect(_try_sync_world)
 	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
@@ -69,7 +69,7 @@ func connect_btn_pressed():
 func _new_url(text : String):
 	var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 	settings.url = text
-	print(text)
+	#print(text)
 	ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
 	#VRSimSocket.start()
 	
@@ -84,7 +84,6 @@ func _on_connect():
 	$HBoxContainer/SyncWorldButton.disabled = false
 	$HBoxContainer/GridContainer/HBoxContainer/CheckBox.button_pressed = true
 	$HBoxContainer/GridContainer/HBoxContainer/IDLabel.set_text("client ID ["+str(VRSimSocket.clientID)+"]")
-	#$HBoxContainer/GridContainer/ColorRect.color = Color.LIGHT_GREEN
 	
 func _on_disconnect():
 	$HBoxContainer/SyncWorldButton.disabled = true
@@ -92,7 +91,6 @@ func _on_disconnect():
 	$HBoxContainer/LoadScenesbutton.disabled = true
 	$HBoxContainer/GridContainer/HBoxContainer/CheckBox.button_pressed = false
 	$HBoxContainer/GridContainer/HBoxContainer/IDLabel.set_text("client ID [/]")
-	#$HBoxContainer/GridContainer/ColorRect.color = Color.LIGHT_CORAL
 
 func _on_path_btn():
 	$HBoxContainer/GridContainer/FileDialog.visible = true

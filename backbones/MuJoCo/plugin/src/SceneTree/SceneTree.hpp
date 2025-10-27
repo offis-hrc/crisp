@@ -715,6 +715,9 @@ private:
             break;
         case mjGEOM_BOX:
             geom.type = BOX;
+            geom.size[0] = geom.size[0]*2;
+            geom.size[1] = geom.size[1]*2;
+            geom.size[2] = geom.size[2]*2;
             break;
         case mjGEOM_MESH: {
             geom.type = MESH;

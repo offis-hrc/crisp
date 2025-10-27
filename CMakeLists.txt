@@ -237,8 +237,8 @@ target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/_dep
 option(BUILD_GAZEBO_CLASSIC "Build the Gazebo Classic Simulation Interface" OFF)
 option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" ON)
 option(BUILD_GZ_SIM "Build GZ Sim Interface" OFF)
-option(BUILD_PYTHON "Build Python Interface" ON)
-option(BUILD_RECORDER "Build Message Recorder" ON)
+option(BUILD_PYTHON "Build Python Interface" OFF)
+option(BUILD_RECORDER "Build Message Recorder" OFF)
 option(BUILD_VISUALIZER "Build Scene Viszualizer" ON)
 
 
@@ -302,15 +302,10 @@ endif()
 find_package(pybind11 QUIET)
 
 if (pybind11_FOUND AND (BUILD_PYTHON OR BUILD_ALL))
-# build mujoco
-
-    # add_compile_definitions(PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
-
     add_subdirectory(backbones/PythonBinding)
     add_definitions(-DPYTHON_INSTALLED)
 
     target_compile_definitions(${PROJECT_NAME} PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
-    # target_compile_definitions(Crisp-Python PRIVATE PYBIND11_NO_ASSERT_GIL_HELD_INCREF_DECREF)
 
     target_link_libraries(
         ${PROJECT_NAME} PRIVATE 
@@ -331,8 +326,6 @@ if (BUILD_RECORDER OR BUILD_ALL)
 endif()
 
 if (BUILD_VISUALIZER OR BUILD_ALL)
-# build mujoco
-    message("BUILDING VISUALIZER")
     add_subdirectory(backbones/Visualizer)
     add_definitions(-DVISUALIZER_INSTALLED)
 

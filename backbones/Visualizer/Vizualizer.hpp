@@ -9,6 +9,8 @@
 #include <atomic>
 #include <thread>
 
+#include <filesystem>
+
 #include "Crisp/Backbone/Backbone.hpp"
 #include "Crisp/Common/Logging.hpp"
 
@@ -17,13 +19,15 @@
 #include "Collision.pb.h"
 #include "Time.pb.h"
 
-#include "SceneGraph.hpp"
-
 #define RAYGUI_IMPLEMENTATION
 #include "raygui.h"
 
 #define CAMERA_MOUSE_MOVE_SENSITIVITY 0.005f
 #include "rcamera.h"
+
+#include "raymath.h"
+
+namespace fs = std::filesystem;
 
 std::vector<std::string> splitName(const std::string& name) {
     std::vector<std::string> parts;
@@ -52,9 +56,7 @@ public:
 
     std::string getName() override {return "Visualizer";}
 
-    void initilize() override {
-        // graph = std::make_unique<SceneGraph>();
-    }
+    void initilize() override {}
 
     void start() override {
         running = true;
@@ -80,85 +82,13 @@ public:
 
 private:
 
-    // std::unique_ptr<SceneGraph> graph;
-
     struct Transform {
-        Matrix local;   // local transform relative to parent
-        Matrix global;  // cached global transform
+        Matrix offset = MatrixIdentity();   // local transform relative to parent
+        Model model = Model();  // cached global transform
     };
-
-    struct TransformGraph {
-        struct Node {
-            std::string name;
-            Transform transform;
-            Node* parent = nullptr;
-            std::vector<Node*> children;
-        };
-
-        Node* root;
-        std::map<std::string, Node> nodes;
-
-        Node* createNode(const std::string& name, const Matrix& local, Node* parent = nullptr) {
-            Node node;
-            node.name = name;
-            node.transform.local = local;
-            node.transform.global = MatrixIdentity();
-            node.parent = parent;
-
-            auto [it, ok] = nodes.emplace(name, std::move(node));
-            Node* nodePtr = &it->second;
-
-            if (parent) {
-                parent->children.push_back(nodePtr);
-            } else if (!root) {
-                root = nodePtr;
-            }
-
-            updateGlobal(nodePtr); // initialize global transform
-            return nodePtr;
-        }
-
-        Node* find(const std::string& name) {
-            auto it = nodes.find(name);
-            if (it != nodes.end()) return &it->second;
-            return nullptr;
-        }
-
-        bool has(const std::string& name){
-            auto it = nodes.find(name);
-            return it != nodes.end();
-        }
-
-        void updateGlobal(Node* node) {
-            if (node->parent) {
-                node->transform.global = MatrixMultiply(
-                    node->transform.local,
-                    node->parent->transform.global
-                );
-            } else {
-                node->transform.global = node->transform.local;
-            }
-            for (Node* child : node->children) {
-                updateGlobal(child);
-            }
-        }
-
-        void setGlobal(Node* node, const Matrix& newGlobal) {
-            if (node->parent) {
-                // local = global * inverse(parentGlobal)
-                Matrix invParent = MatrixInvert(node->parent->transform.global);
-                node->transform.local = MatrixMultiply(newGlobal, invParent);
-            } else {
-                node->transform.local = newGlobal;
-            }
-            updateGlobal(node);
-        }
-    };
-
-    TransformGraph graph;
 
     bool closed = false;
-    std::unordered_map<std::string,Model> models;
+    std::unordered_map<std::string,Transform> models;
     std::mutex mutex;
 
     bool dirtyScene = false;
@@ -175,27 +105,25 @@ private:
     std::thread renderThread;
     void raylibWorker() {
         // Define the camera to look into our 3d world
-        Camera camera = { { 5.0f, 5.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 1.0f, 0.0f }, 45.0f, 0 };
+        Camera camera = { { 5.0f, 5.0f, 5.0f }, { 0.0f, 0.0f, 0.0f }, { 0.0f, 0.0f, 1.0f }, 45.0f, 0 };
         // Model drawing position
         Vector3 position = { 0.0f, 0.0f, 0.0f };
         InitWindow(400, 200, "raygui - controls test suite");
         
         SetTargetFPS(60);
 
-        // Model debugModel = LoadModelFromMesh(GenMeshCube(2.0f, 1.0f, 2.0f));
-
-        // Image checked = GenImageChecked(2, 2, 1, 1, RED, GREEN);
-        // Texture2D texture = LoadTextureFromImage(checked);
-        // UnloadImage(checked);
-        // debugModel.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = texture;
-
+        Vector3 target = {0, 0, 0};    // point camera orbits around
+        float distance = 10.0f;        // initial distance from target
+        float yaw = 0.0f;              // horizontal rotation
+        float pitch = 0.0f;            // vertical rotation
+        const float SENSITIVITY = 0.003f;
+        const float ZOOM_SPEED = 5.0f;
         bool showMessageBox = false;
 
         while (!WindowShouldClose() && running)
         {
 
-            // update graph
-            // graph->update();
+
             this->update();
             
             // Update Camera
@@ -204,7 +132,26 @@ private:
                 CameraYaw(&camera, -mousePositionDelta.x*CAMERA_MOUSE_MOVE_SENSITIVITY, true);
                 CameraPitch(&camera, -mousePositionDelta.y*CAMERA_MOUSE_MOVE_SENSITIVITY, true, true, false);
             }
-            // UpdateCamera(&camera, CAMERA_ORBITAL);
+
+
+            // --- WASD movement ---
+            Vector3 forward = Vector3Normalize(Vector3Subtract(camera.target, camera.position));
+            Vector3 right = Vector3Normalize(Vector3CrossProduct(forward, camera.up));
+
+            if (IsKeyDown(KEY_W)) camera.position = Vector3Add(camera.position, Vector3Scale(forward, CAMERA_SPEED * GetFrameTime()));
+            if (IsKeyDown(KEY_S)) camera.position = Vector3Subtract(camera.position, Vector3Scale(forward, CAMERA_SPEED * GetFrameTime()));
+            if (IsKeyDown(KEY_D)) camera.position = Vector3Add(camera.position, Vector3Scale(right, CAMERA_SPEED * GetFrameTime()));
+            if (IsKeyDown(KEY_A)) camera.position = Vector3Subtract(camera.position, Vector3Scale(right, CAMERA_SPEED * GetFrameTime()));
+
+            // Keep the camera looking at target (optional: move target together for free-fly)
+            camera.target = Vector3Add(camera.position, forward);
+
+            // --- Zoom with mouse wheel ---
+            float wheel = GetMouseWheelMove();
+            if (wheel != 0.0f) {
+                camera.position = Vector3Add(camera.position, Vector3Scale(forward, wheel * CAMERA_ZOOM_SPEED));
+                camera.target = Vector3Add(camera.target, Vector3Scale(forward, wheel * CAMERA_ZOOM_SPEED));
+            }
 
             // Draw
             //----------------------------------------------------------------------------------
@@ -216,15 +163,15 @@ private:
                     // DrawModel(debugModel,position, 1.0f, WHITE);
 
                     for (auto& [name, model] : models) {
-                        auto* node = graph.find(name);
-                        if (node){
-                            model.transform = node->transform.global;
-                        }
-                        
-                        DrawModel(model, position, 1.0f, WHITE);
+                        // auto* node = graph.find(name);
+                        // if (node){
+                        //     model.transform = node->transform.global;
+                        // }
+
+                        DrawModel(model.model, position, 1.0f, WHITE);
                     }
 
-                    DrawGrid(10, 1.0);
+                    // DrawGrid(10, 1.0);
                 EndMode3D();
 
                 if (GuiButton((Rectangle){ 24, 24, 120, 30 }, "#191#Show Message")) showMessageBox = true;
@@ -245,7 +192,7 @@ private:
         // graph->deinit();
         if (closed) {return;}
         for (const auto& [name, model] : models) {
-            UnloadModel(model);
+            UnloadModel(model.model);
         }
         closed = true;
 
@@ -261,18 +208,20 @@ private:
                 consumeModelMsg(modelMsg);
             }
             dirtyScene = false;
+            // graph.updateGlobal();
+            // std::cout << "-----" << std::endl;
+            // graph.dump();
+            // std::cout << "-----" << std::endl;
         }
 
         if (dirtyPose){
             
             for (const auto& pose : poseMsg->poses()){
-                auto* node = graph.find(pose.name());
-                if (!node){continue;}
+                auto node = models.find(pose.name());
+                if (node == models.end()){continue;}
                 
-                Matrix transform;
-                consumePose(transform, pose.position(), pose.orientation());
-                graph.setGlobal(node,transform);
-
+                // Matrix transform;
+                consumePose(node->second, pose.position(), pose.orientation());
             }
             dirtyPose = false;
 
@@ -282,27 +231,28 @@ private:
 
     void consumeModelMsg(const vrsim::msgs::ModelMsg& msg) {
         
-        if (!msg.is_collision() && !graph.has(msg.name())){// && models.find(msg.name()) == models.end()){
+        if (!msg.is_collision() && models.find(msg.name()) == models.end()){// && models.find(msg.name()) == models.end()){
             if (msg.has_box()) {
                 consumeBox(msg);
             }
             else if (msg.has_cylinder()) {
-                
+                consumeCylinder(msg);   
             }
             else if (msg.has_capsule()) {
-                
+                std::cout << "Capsule not implemented" << std::endl;
             }
             else if (msg.has_sphere()) {
-                
+                consumeSphere(msg);
             }
             else if (msg.has_plane()) {
-                
+                consumePlane(msg);
             }
             else if (msg.has_mesh()) {
-                
+                consumeMesh(msg);
+                // std::cout << "Mesh not implemented" << std::endl;
             }
             else if (msg.has_elipsoid()) {
-                
+                std::cout << "Elipsoid not implemented" << std::endl;
             }
             else {
                 consumeEmpty(msg);
@@ -315,97 +265,180 @@ private:
     }
 
     void consumeEmpty(const vrsim::msgs::ModelMsg& msg){
-        std::cout << "Doing empty " << msg.name() << std::endl;
-        
-        auto parts = splitName(msg.name());
-        TransformGraph::Node* parent = nullptr;
-        if (parts.size() > 1){
-            parent = graph.find(parts[parts.size()-2]);
-            if (!parent){
-                std::cout << "Parent ["<<parts[parts.size()-2]<<"] of ["<<msg.name()<<"] not yet Got"<< std::endl;
-                return;
-            }
-        }
-        TransformGraph::Node* node = graph.createNode(msg.name(), MatrixIdentity(), parent);
-        
-        Matrix transform;
-        consumePose(transform,msg.position(),msg.orientation());
-        graph.setGlobal(node,transform);
-
     }
 
     void consumeBox(const vrsim::msgs::ModelMsg& msg) {
-        std::cout << "Doing box " << msg.name() << std::endl;
 
-        auto parts = splitName(msg.name());
-        // for (auto& p : parts) {
-        //     std::cout << "\t" << p << std::endl;
-        // }
-        TransformGraph::Node* parent = nullptr;
-        if (parts.size() > 1){
-            parent = graph.find(parts[parts.size()-2]);
-            if (!parent){
-                std::cout << "Parent ["<<parts[parts.size()-2]<<"] of ["<<msg.name()<<"] not yet Got"<< std::endl;
-                return;
-            }
-        }
 
-        TransformGraph::Node* node = graph.createNode(msg.name(), MatrixIdentity());
-
-        models.emplace(msg.name(), Model());
+        models.emplace(msg.name(), Transform());
 
         float sx = msg.box().size().x();
         float sy = msg.box().size().y();
         float sz = msg.box().size().z(); 
 
+        models[msg.name()].model = LoadModelFromMesh(GenMeshCube(sx,sy,sz));
+        models[msg.name()].offset = MatrixIdentity();//(sx,sy,sz);
 
-        models[msg.name()] = LoadModelFromMesh(GenMeshCube(sx,sy,sz));
-        consumePose(models[msg.name()].transform,msg.position(),msg.orientation());
+        consumePose(models[msg.name()],msg.position(),msg.orientation());
+        consumeMaterial(models[msg.name()].model.materials[0],msg.material());
+    }
 
-        consumeMaterial(models[msg.name()].materials[0],msg.material());
-        // models[msg.name()].materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = texture;
+    void consumeSphere(const vrsim::msgs::ModelMsg& msg) {
 
 
-        // consumeMaterial(model.materials[0], msg.material());
+        models.emplace(msg.name(), Transform());
+
+        float r = msg.sphere().radius();
+
+        models[msg.name()].model = LoadModelFromMesh(GenMeshSphere(r,10,10));
+        models[msg.name()].offset = MatrixIdentity();
+
+        consumePose(models[msg.name()],msg.position(),msg.orientation());
+        consumeMaterial(models[msg.name()].model.materials[0],msg.material());
+    }
+
+    void consumeCylinder(const vrsim::msgs::ModelMsg& msg) {
+
+
+        models.emplace(msg.name(), Transform());
+
+        float r = msg.cylinder().radius();
+        float l = msg.cylinder().length();
+
+        models[msg.name()].model = LoadModelFromMesh(GenMeshCylinder(r,l,10));
+        models[msg.name()].offset = MatrixRotateX(DEG2RAD * 90.0f);
+
+        consumePose(models[msg.name()],msg.position(),msg.orientation());
+        consumeMaterial(models[msg.name()].model.materials[0],msg.material());
+    }
+
+    void consumePlane(const vrsim::msgs::ModelMsg& msg) {
+
+        models.emplace(msg.name(), Transform());
+
+        float sx = msg.plane().size().x();
+        float sy = msg.plane().size().y();
+
+        models[msg.name()].model = LoadModelFromMesh(GenMeshPlane(sx,sy,10,10));
+        models[msg.name()].offset = MatrixRotateX(DEG2RAD * 90.0f);
+
+        consumePose(models[msg.name()],msg.position(),msg.orientation());
+        consumeMaterial(models[msg.name()].model.materials[0],msg.material());
+    }
+
+    void consumeMesh(const vrsim::msgs::ModelMsg& msg) {
+        
+        std::string filename = msg.mesh().filename(); 
+        // std::cout << "Mesh " << filename << std::endl;
+        
+        fs::path root = "./models";
+
+        fs::path path = "";
+        bool found = false;
+        for (auto& entry : fs::recursive_directory_iterator(root)) {
+            if (!entry.is_regular_file()) continue;
+            if (entry.path().filename() == filename) {
+                path = fs::absolute(entry.path());
+                found = true;
+                break;
+            }
+        }
+
+        if (!found){
+            std::cout << "Mesh [" << filename << "] not found" << std::endl;
+            return;
+        }
+
+        // small hot fix to load the texture manualy
+        
+        // else {
+            //     std::cout << "Path " << path << std::endl;
+            // }
+            
+        models.emplace(msg.name(), Transform());
+        models[msg.name()].model = LoadModel(path.c_str());
+        models[msg.name()].offset = MatrixIdentity();
+        
+        consumePose(models[msg.name()],msg.position(),msg.orientation());
+        std::cout << "Extension: " << path.extension() << std::endl;
+        if (path.extension() == ".obj"){
+            std::cout << path.parent_path() << std::endl;
+
+            fs::path pngPath;
+            int pngCount = 0;
+
+            for (auto& entry : fs::directory_iterator(path.parent_path())) {
+                if (!entry.is_regular_file()) continue;
+                if (entry.path().extension() == ".png") {
+                    pngPath = entry.path();
+                    pngCount++;
+                    if (pngCount > 1) break; // more than one PNG, abort
+                }
+            }
+            
+            if (pngCount == 1) {
+                pngPath = fs::absolute(pngPath);
+                std::cout << "Diffuse path: " << pngPath << std::endl;
+                Texture2D texture = LoadTexture(pngPath.c_str()); // Load model texture
+                models[msg.name()].model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = texture;   
+            } else {
+                Image checked = GenImageColor(1, 1,GRAY);
+                Texture2D texture = LoadTextureFromImage(checked);
+                UnloadImage(checked);
+                models[msg.name()].model.materials[0].maps[MATERIAL_MAP_DIFFUSE].texture = texture;   
+            }
+
+        }
+        else {
+
+        }
+        // consumeMaterial(models[msg.name()].model.materials[0],msg.material());
+
 
     }
+
 
     void consumePose(Matrix& transform, float x, float y, float z, float qx, float qy, float qz, float qw){
         Matrix translation = MatrixTranslate(x, y, z);
         Matrix rotation = QuaternionToMatrix({qx,qy,qz,qw});
-        // Matrix rotation = MatrixMultiply(
-        //     MatrixRotateX(DEG2RAD * -90.0f),
-        //     QuaternionToMatrix({qx,qy,qz,qw})
-        // );
-
-        // Matrix correction = MatrixRotateX(DEG2RAD * -90.0f);
-
-        transform = MatrixMultiply(
-            MatrixRotateX(DEG2RAD * -90.0f), 
-            MatrixMultiply(rotation, translation)
-        );
+        
+        transform = MatrixMultiply(rotation, translation);
     }
 
     void consumePose(Matrix& transform, const vrsim::msgs::vector3& position, const vrsim::msgs::quaternion& orientation){
         Matrix translation = MatrixTranslate(position.x(), position.y(), position.z());
         Matrix rotation = QuaternionToMatrix({orientation.x(), orientation.y(), orientation.z(), orientation.w()});
-        transform = MatrixMultiply(
-            MatrixMultiply(rotation, translation),
-            MatrixRotateX(DEG2RAD * -90.0f)
-        );
-        // Matrix rotation = MatrixMultiply(
+        transform = MatrixMultiply(rotation, translation);        
+        // transform =  MatrixMultiply(
         //     MatrixRotateX(DEG2RAD * -90.0f),
-        //     QuaternionToMatrix({orientation.x(), orientation.y(), orientation.z(), orientation.w()})
+        //     MatrixMultiply(rotation, translation)
         // );
-        
-        // transform = MatrixMultiply(rotation, translation);
+    }
+
+    void consumePose(Transform& transform, const vrsim::msgs::vector3& position, const vrsim::msgs::quaternion& orientation){
+        Matrix translation = MatrixTranslate(position.x(), position.y(), position.z());
+        Matrix rotation = QuaternionToMatrix({orientation.x(), orientation.y(), orientation.z(), orientation.w()});
+        transform.model.transform = MatrixMultiply(
+            transform.offset,
+            MatrixMultiply(rotation, translation)
+        );        
+        // transform =  MatrixMultiply(
+        //     MatrixRotateX(DEG2RAD * -90.0f),
+        //     MatrixMultiply(rotation, translation)
+        // );
     }
 
     void consumeMaterial(Material& material, const vrsim::msgs::MaterialMsg& msg) {
-        Image checked = GenImageChecked(2, 2, 1, 1, RED, GREEN);
-        Texture2D texture = LoadTextureFromImage(checked);
-        UnloadImage(checked);
-        material.maps[MATERIAL_MAP_DIFFUSE].texture = texture;
+        // Image checked = GenImageChecked(2, 2, 1, 1, RED, GREEN);
+        // Texture2D texture = LoadTextureFromImage(checked);
+        // UnloadImage(checked);
+        Color diffuse = {
+            static_cast<unsigned char>(msg.diffuse().r()*255),
+            static_cast<unsigned char>(msg.diffuse().g()*255),
+            static_cast<unsigned char>(msg.diffuse().b()*255),
+            static_cast<unsigned char>(msg.diffuse().a()*255)
+        };
+        material.maps[MATERIAL_MAP_DIFFUSE].color = diffuse;
     }
 
     // Endpoint [PoseArray/Get]
