@@ -34,14 +34,8 @@ services:
   mujoco-ros-container:
     build:
       context: ./demos/Ros2-MuJoCo-Docker
-      dockerfile: combined/Dockerfile
-      # dockerfile: demos\Ros2-MuJoCo-Docker\combined\Dockerfile
-      # context: ./
-      # args:
-        # CONTEXT_PATH: ./demos/Ros2-MuJoCo-Docker
-    # networks:
-    #   - ros
-    
+      dockerfile: Dockerfile
+
     container_name: mujoco-ros
     stdin_open: true # docker run -i
     tty: true # docker run -t 
@@ -58,16 +52,11 @@ services:
       - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
       - /run/desktop/mnt/host/wslg:/mnt/wslg
 
-      - './demos/Ros2-MuJoCo-Docker/src/mujoco_ros2_control:/root/workdir/ros/src/mujoco_ros2_control'
-      - './demos/Ros2-MuJoCo-Docker/combined/src/:/root/workdir/ros/src'
-      # - './models:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
+      - './demos/Ros2-MuJoCo-Docker/src:/root/workdir/ros/src'
       - './models/demo_world:/root/workdir/ros/src/mujoco/worlds/scenario'
       - './models/MuJoCo:/root/workdir/ros/src/mujoco/worlds/vrsimmodels'
 
       - './backbones/MuJoCo/plugin:/root/workdir/plugin'
-      
-      # - './demos/Ros2-MuJoCo-Docker/franka/src/mujoco_ros2_control_examples:/root/workdir/src/mujoco_ros2_control_examples'
-      # - './demos/Ros2-MuJoCo-Docker/franka/src/franka_ros2:/root/workdir/src/franka_ros2'
 
   ros-controller:
     image: ros:humble

@@ -105,7 +105,7 @@ python run.py
 **Ros2 Environment**
 
 Ros2 and MuJoCo are integrated with the [mujoco_ros2_control](https://github.com/moveit/mujoco_ros2_control/tree/main) package, this does not support MuJoCo plugins as of yet. For this reason a custom fork is used and the plugin files need to be manually copied to the colcon install directory.  
-The MuJoCo world currently has phyiscs objects for one user, but this can be adjusted in the `demos/Ros2-MuJoCo-Docker/combined/src/mujoco/worlds/google_robot_scene.xml` or `demos/Ros2-MuJoCo-Docker/combined/src/mujoco/worlds/panda_robot_scene.xml` world files. When adjusting the world files `colcon build` needs to be called again.
+The MuJoCo world currently has phyiscs objects for one user, but this can be adjusted in the `demos/Ros2-MuJoCo-Docker/src/mujoco/worlds/google_robot_scene.xml` or `demos/Ros2-MuJoCo-Docker/src/mujoco/worlds/panda_robot_scene.xml` world files. When adjusting the world files `colcon build` needs to be called again.
 
 ```bash
 docker compose up
