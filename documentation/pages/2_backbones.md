@@ -35,7 +35,7 @@ To use the MuJoCo Backbone:
 - The backbone does not allow runtime spawning of models, so the Factory/Create endpoint is not implemented. 
 - Hand and body models are located under `models/MuJoCo`.  
 - The models provided are the `(left/right)Hand/interaction.xml` which are used for the button based interaction scheme and the `(left/right)Hand/model_0.xml` which are used for the visualizing the finger tracking. 
-- The `humanoid/humanoid_0.xml` model is the mody representation.  
+- The `humanoid/humanoid_0.xml` model is the body representation.  
 For the model_0.xml and humanoid_0.xml have 3 versions with different IDs to allow up to 3 simultaneous users, due to limitations we made separate models for those, the only difference is the naming scheme `vrsim_0_...` to `vrsim_n_...` and models for further users can be made relatively easy. 
 - The backbone uses an internal mapping from the client ID to a simulation ID for each participant, this mapping is done bidirectionally and ensures a client is associated with an existing physics model.  
 To include the different models use:  
