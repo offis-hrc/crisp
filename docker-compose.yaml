@@ -12,7 +12,7 @@ services:
       - 'QT_X11_NO_MITSHM=1'
 
     volumes: 
-      - '/tmp/.X11-unix:/tmp/.X11-unix
+      - '/tmp/.X11-unix:/tmp/.X11-unix'
       - '.:/root/workdir'
     devices: 
       - /dev:/dev
@@ -42,7 +42,7 @@ services:
       - 'QT_X11_NO_MITSHM=1'
 
     volumes: 
-      - '/tmp/.X11-unix:/tmp/.X11-unix
+      - '/tmp/.X11-unix:/tmp/.X11-unix'
 
       - './demos/Ros2-MuJoCo-Docker/src:/root/workdir/ros/src'
       - './models/demo_world:/root/workdir/ros/src/mujoco/worlds/scenario'
@@ -63,7 +63,7 @@ services:
       - 'QT_X11_NO_MITSHM=1'
 
     volumes: 
-      - '/tmp/.X11-unix:/tmp/.X11-unix
+      - '/tmp/.X11-unix:/tmp/.X11-unix'
 
       - './demos/Ros2-Controller/src:/root/workdir/src'
 
@@ -82,7 +82,7 @@ services:
       - 'QT_X11_NO_MITSHM=1'
 
     volumes: 
-      - '/tmp/.X11-unix:/tmp/.X11-unix
+      - '/tmp/.X11-unix:/tmp/.X11-unix'
 
       - './backbones/MuJoCo/plugin:/root/workdir/plugin'
       - './demos/mujoco:/root/workdir/demo'

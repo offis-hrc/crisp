@@ -85,7 +85,7 @@ Furthermore the envirnoment settings for the containers utilizing the display ne
       - 'WAYLAND_DISPLAY=wayland-0'
     volumes:
       - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+      - /run/desktop/mnt/host/wslg:/mnt/wslg'
 ```
 **Linux**
 ```yaml
@@ -94,7 +94,7 @@ Furthermore the envirnoment settings for the containers utilizing the display ne
       - 'QT_X11_NO_MITSHM=1'
 
     volumes: 
-      - '/tmp/.X11-unix:/tmp/.X11-unix
+      - '/tmp/.X11-unix:/tmp/.X11-unix'
 ```
 and `xhost local:root` needs to be called in the cmd before going into the docker image
 
@@ -176,11 +176,12 @@ A demo behavior tree controller is implemented in the ros-controller docker, it 
 ```bash
 cd root/workdir
 apt update -y && apt upgrade -y
-source /opt/ros/humble/setup.bash
 apt-get install libboost-all-dev -y
 rosdep fix-permissions
 rosdep update
 rosdep install --from-paths src --ignore-src -y
+source /opt/ros/humble/setup.bash
+colcon build
 ```
 
 ```bash
