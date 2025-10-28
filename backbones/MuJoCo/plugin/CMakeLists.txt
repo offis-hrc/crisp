@@ -6,7 +6,6 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(CMAKE_MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
 
-
 # set(COMPILE_WARNING_AS_ERROR OFF)
 # add_compile_options(-Wno-error=pessimizing-move)
 

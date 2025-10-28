@@ -8,15 +8,11 @@ services:
     privileged: true
   
     environment:
-      - 'DISPLAY=:0'
+      - 'DISPLAY=$DISPLAY'
       - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes: 
+      - '/tmp/.X11-unix:/tmp/.X11-unix
       - '.:/root/workdir'
     devices: 
       - /dev:/dev
@@ -42,15 +38,11 @@ services:
     privileged: true
 
     environment:
-      - 'DISPLAY=:0'
+      - 'DISPLAY=$DISPLAY'
       - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes: 
+      - '/tmp/.X11-unix:/tmp/.X11-unix
 
       - './demos/Ros2-MuJoCo-Docker/src:/root/workdir/ros/src'
       - './models/demo_world:/root/workdir/ros/src/mujoco/worlds/scenario'
@@ -67,15 +59,11 @@ services:
     privileged: true
 
     environment:
-      - 'DISPLAY=:0'
+      - 'DISPLAY=$DISPLAY'
       - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes: 
+      - '/tmp/.X11-unix:/tmp/.X11-unix
 
       - './demos/Ros2-Controller/src:/root/workdir/src'
 
@@ -90,15 +78,11 @@ services:
     # network_mode: 'host' # network
 
     environment:
-      - 'DISPLAY=:0'
+      - 'DISPLAY=$DISPLAY'
       - 'QT_X11_NO_MITSHM=1'
-      - 'XDG_RUNTIME_DIR=/mnt/wslg/runtime-dir'
-      - 'PULSE_SERVER=/mnt/wslg/PulseServer'
-      - 'WAYLAND_DISPLAY=wayland-0'
 
-    volumes:
-      - /run/desktop/mnt/host/wslg/.X11-unix:/tmp/.X11-unix
-      - /run/desktop/mnt/host/wslg:/mnt/wslg
+    volumes: 
+      - '/tmp/.X11-unix:/tmp/.X11-unix
 
       - './backbones/MuJoCo/plugin:/root/workdir/plugin'
       - './demos/mujoco:/root/workdir/demo'

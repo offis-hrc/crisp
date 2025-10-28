@@ -32,7 +32,7 @@ class CustomTimer(crisp.TimerConditional):
         self.timeout = timeout
 
     def on_start(self,args):
-        print("Starting")
+        print("Starting", self.name)
         self.start_time = crisp.time()
 
     def on_update(self,args):
@@ -52,10 +52,10 @@ class CustomBool(crisp.BooleanConditional):
         self.boolType = "XOR"
 
     def on_start(self,args):
-        print("Condition started")
+        print("Boolean Condition started")
     
     def on_end(self,args):
-        print("condition ended")
+        print("Boolean condition ended")
 
 condition1 = CustomTimer(2000)
 condition2 = CustomTimer(5000)
