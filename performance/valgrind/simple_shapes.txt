@@ -1,0 +1,16 @@
+==1609== 
+==1609== HEAP SUMMARY:
+==1609==     in use at exit: 7,210,267 bytes in 4,097 blocks
+==1609==   total heap usage: 2,842,364 allocs, 2,838,267 frees, 263,050,372 bytes allocated
+==1609== 
+==1609== LEAK SUMMARY:
+==1609==    definitely lost: 0 bytes in 0 blocks
+==1609==    indirectly lost: 0 bytes in 0 blocks
+==1609==      possibly lost: 48,332 bytes in 843 blocks
+==1609==    still reachable: 7,161,935 bytes in 3,254 blocks
+==1609==         suppressed: 0 bytes in 0 blocks
+==1609== Rerun with --leak-check=full to see details of leaked memory
+==1609== 
+==1609== For lists of detected and suppressed errors, rerun with: -s
+==1609== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)
+root@a74a4bdffae7:~/workdir/build# ^C

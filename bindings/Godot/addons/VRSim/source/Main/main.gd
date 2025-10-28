@@ -14,7 +14,7 @@ var activeScene = null
 
 #@onready var SimHandModels = [$FullXR/RightController/HandModel,$FullXR/LeftController/HandModel]
 
-var active_scene = "lobby"
+var active_scene = ""
 
 func _setSimHandsVisibility(vis = false):
 	
@@ -68,7 +68,7 @@ func _ready():
 		#var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 		#settings.participant = true
 		#ResourceSaver.save(settings, "res://addons/VRSim/settings.tres")
-		_change_to_sim()
+		#_change_to_sim()
 	else:
 		var settings = ResourceLoader.load("res://addons/VRSim/settings.tres")
 		settings.participant = true
@@ -100,7 +100,9 @@ func _request_scene_change(request_scene:String):
 		Debugger.log("Request for unknown scene")
 
 func _change_to_lobby():
-	
+	if active_scene == "lobby":
+		return
+	active_scene = "lobby"
 	if SimScene.is_inside_tree():
 		SceneRoot.clear()
 		SceneRoot.remove_child(SimScene)
@@ -139,7 +141,9 @@ func _on_sim_finish_loading():
 	Debugger.log("Finished synchronization")
 
 func _change_to_sim():
-	#print("changing to scene")
+	if active_scene == "sim":
+		return
+	print("changing to scene")
 	if SimScene.is_initialized:
 		SimScene.clear()
 		
@@ -151,6 +155,7 @@ func _change_to_sim():
 	SimScene.visible = false
 
 	SimScene.initilize()
+	active_scene = "sim"
 
 func _on_socket_connect():
 	# if we are not in VR but local, then force join to VR

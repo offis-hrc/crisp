@@ -28,3 +28,6 @@ WARNING: Nan, Inf or huge value in QACC at DOF 352. The simulation is unstable. 
 Tue Oct 28 09:35:45 2025
 ERROR: could not initialize GLFW
 
+Tue Oct 28 10:30:41 2025
+ERROR: could not initialize GLFW
+

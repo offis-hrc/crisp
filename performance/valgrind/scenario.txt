@@ -1,0 +1,14 @@
+==1626== HEAP SUMMARY:
+==1626==     in use at exit: 103,862,095 bytes in 5,111 blocks
+==1626==   total heap usage: 1,229,273 allocs, 1,224,162 frees, 322,644,873 bytes allocated
+==1626== 
+==1626== LEAK SUMMARY:
+==1626==    definitely lost: 0 bytes in 0 blocks
+==1626==    indirectly lost: 0 bytes in 0 blocks
+==1626==      possibly lost: 39,110 bytes in 1,006 blocks
+==1626==    still reachable: 103,822,985 bytes in 4,105 blocks
+==1626==         suppressed: 0 bytes in 0 blocks
+==1626== Rerun with --leak-check=full to see details of leaked memory
+==1626== 
+==1626== For lists of detected and suppressed errors, rerun with: -s
+==1626== ERROR SUMMARY: 0 errors from 0 contexts (suppressed: 0 from 0)

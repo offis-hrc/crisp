@@ -139,6 +139,9 @@ make -j12
 
 
 ```bash
+#on linux
+xhost +
+
 docker exec -it mujoco-ros bash
 ```
 
@@ -176,7 +179,6 @@ A demo behavior tree controller is implemented in the ros-controller docker, it 
 ```bash
 cd root/workdir
 apt update -y && apt upgrade -y
-apt-get install libboost-all-dev -y
 rosdep fix-permissions
 rosdep update
 rosdep install --from-paths src --ignore-src -y

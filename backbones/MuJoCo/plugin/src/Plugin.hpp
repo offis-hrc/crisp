@@ -13,6 +13,10 @@
 #include "Socket/Socket.hpp"
 #include "RuntimeEdit/Editor.hpp"
 
+
+// #define PERFORMANCE_RECORDING
+#include <fstream>
+
 // #include "IXWrapper.hpp"
 
 // #include <tiny_websockets/client.hpp>
@@ -49,6 +53,11 @@ private:
     double startupWaitC = 0.0;
     double timestep = 0.002;
 
+    #ifdef PERFORMANCE_RECORDING
+        std::chrono::time_point<std::chrono::system_clock> lastUpdate = std::chrono::high_resolution_clock::now();
+        std::ofstream realtime_file = std::ofstream("/root/workdir/realtime.txt");
+        std::ofstream plugintime_file = std::ofstream("/root/workdir/plugintime.txt");
+    #endif
 
     std::chrono::time_point<std::chrono::system_clock> lastSendScene = std::chrono::high_resolution_clock::now();
     std::chrono::microseconds periodScene = std::chrono::microseconds(1000000);

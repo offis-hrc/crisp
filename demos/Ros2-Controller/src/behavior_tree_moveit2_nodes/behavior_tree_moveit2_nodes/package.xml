@@ -11,7 +11,7 @@
 
   <depend>rclcpp</depend>
   
-  <depend>moveit2</depend>
+  <depend>moveit</depend>
   <depend>moveit_visual_tools</depend>
   <depend>moveit_ros_planning_interface</depend>
   

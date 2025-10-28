@@ -6,6 +6,8 @@
         <texture type="2d" name="groundplane" builtin="checker" mark="edge" rgb1="0.2 0.3 0.4" rgb2="0.1 0.2 0.3"
         markrgb="0.8 0.8 0.8" width="300" height="300"/>
         <material name="groundplane" texture="groundplane" texuniform="true" texrepeat="5 5" reflectance="0.2"/>
+        <model name="LeftHand" file="vrsimmodels/LeftHand/interaction.xml"/>
+        <model name="RightHand" file="vrsimmodels/RightHand/interaction.xml"/>
     </asset>
 
   <extension>
@@ -16,6 +18,20 @@
       </instance>
     </plugin>
   </extension>
+
+
+  <include file="vrsimmodels/humanoid/assets.xml"/>
+  <include file="vrsimmodels/humanoid/humanoid_0.xml"/>
+  <include file="vrsimmodels/RightHand/model_0.xml"/>
+  <include file="vrsimmodels/LeftHand/model_0.xml"/>
+
+  <!--include file="vrsimmodels/humanoid/humanoid_1.xml"/>
+  <include file="vrsimmodels/RightHand/model_1.xml"/>
+  <include file="vrsimmodels/LeftHand/model_1.xml"/>
+
+  <include file="vrsimmodels/humanoid/humanoid_2.xml"/>
+  <include file="vrsimmodels/RightHand/model_2.xml"/>
+  <include file="vrsimmodels/LeftHand/model_2.xml"/> -->
 
     <worldbody>
         <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
@@ -30,6 +46,56 @@
             <geom size="1 3 1" type="box" pos="0 1 0"/>
         </body>
 
+
+        <body name="sphere" pos="0 4 1">
+            <freejoint/>
+            <geom size="1" type="sphere" pos="0 0 1"/>
+        </body>
+
+
+        <body name="cube2" pos="1 2 1">
+            <freejoint/>
+            <geom size="1 1 1" type="box" pos="0 0 0"/>
+        </body>
+
+        <body name="cube3" pos="5 2 9">
+            <freejoint/>
+            <geom size="1 1 1" type="box" pos="0 0 0"/>
+        </body>
+
+
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
+
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
+
+
+    <!--<attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_1_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_1_"/>
+
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_1_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_1_"/>
+
+
+    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_2_"/>
+    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_2_"/>
+
+    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_2_"/>
+    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_2_"/> -->
+
     </worldbody>
+
+  <equality>
+    <weld name="vrsim_0_hand_left"  body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_0_hand_right" body1="vrsim_0_controller_right_mocap" body2= "vrsim_0_controller_right_collision" torquescale="500"/>
+    
+    <!--<weld name="vrsim_1_hand_left"  body1="vrsim_1_controller_left_mocap" body2= "vrsim_1_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_1_hand_right" body1="vrsim_1_controller_right_mocap" body2= "vrsim_1_controller_right_collision" torquescale="500"/>
+
+    <weld name="vrsim_2_hand_left"  body1="vrsim_2_controller_left_mocap" body2= "vrsim_2_controller_left_collision" torquescale="500"/>
+    <weld name="vrsim_2_hand_right" body1="vrsim_2_controller_right_mocap" body2= "vrsim_2_controller_right_collision" torquescale="500"/> -->
+  </equality>
+    
 
 </mujoco>

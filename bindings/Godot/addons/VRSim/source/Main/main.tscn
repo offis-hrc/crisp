@@ -25,10 +25,11 @@ script = ExtResource("1_ymx7d")
 [node name="PlayerBody" parent="FullXR" index="0"]
 enabled = false
 
-[node name="XRCamera3D" parent="FullXR" index="1"]
+[node name="XRCamera3D" parent="FullXR" index="1" node_paths=PackedStringArray("leftC", "rightC")]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.0225391)
 script = ExtResource("3_46axm")
-enabled = false
+leftC = NodePath("../XRLeftController")
+rightC = NodePath("../XRRightController")
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0sqfc")

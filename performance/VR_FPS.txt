@@ -1,0 +1,4 @@
+simple shapes: 73.79 +/- 8.85
+example scenario: 74.15 +/- 6.12
+panda robot: 72.66 +/- 10.54
+google robot: 74.0 +/- 5.082

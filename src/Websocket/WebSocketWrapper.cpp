@@ -371,7 +371,6 @@ do { \
 } while(0) \
 
 void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connectionState, ix::WebSocket& webSocket, const ix::WebSocketMessagePtr& msg) {
-
     // Receive message and 
     if (connectionState->isTerminated()) {return;}
     RouterMessagePtr routerMsg = std::make_shared<vrsim::msgs::Router>();
@@ -401,21 +400,25 @@ void WebSocketWrapper::onTextMessage(std::shared_ptr<ix::ConnectionState> connec
     
     ENDPOINT_ROUTER("VR/Enter"      , Request       , receive_VR_Enter);
     ENDPOINT_ROUTER("VR/Exit"       , Request       , receive_VR_Exit);
-    ENDPOINT_ROUTER("Request"       , Request       , receive_Request);
     ENDPOINT_ROUTER("Pose/Set"      , Pose          , receive_Pose_Set);
     ENDPOINT_ROUTER("PoseArray/Set" , PoseArray     , receive_PoseArray_Set);
     ENDPOINT_ROUTER("Skeleton/Set"  , SkeletonPose  , receive_Skeleton_Set);
     ENDPOINT_ROUTER("Factory/Create", ModelMsg      , receive_Factory_Create);
     ENDPOINT_ROUTER("Hand/Set"      , HandState     , receive_Hand_Set);
 
+
+    
     if (endpoint == "Request") {
         std::shared_ptr<Request> msg = std::make_shared<Request>();
         if (isJson) {
-            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions); \
+            google::protobuf::util::JsonStringToMessage(data, msg.get(), jsonOptions);
         }
         else if (!msg->ParseFromString(data)){
-                std::cout << "Error parsing Request message" << std::endl; \
+                std::cout << "Error parsing Request message" << std::endl;
                 return;
+        }
+        for (auto bb : m_backbones) {
+            bb->receive_Request(user, msg);
         }
         this->onRequest(user,msg);
     }

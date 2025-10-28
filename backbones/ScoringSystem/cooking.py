@@ -28,6 +28,18 @@ from System import *
 # - [ ] on stove timer
 # - [ ] table set condition
 
+class Mushroom:
+    timeInPan = 0
+    timeInPot = 0
+
+class Carrot:
+    timeInPot = 0
+
+class Plate:
+    position = np.array
+    onPosition = -1
+
+
 class OnFloorCondition(crisp.CollisionAvgConditional):
 
     def __init__(self):
@@ -115,11 +127,76 @@ class TableSetPosition():
             crisp.register(f"Plate_{i}_tracker", self.tracker[i])
     
     def on_update(self, num , pos):
-        pass
+        
+        for i in range(4):
+            table_pos = self.positions[i]
+            dist = np.linalg.dist(table_pos-pos)
+            if dist <= 0.05:
+                if occupied[i] == -1:
+                    occupied[i] = num
+                    print(f"Plate {num} placed on index {i}")
+                    score(f"Plate_{num}_set", 5)
+                else:
+                    print(f"Plate {num} placed on index {i} but already occupied by {occupied[i]}")
 
-class OnStoveCondition():
-    stove_pos = np.array([0,0,0])
-    pass
+
+class OnStoveCondition(crisp.PositionConditonal):
+
+    
+    class StoveTimer(crisp.TimerConditional):
+        def __init__(self, timeout = 1000):
+            super().__init__()
+            self.timeout = timeout
+            self.burned = False
+
+        def on_start(self,args):
+            self.start_time = crisp.time()
+
+        def on_timeout(self):
+            self.time = self.timeout
+            self.ratio = 1
+            print("Pot content Burned")
+
+        def on_end(self):
+            self.time = crisp.time() - self.start_time
+            self.ratio = self.time/self.timeout
+            print("Stove Timer ended")
+        
+
+    stovePos = np.array([1.30,0.53,1.14])
+    onStove = False
+    
+    def __init__(self):
+        super().__init__()
+        self.model = "Pot"
+        self.timer = StoveTimer(5000) 
+
+    def on_update(self,msg):
+        pos = np.array([msg["position"]["x"],msg["position"]["y"],msg["position"]["z"]])
+        dist = np.linalg.dist(stovePos - pos)
+        if dist <= 0.05 and not onStove:
+            onStove = True
+            timer.start()
+            print("Pot on stove")
+        elif onStove:
+            timer.end()
+            print(f"Pot of stove: {self.timer.time} | {self.timer.ratio}")
+
+            
+
+state = {
+    "Mushroom1" : Mushroom(),
+    "Mushroom2" : Mushroom(),
+    "Mushroom3" : Mushroom(),
+    "Carrot1" : Carrot(),
+    "Carrot2" : Carrot(),
+    "Carrot3" : Carrot(),
+    "Carrot4" : Carrot(),
+    "Plate_1" : Plate(),
+    "Plate_2" : Plate(),
+    "Plate_3" : Plate(),
+    "Plate_4" : Plate()
+}
 
 onFloor = OnFloorCondition()
 crisp.register("onFloor", onFloor)

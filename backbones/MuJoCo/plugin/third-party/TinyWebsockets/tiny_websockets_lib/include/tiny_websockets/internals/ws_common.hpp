@@ -2,6 +2,7 @@
 
 #include <tiny_websockets/ws_config_defs.hpp>
 #include <string>
+#include <cstdint>
 
 // Versioning
 #define TINY_WS_VERSION_STRING "0.1.0"

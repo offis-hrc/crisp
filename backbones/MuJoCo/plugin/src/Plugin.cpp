@@ -188,8 +188,18 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
 
     // maybe not each time?
     
+    #ifdef PERFORMANCE_RECORDING
+        auto now_t = std::chrono::high_resolution_clock::now();
+        double simMilli = this->timestep * 1000;
+        double duration_total = (double)std::chrono::duration_cast<std::chrono::microseconds>(now_t - lastUpdate).count();
+        duration_total = duration_total/1000;
+        lastUpdate = now_t;
+        realtime_file << duration_total << "," << simMilli << "\n";
+    #endif
+
+
     auto now = std::chrono::high_resolution_clock::now();
-    
+
     mjtNum time = d->time;
     vrsim::msgs::Time msg;
     msg.set_time((uint64_t)(time * 1e+6));
@@ -258,7 +268,16 @@ void WebsocketPlugin::Advance(const mjModel* m, mjData* d, int instance) {
         socket->send(outMsg);
     }
 
-    // std::cout << "5" << std::endl;
+    #ifdef PERFORMANCE_RECORDING
+        double plugin_duration = (double)std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::high_resolution_clock::now() - now
+        ).count();
+        plugin_duration = plugin_duration/1000;
+        plugintime_file << plugin_duration << "\n";
+        plugintime_file.flush();
+        realtime_file.flush();
+    #endif
+
 }
 
 }
