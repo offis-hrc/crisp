@@ -4,9 +4,6 @@
 [submodule "backbones/MuJoCo/plugin/third-party/rocket"]
 	path = backbones/MuJoCo/plugin/third-party/rocket
 	url = https://github.com/tripleslash/rocket.git
-[submodule "backbones/MuJoCo/plugin/third-party/TinyWebsockets"]
-	path = backbones/MuJoCo/plugin/third-party/TinyWebsockets
-	url = https://github.com/juliendehos/TinyWebsockets.git
 [submodule "third-party/rocket"]
 	path = third-party/rocket
 	url = https://github.com/tripleslash/rocket.git
@@ -16,6 +13,3 @@
 [submodule "demos/Ros2-Controller/src/BehaviorTree.ROS2"]
 	path = demos/Ros2-Controller/src/BehaviorTree.ROS2
 	url = https://github.com/BehaviorTree/BehaviorTree.ROS2.git
-[submodule "demos/Ros2-Controller/src/behavior_tree_moveit2_nodes"]
-	path = demos/Ros2-Controller/src/behavior_tree_moveit2_nodes
-	url = https://github.com/wienans/behavior_tree_moveit2_nodes.git
