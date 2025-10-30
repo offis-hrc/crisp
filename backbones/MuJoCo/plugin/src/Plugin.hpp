@@ -14,7 +14,7 @@
 #include "RuntimeEdit/Editor.hpp"
 
 
-// #define PERFORMANCE_RECORDING
+#define PERFORMANCE_RECORDING
 #include <fstream>
 
 // #include "IXWrapper.hpp"

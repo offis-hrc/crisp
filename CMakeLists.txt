@@ -237,9 +237,9 @@ target_link_directories(${PROJECT_NAME} PRIVATE ${CMAKE_CURRENT_BINARY_DIR}/_dep
 option(BUILD_GAZEBO_CLASSIC "Build the Gazebo Classic Simulation Interface" OFF)
 option(BUILD_MUJOCO "Build the MuJoCo Simulation Interface" ON)
 option(BUILD_GZ_SIM "Build GZ Sim Interface" OFF)
-option(BUILD_PYTHON "Build Python Interface" OFF)
-option(BUILD_RECORDER "Build Message Recorder" OFF)
-option(BUILD_VISUALIZER "Build Scene Viszualizer" ON)
+option(BUILD_PYTHON "Build Python Interface" ON)
+option(BUILD_RECORDER "Build Message Recorder" ON)
+option(BUILD_VISUALIZER "Build Scene Viszualizer" OFF)
 
 
 
