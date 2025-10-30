@@ -30,6 +30,7 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, -0.0225391)
 script = ExtResource("3_46axm")
 leftC = NodePath("../XRLeftController")
 rightC = NodePath("../XRRightController")
+enabled = false
 
 [node name="WorldEnvironment" type="WorldEnvironment" parent="."]
 environment = SubResource("Environment_0sqfc")

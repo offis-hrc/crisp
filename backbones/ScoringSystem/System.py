@@ -90,93 +90,93 @@ score = Scoring()
 #     def on(self,n1,n2,kwargs = {}):
 #         pass
 
-class CollisionCheck():
+# class CollisionCheck():
     
-    model1 = ""
-    model2 = None
+#     model1 = ""
+#     model2 = None
 
-    def __init__(self, model1, model2=None):
-        self.model1 = model1
-        self.model2 = model2
-
-
-class PositionCheck():
-    model1 = ""
-    model2 = None
-
-    def __init__(self,model1,model2=None):
-        self.model1 = model1
-        self.model2 = model2
-
-        if self.model2 == None:
-            crisp.subscribe("PoseArray/Get", self._cbNone)
-        else:
-            crisp.subscribe("PoseArray/Get", self._cb)
-
-    last_pos1 = np.array([0,0,0])
-    last_pos2 = np.array([0,0,0])
-
-    def _cb(self,msg):
-        for pose in msg["poses"]:
-            n :str= pose["name"]
-            if n == self.model1:
-                self.last_pos1 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
-                if self.potential(self.last_pos1,self.last_pos2):
-                    self.on(self.last_pos1,self.last_pos2)
-            elif n == self.model2:
-                self.last_pos2 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
-                if self.potential(self.last_pos1,self.last_pos2):
-                    self.on(self.last_pos1,self.last_pos2)
+#     def __init__(self, model1, model2=None):
+#         self.model1 = model1
+#         self.model2 = model2
 
 
-    def _cbNone(self,msg):
-        for pose in msg["poses"]:
-            n :str= pose["name"]
-            if n == self.model1:
-                self.last_pos1 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
-                if self.potential(self.last_pos1,None):
-                    self.on(self.last_pos1)
+# class PositionCheck():
+#     model1 = ""
+#     model2 = None
 
-    def potential(self,pose1,pose2=None) -> bool:
-        # print("potential ", self.model1)
-        return True
+#     def __init__(self,model1,model2=None):
+#         self.model1 = model1
+#         self.model2 = model2
 
-    def on(self,pose1,pose2=None):
-        pass
+#         if self.model2 == None:
+#             crisp.subscribe("PoseArray/Get", self._cbNone)
+#         else:
+#             crisp.subscribe("PoseArray/Get", self._cb)
 
-class TimerCheck():
+#     last_pos1 = np.array([0,0,0])
+#     last_pos2 = np.array([0,0,0])
+
+#     def _cb(self,msg):
+#         for pose in msg["poses"]:
+#             n :str= pose["name"]
+#             if n == self.model1:
+#                 self.last_pos1 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
+#                 if self.potential(self.last_pos1,self.last_pos2):
+#                     self.on(self.last_pos1,self.last_pos2)
+#             elif n == self.model2:
+#                 self.last_pos2 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
+#                 if self.potential(self.last_pos1,self.last_pos2):
+#                     self.on(self.last_pos1,self.last_pos2)
+
+
+#     def _cbNone(self,msg):
+#         for pose in msg["poses"]:
+#             n :str= pose["name"]
+#             if n == self.model1:
+#                 self.last_pos1 = np.array([pose["position"]["x"],pose["position"]["y"],pose["position"]["z"]])
+#                 if self.potential(self.last_pos1,None):
+#                     self.on(self.last_pos1)
+
+#     def potential(self,pose1,pose2=None) -> bool:
+#         # print("potential ", self.model1)
+#         return True
+
+#     def on(self,pose1,pose2=None):
+#         pass
+
+# class TimerCheck():
     
-    thread = None
+#     thread = None
 
-    def __init__(self, timeout = 1):
-        self.timeout = timeout
-        self.thread = threading.Timer(self.timeout, self._on_timeout)
+#     def __init__(self, timeout = 1):
+#         self.timeout = timeout
+#         self.thread = threading.Timer(self.timeout, self._on_timeout)
 
-    def start(self):
-        self.onStart()
-        if self.thread and self.thread.is_alive():
-            self.thread.cancel()
+#     def start(self):
+#         self.onStart()
+#         if self.thread and self.thread.is_alive():
+#             self.thread.cancel()
 
-        self.thread = threading.Timer(self.timeout, self._on_timeout)
-        self.thread.start()
+#         self.thread = threading.Timer(self.timeout, self._on_timeout)
+#         self.thread.start()
 
-    def stop(self):
-        self.thread.cancel()
-        self.onEarlyStop()
+#     def stop(self):
+#         self.thread.cancel()
+#         self.onEarlyStop()
 
-    def _on_timeout(self):
-        print("TIMEOUT")
-        if self.potential():
-            self.on()
+#     def _on_timeout(self):
+#         print("TIMEOUT")
+#         if self.potential():
+#             self.on()
 
-    def potential(self) -> bool:
-        return True
+#     def potential(self) -> bool:
+#         return True
 
-    def onStart(self):
-        pass
+#     def onStart(self):
+#         pass
 
-    def onEarlyStop(self):
-        pass
+#     def onEarlyStop(self):
+#         pass
 
-    def on(self):
-        pass
+#     def on(self):
+#         pass

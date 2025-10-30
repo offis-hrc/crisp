@@ -22,23 +22,16 @@ from System import *
 
 ## ===== Conditionals ===== ##
 
-# - [ ] on floor condition
-# - [ ] in pot condition
-# - [ ] on stove condition
-# - [ ] on stove timer
-# - [ ] table set condition
+# - [x] on floor condition
+# - [x] in pot condition
+# - [x] on stove condition
+# - [x] on stove timer
+# - [x] table set condition
 
-class Mushroom:
-    timeInPan = 0
-    timeInPot = 0
-
-class Carrot:
-    timeInPot = 0
-
-class Plate:
-    position = np.array
-    onPosition = -1
-
+# determines the threshold if an object is in a certain position
+# used for the stove condition and table set condition
+IN_POSITION_DISTANCE_THRESHOLD = 0.05
+BURNED_TIMER_MS = 5000
 
 class OnFloorCondition(crisp.CollisionAvgConditional):
 
@@ -52,6 +45,7 @@ class OnFloorCondition(crisp.CollisionAvgConditional):
         else:
             name = msg["model1"]["name"]
         print("["  ,name , "] Fell on Floor condition: ")
+        score(f"FloorCondition [{name}]", -5)
 
 
 class InPotCondition(crisp.CollisionAvgConditional):
@@ -68,15 +62,15 @@ class InPotCondition(crisp.CollisionAvgConditional):
     def on_start(self, msg):
         if msg["model1"]["name"].startswith("Pot"):
             name = msg["model2"]["name"].split("::")[0]
-            other = msg["model1"]["name"]
         else:
             name = msg["model1"]["name"].split("::")[0]
-            other = msg["model1"]["name"]
         try:
             index = self.vegtables.index(name)
             if not self.inpot[index]:
                 print(f"{name} now in pot")
+                score(f"InPot [{name}]" , 5)
             self.inpot[index] = True
+            
         except:
             index = -1
 
@@ -97,6 +91,94 @@ class InPotCondition(crisp.CollisionAvgConditional):
 
         # print(f"[{name}] in Pot with [{other}]")
 
+class StoveTimer(crisp.TimerConditional):
+    def __init__(self, timeout = 1000):
+        super().__init__()
+        self.timeout = timeout
+        self.burned = False
+
+    def on_start(self,args):
+        self.start_time = crisp.time()
+
+    def on_timeout(self):
+        self.time = self.timeout
+        self.ratio = 1
+        self.burned = True
+        print("Content Burned")
+
+    def on_end(self):
+        self.time = crisp.time() - self.start_time
+        self.ratio = self.time/self.timeout
+        print("Stove Timer stopped")
+
+class PotOnStoveCondition(crisp.PositionConditonal):
+
+
+    stovePos = np.array([1.30,0.53,1.14])
+    onStove = False
+    
+    def __init__(self, potContent):
+        super().__init__()
+        self.model = "Pot"
+        self.timer = StoveTimer(BURNED_TIMER_MS)
+        self.burned = False
+        self.potContent = potContent
+
+    def on_update(self,msg):
+
+        # check if timer timedout and have early exit if the content is burned
+        if not self.burned and self.timer.burned:
+            self.burned = True
+            score("PotStove Burned ", -5)
+        if self.burned:
+            return
+
+        pos = np.array([msg["position"]["x"],msg["position"]["y"],msg["position"]["z"]])
+        dist = np.linalg.dist(self.stovePos - pos)
+        if dist <= IN_POSITION_DISTANCE_THRESHOLD and not onStove:
+            onStove = True
+            self.timer.start()
+            print("Pot on stove")
+        elif onStove:
+            self.timer.end()
+            print(f"Pot of stove: {self.timer.time} | {self.timer.ratio}")
+            
+            # score based on the number of ingredients in the pot
+            s = sum(self.potContent.inPot) * 3
+            score("PotStove done", s)
+
+class PanOnStoveCondition(crisp.PositionConditonal):
+
+
+    stovePos = np.array([1.30,0.53,1.14])
+    onStove = False
+    
+    def __init__(self):
+        super().__init__()
+        self.model = "Pan"
+        self.timer = StoveTimer(BURNED_TIMER_MS) 
+        self.burned = False
+
+    def on_update(self,msg):
+
+        if not self.burned and self.timer.burned:
+            self.burned = True
+            score("PanStove Burned ", -5)
+        if self.burned:
+            return
+
+        pos = np.array([msg["position"]["x"],msg["position"]["y"],msg["position"]["z"]])
+        dist = np.linalg.dist(self.stovePos - pos)
+        if dist <= IN_POSITION_DISTANCE_THRESHOLD and not onStove:
+            onStove = True
+            self.timer.start()
+            print("Pan on stove")
+        elif onStove:
+            onStove = False
+            self.timer.end()
+            print(f"Pan of stove: {self.timer.time} | {self.timer.ratio}")
+            score("PanStove ", 5)
+
 class TableSetPosition():
 
     class PositionTracker(crisp.PositionConditonal):
@@ -114,6 +196,7 @@ class TableSetPosition():
             self.parent.on_update(self.num, pos)
 
     occupied = [-1,-1,-1,-1]
+    # TODO find out the exact table positions
     positions = np.array([[0,0,0],[0,0,0],[0,0,0],[0,0,0]])
 
     def __init__(self):
@@ -131,78 +214,27 @@ class TableSetPosition():
         for i in range(4):
             table_pos = self.positions[i]
             dist = np.linalg.dist(table_pos-pos)
-            if dist <= 0.05:
-                if occupied[i] == -1:
-                    occupied[i] = num
+            if dist <= IN_POSITION_DISTANCE_THRESHOLD:
+                if self.occupied[i] == -1:
+                    self.occupied[i] = num
                     print(f"Plate {num} placed on index {i}")
-                    score(f"Plate_{num}_set", 5)
-                else:
-                    print(f"Plate {num} placed on index {i} but already occupied by {occupied[i]}")
+                    score(f"TableSet [Plate_{num}]", 5)
+                elif self.occupied[i] != num:
+                    print(f"Plate {num} placed on index {i} but already occupied by {self.occupied[i]}")
 
-
-class OnStoveCondition(crisp.PositionConditonal):
-
-    
-    class StoveTimer(crisp.TimerConditional):
-        def __init__(self, timeout = 1000):
-            super().__init__()
-            self.timeout = timeout
-            self.burned = False
-
-        def on_start(self,args):
-            self.start_time = crisp.time()
-
-        def on_timeout(self):
-            self.time = self.timeout
-            self.ratio = 1
-            print("Pot content Burned")
-
-        def on_end(self):
-            self.time = crisp.time() - self.start_time
-            self.ratio = self.time/self.timeout
-            print("Stove Timer ended")
-        
-
-    stovePos = np.array([1.30,0.53,1.14])
-    onStove = False
-    
-    def __init__(self):
-        super().__init__()
-        self.model = "Pot"
-        self.timer = StoveTimer(5000) 
-
-    def on_update(self,msg):
-        pos = np.array([msg["position"]["x"],msg["position"]["y"],msg["position"]["z"]])
-        dist = np.linalg.dist(stovePos - pos)
-        if dist <= 0.05 and not onStove:
-            onStove = True
-            timer.start()
-            print("Pot on stove")
-        elif onStove:
-            timer.end()
-            print(f"Pot of stove: {self.timer.time} | {self.timer.ratio}")
-
-            
-
-state = {
-    "Mushroom1" : Mushroom(),
-    "Mushroom2" : Mushroom(),
-    "Mushroom3" : Mushroom(),
-    "Carrot1" : Carrot(),
-    "Carrot2" : Carrot(),
-    "Carrot3" : Carrot(),
-    "Carrot4" : Carrot(),
-    "Plate_1" : Plate(),
-    "Plate_2" : Plate(),
-    "Plate_3" : Plate(),
-    "Plate_4" : Plate()
-}
 
 onFloor = OnFloorCondition()
 crisp.register("onFloor", onFloor)
 
 inPot = InPotCondition()
 crisp.register("inPot", inPot)
+
+potOnStove = PotOnStoveCondition()
+crisp.register("potOnStove", potOnStove)
+
+panOnStove = PanOnStoveCondition()
+crisp.register("panOnStove", panOnStove)
+
 
 # inPotDebug = InPotConditionDebug()
 # crisp.register("inPotDebug", inPotDebug)
