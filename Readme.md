@@ -11,11 +11,11 @@ Each backbone has a set of virtual function that are named after the endpoint ("
 1. install docker
 2. run docker compose
 3. build crisp
-4. build mujoco demo
-5. test connection esteblishment
-6. install godot 4.4 and import godot project
-7. Test mujoco demo world with godot interaction
-8. run on headset through godot 
+4. build MuJoCo demo
+5. test connection establishment
+6. install Godot 4.4 and import Godot project
+7. Test MuJoCo demo world with Godot interaction
+8. run on VR-Headset through Godot 
 
 This project provides a structured bridge between various simulation environments and virtual reality environments. The goal is to provide a unified interface on both sides, creating a cohesive way to simulate human-robot interaction.
 
@@ -29,21 +29,22 @@ This project provides a structured bridge between various simulation environment
     - Version : Harmonic
     - currently not fully implemented
 - [MuJoCo](https://mujoco.readthedocs.io/en/stable/overview.html)
-    - Version : 3.2.5 
+    - Version : 3.3.2 
 
 **Virtual Reality**
 - Godot VR Export
+    - Version : 4.4.1
 
 
 ## Installation
 
-By default cmake will install each backbone that can be build in the current environment. But an individual installation can be made by specifying each backbone to be installed separately. Available are:
+By default, CMake will install each backbone that can be built in the current environment. But an individual installation can be made by specifying each backbone to be installed separately. Available are:
 - `-DBUILD_GAZEBO_CLASSIC`
 - `-DBUILD_MUJOCO`
 - `-DBUILD_GZ_SIM`
 - `-DBUILD_PYTHON`
 - `-DBUILD_RECORDER`
-Multiple physics engine interfaces can be installed at the same time but only one can run concurrently.
+Multiple physics engine interfaces can be installed at the same time, but only one can run concurrently.
 
 ```bash
 git submodule update --init --recursive
@@ -56,7 +57,7 @@ The following command line arguments can be used:
 - `-e`, `--engine`
     - string corresponding to the physics engine ("mujoco","gazeboclassic" or "gzsim"), default is "mujoco"
 - `-p`, `--port`
-    - specify the port the client facing websocket is hosted on, default 8000
+    - specify the port the client facing Websocket is hosted on, default 8000
 - `-r`, `--root-path`
     - (repeatable) specify a root path where other systems (python interpreter, finding recorded message files)
 - `-s`,`--python-script`
@@ -72,8 +73,8 @@ doxygen
 
 ## Docker support
 
-For windows based systems the nginx server needs to be enabled in the docker compose file to facilitate the communication between a VR-Headset and the crisp docker. On Linux based systems `network_mode: 'host'` can be used instead
-Furthermore the envirnoment settings for the containers utilizing the display need to be changed for windows and linux
+For windows based systems the nginx server needs to be enabled in the docker compose file to facilitate the communication between a VR-Headset and the crisp docker. On Linux based systems `network_mode: 'host'` can be used instead.  
+Furthermore, the environment settings for the containers utilizing the display need to be changed for Windows and Linux.
 
 **Windows**
 ```yaml
@@ -112,6 +113,9 @@ make -j12
 ./Crisp
 ```
 
+
+### Build and run standalone MuJoCo demo
+
 ```bash
 docker exec -it mujoco bash
 cmake -B plugin/build
@@ -121,22 +125,7 @@ python run.py
 ```
 
 
-### Building the ros-mujoco-franka demo
-
-```bash
-docker compose up
-```
-
-```bash
-docker exec -it crisp bash
-cmake -Bbuild
-cd build
-make -j12
-./Crisp
-```
-
-**Building and launching mujoco-ros2-moveit**
-
+### Building the mujoco-ros demo
 
 ```bash
 #on linux

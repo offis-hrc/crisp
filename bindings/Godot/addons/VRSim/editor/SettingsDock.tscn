@@ -1,6 +1,6 @@
 [gd_scene load_steps=2 format=3 uid="uid://fp3v8firev41"]
 
-[ext_resource type="Script" path="res://addons/VRSim/editor/SettingsDock.gd" id="1_7sbwi"]
+[ext_resource type="Script" uid="uid://bjvg50sp85k4d" path="res://addons/VRSim/editor/SettingsDock.gd" id="1_7sbwi"]
 
 [node name="SettingsDock" type="Control"]
 layout_mode = 3
@@ -31,7 +31,7 @@ text = "URL "
 [node name="URLLineEdit" type="LineEdit" parent="HBoxContainer/GridContainer2"]
 layout_mode = 2
 size_flags_horizontal = 3
-text = "192.168.2.34"
+text = "192.168.2.50"
 
 [node name="PortLabel" type="Label" parent="HBoxContainer/GridContainer2"]
 layout_mode = 2

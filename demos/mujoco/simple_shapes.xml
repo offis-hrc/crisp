@@ -19,72 +19,31 @@
     </plugin>
   </extension>
 
+<worldbody>
+    <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
+    
+    <body name="floor">
+        <geom size="10 10 0.05" type="plane" material="groundplane"/>
+    </body>
+    
+    <body name="cube" pos="0 5 0">
+        <freejoint/>
+        <geom size="1 2 3" type="box" pos="0 0 1"/>
+        <geom size="1 3 1" type="box" pos="0 1 0"/>            
+    </body>
 
-  <include file="vrsimmodels/humanoid/assets.xml"/>
-  <include file="vrsimmodels/humanoid/humanoid_0.xml"/>
-  <include file="vrsimmodels/RightHand/model_0.xml"/>
-  <include file="vrsimmodels/LeftHand/model_0.xml"/>
+    <!-- New cylinder -->
+    <body name="cylinder" pos="2 0 0">
+      <freejoint/>
+        <geom size="0.5 1" type="cylinder" pos="0 0 0.5" rgba="0.8 0.3 0.3 1"/>
+    </body>
 
-  <!--include file="vrsimmodels/humanoid/humanoid_1.xml"/>
-  <include file="vrsimmodels/RightHand/model_1.xml"/>
-  <include file="vrsimmodels/LeftHand/model_1.xml"/>
-
-  <include file="vrsimmodels/humanoid/humanoid_2.xml"/>
-  <include file="vrsimmodels/RightHand/model_2.xml"/>
-  <include file="vrsimmodels/LeftHand/model_2.xml"/> -->
-
-    <worldbody>
-        <light pos="1 0 1.5" dir="0 0 -1" directional="true"/>
-        
-        <body name="floor">
-            <geom size="10 10 0.05" type="plane" material="groundplane"/>
-        </body>
-        
-        <body name="cube" pos="0 0 5">
-            <freejoint/>
-            <geom size="1 2 3" type="box" pos="0 0 1"/>
-            <geom size="1 3 1" type="box" pos="0 1 0"/>
-        </body>
-
-
-        <body name="sphere" pos="0 4 1">
-            <freejoint/>
-            <geom size="1" type="sphere" pos="0 0 1"/>
-        </body>
-
-
-        <body name="cube2" pos="1 2 1">
-            <freejoint/>
-            <geom size="1 1 1" type="box" pos="0 0 0"/>
-        </body>
-
-        <body name="cube3" pos="5 2 9">
-            <freejoint/>
-            <geom size="1 1 1" type="box" pos="0 0 0"/>
-        </body>
-
-
-    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_0_"/>
-    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_0_"/>
-
-    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_0_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_0_"/>
-
-
-    <!--<attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_1_"/>
-    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_1_"/>
-
-    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_1_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_1_"/>
-
-
-    <attach model="LeftHand" body="controller_left_mocap" prefix="vrsim_2_"/>
-    <attach model="LeftHand" body="controller_left_collision" prefix="vrsim_2_"/>
-
-    <attach model="RightHand" body="controller_right_mocap" prefix="vrsim_2_"/>
-    <attach model="RightHand" body="controller_right_collision" prefix="vrsim_2_"/> -->
-
-    </worldbody>
+    <!-- New sphere -->
+    <body name="sphere" pos="-2 0 0">
+        <freejoint/>
+        <geom size="0.7" type="sphere" pos="0 0 0.7" rgba="0.3 0.3 0.8 1"/>
+    </body>
+</worldbody>
 
   <equality>
     <weld name="vrsim_0_hand_left"  body1="vrsim_0_controller_left_mocap" body2= "vrsim_0_controller_left_collision" torquescale="500"/>
