@@ -49,7 +49,7 @@ Multiple physics engine interfaces can be installed at the same time, but only o
 ```bash
 git submodule update --init --recursive
 cmake -Bbuild
-cmake --build buld -j12
+cmake --build build -j12
 ```
 
 ## Running
