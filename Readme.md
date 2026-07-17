@@ -99,6 +99,7 @@ Furthermore, the environment settings for the containers utilizing the display n
 ```
 and `xhost local:root` needs to be called in the cmd before going into the docker image
 
+
 ### Run Demo
 
 ```bash
