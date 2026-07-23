@@ -1,4 +1,15 @@
-# CRISP
+# CRISP - Collaborative Robotics and Interactive Simulation Platform
+
+Local exchange and interaction is essential to competitions in robotics. However, hosting such competitions also involves a great deal of organisational work. In addition to the long journeys to the venue, any necessary hardware must either be provided or brought along. The CRISP project's targeted delivery platform reduces the costs and hurdles for participating in a robotics competition, since it relies on simulated robots that can be virtually interacted with from a distance. The feeling of presence is conveyed by the virtual reality used.
+
+The goal of the project is to develop an interactive and immersive competitive environment for performing tasks in the field of human-robot interaction. The environment is based on a physics simulation so that the interactions with the robot that are carried out virtually are modelled on reality. Through a multi-user integration, it should be possible to experience the competitions in real time and with a sense of immersion.
+
+![CRISP - Kitchen Demo Scenario](documentation/pages/assets/MuJoCo-Google-Robot.png)
+
+The platform uses ROS2 for robotics applications, MuJoCo for underlying physics simulation and a VR client for user interaction. A central high-performance computer from the competition operator ensures smooth operation and connectivity for multiple users.
+
+## Citation
+Stratmann, T. C., Lödige, M., Kowalski, C.& Nguyen, G. (2025). CRISP - Collaborative Robotics and Interactive Simulation Platform [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.17651751
 
 ## Change of Architecture
 This branch changes the signaling endpoint (using rocket previously) to a pure virtual function setup  
@@ -19,8 +30,6 @@ Each backbone has a set of virtual function that are named after the endpoint ("
 
 This project provides a structured bridge between various simulation environments and virtual reality environments. The goal is to provide a unified interface on both sides, creating a cohesive way to simulate human-robot interaction.
 
-## Folder structure
-
 ## Supported Interfaces
 
 **Physics Engine**
@@ -34,7 +43,6 @@ This project provides a structured bridge between various simulation environment
 **Virtual Reality**
 - Godot VR Export
     - Version : 4.4.1
-
 
 ## Installation
 
